@@ -25,7 +25,9 @@ jobs:
             libb2-dev \
             libbz2-dev \
             liblz4-dev \
-            libzstd-dev
+            liblzma-dev \
+            libzstd-dev \
+            zlib1g-dev
     - name: "provision dev tools"
       run: "make -f install.mk"
     - run: "make lint"
