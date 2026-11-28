@@ -404,7 +404,7 @@ kind = "deb"
 petal.chipset = "amd64"
 ```
 
-For ISA notation, see [ISA.md](ISA.md).
+For ISA notation, see [ISA](ISA.md).
 
 #### `dependencies`
 
