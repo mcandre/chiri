@@ -34,10 +34,10 @@ arch = [
     # "riscv32imac",
     # "riscv32imafc",
     # "riscv32imc",
-    # "riscv64gc",
-    "riscv64imac",
+    "riscv64gc",
+    # "riscv64imac",
     # "s390x",
-    "sparc64",
+    # "sparc64",
     # "sparcv9",
     # "thumbv6m",
     # "thumbv7em",
@@ -120,6 +120,6 @@ abi = [
 target_excludes = [
     "i686-pc-windows-gnu",
     # "powerpc64le-unknown-linux-musl",
-    # "riscv64gc-unknown-linux-musl",
+    "riscv64gc-unknown-linux-musl",
     "wasm32-unknown-unknown",
 ]

@@ -19,7 +19,7 @@ for platform in "${platforms[@]}"; do
             continue
             ;;
         # Skip fringe OS's
-        'aix' | 'dragonfly' | 'illumos' | 'js' | 'plan9' | 'solaris' | 'wasip1')
+        'aix' | 'dragonfly' | 'illumos' | 'js' | 'netbsd' | 'openbsd' | 'plan9' | 'solaris' | 'wasip1')
             continue
             ;;
         *)
@@ -27,12 +27,17 @@ for platform in "${platforms[@]}"; do
     esac
 
     case "$arch" in
-        # Skip 32-bit ISA's
-        '386' | 'arm' | 'mips' | 'mipsle')
+        # Skip fringe ISA's
+        '386' | 'arm' | mips* | ppc* | s390x)
             continue
             ;;
-        # Skip fringe ISA's
-        'mips64' | 'mips64le' | 's390x')
+        *)
+            ;;
+    esac
+
+    case "${os}/${arch}" in
+        # Skip unmaintained platforms
+        'freebsd/386')
             continue
             ;;
         *)

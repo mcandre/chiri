@@ -57,20 +57,6 @@ dest."usr/bin" = "bin/linux/loong64"
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
-petal.chipset = "ppc64"
-# petal.dependencies = "bash"
-dest."usr/bin" = "bin/linux/ppc64"
-
-[[pkg]]
-kind = "deb"
-# petal.base_dir = "debian-12"
-petal.chipset = "ppc64el"
-# petal.dependencies = "bash"
-dest."usr/bin" = "bin/linux/ppc64le"
-
-[[pkg]]
-kind = "deb"
-# petal.base_dir = "debian-12"
 petal.chipset = "riscv64"
 # petal.dependencies = "bash"
 dest."usr/bin" = "bin/linux/riscv64"
@@ -146,64 +132,49 @@ dest."usr/bin" = "bin/linux/amd64"
 
 [[pkg]]
 kind = "rpm"
-# petal.dist = "fc40"
+petal.dist = "fc40"
 petal.chipset = "aarch64"
 # petal.dependencies = "bash@5,curl@8"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "rpm"
-# petal.dist = "fc40"
+petal.dist = "fc40"
 petal.chipset = "loongarch64"
 # petal.dependencies = "bash@5,curl@8"
 dest."usr/bin" = "bin/linux/loong64"
 
 [[pkg]]
 kind = "rpm"
-# petal.dist = "fc40"
-petal.chipset = "ppc64le"
-# petal.dependencies = "bash@5,curl@8"
-dest."usr/bin" = "bin/linux/ppc64le"
-
-[[pkg]]
-kind = "rpm"
-# petal.dist = "fc40"
+petal.dist = "fc40"
 petal.chipset = "riscv64"
 # petal.dependencies = "bash@5,curl@8"
 dest."usr/bin" = "bin/linux/riscv64"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
-petal.chipset = "amd64"
+petal.chipset = "x86_64"
 dest."opt/raygun/bin" = "bin/linux/amd64"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
-petal.chipset = "arm64"
+petal.chipset = "aarch64"
 dest."opt/raygun/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
 petal.chipset = "loongarch64"
 dest."opt/raygun/bin" = "bin/linux/loong64"
 
 [[pkg]]
 kind = "tarball"
-petal.dist = "linux"
-petal.chipset = "ppc64"
-dest."opt/raygun/bin" = "bin/linux/ppc64"
-
-[[pkg]]
-kind = "tarball"
-petal.dist = "linux"
-petal.chipset = "ppc64le"
-dest."opt/raygun/bin" = "bin/linux/ppc64le"
-
-[[pkg]]
-kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
 petal.chipset = "riscv64"
 dest."opt/raygun/bin" = "bin/linux/riscv64"

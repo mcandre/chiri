@@ -141,18 +141,21 @@ dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
-petal.chipset = "amd64"
+petal.chipset = "x86_64"
 dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
-petal.chipset = "arm64"
+petal.chipset = "aarch64"
 dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 petal.dist = "linux"
 petal.chipset = "loongarch64"
 dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"

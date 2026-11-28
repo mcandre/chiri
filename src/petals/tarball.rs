@@ -14,6 +14,7 @@ impl Petal {
     pub fn emit_tarball(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let tarball = String::from("tarball");
+        let xz = String::from("xz");
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);
         let version = petal.get("version").unwrap_or(&blank);
@@ -22,6 +23,32 @@ impl Petal {
         let dist = petal.get("dist").unwrap_or(&blank);
         let chipset = petal.get("chipset").unwrap_or(&blank);
         let dest = pkg.dest.clone().unwrap_or_default();
+        let cf = petal.get("compression_format").unwrap_or(&xz).as_str();
+        let file_extension = match cf {
+            "bzip2" => "tbz2",
+            "gzip" => "tgz",
+            "none" => "tar",
+            "xz" => "txz",
+            "zstd" => "tzst",
+            _ => {
+                return Err(ChiriError::ValidationError(format!(
+                    "unknown compression format: {cf}"
+                )));
+            }
+        };
+        let compression_format = match cf {
+            "bzip2" => xarxarxar::CompressionFormat::Bzip2,
+            "gzip" => xarxarxar::CompressionFormat::Gzip,
+            "none" => xarxarxar::CompressionFormat::None,
+            "xz" => xarxarxar::CompressionFormat::Xz,
+            "zstd" => xarxarxar::CompressionFormat::Zstd,
+            _ => {
+                return Err(ChiriError::ValidationError(format!(
+                    "unknown compression format: {cf}"
+                )));
+            }
+        };
+
         let mut basename = format!("{name}-{version}");
 
         if !rev.is_empty() {
@@ -39,15 +66,17 @@ impl Petal {
             basename.push_str(chipset);
         }
 
-        basename.push_str(".tgz");
+        basename.push('.');
+        basename.push_str(file_extension);
 
         let filename = petal.get("filename").unwrap_or(&basename);
         let tarball_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
         fs::create_dir_all(&tarball_artifacts_root).with_path(&tarball_artifacts_root)?;
         let artifact_filename = tarball_artifacts_root.join(filename);
+
         let mut archive = xarxarxar::WriteArchive::new()
             .format(xarxarxar::ArchiveFormat::TarPax)
-            .compression(xarxarxar::CompressionFormat::Gzip)
+            .compression(compression_format)
             .open_file(artifact_filename)?;
 
         //

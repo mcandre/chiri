@@ -2,16 +2,6 @@
 
 Some Rust dependencies rely on native C/C++ resources.
 
-## Tools
-
-* [autotools](https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html)
-* [clang](https://clang.llvm.org/)
-
-## C/C++ Headers
-
-* [BLAKE2](https://www.blake2.net/)
-* [bzip2](https://sourceware.org/bzip2/)
-
 ## Debian
 
 ```sh
@@ -23,7 +13,9 @@ sudo apt-get install -y \
     libb2-dev \
     libbz2-dev \
     liblz4-dev \
-    libzstd-dev
+    liblzma-dev \
+    libzstd-dev \
+    zlib1g-dev
 ```
 
 ## FreeBSD
@@ -46,6 +38,8 @@ brew install -y \
     bzip2 \
     libb2 \
     lz4 \
+    xz \
+    zlib \
     zstd
 ```
 
@@ -59,7 +53,9 @@ sudo dnf install -y \
     libb2-devel \
     libbz2-devel \
     libzstd-devel \
-    lz4-devel
+    lz4-devel \
+    xz-devel \
+    zlib-devel
 ```
 
 # FAQ

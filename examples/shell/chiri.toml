@@ -84,6 +84,7 @@ dest."bin" = "bin-win"
 
 [[pkg]]
 kind = "rpm"
+# Fedora 40
 petal.dist = "fc40"
 # petal.chipset = "x86_64"
 petal.chipset = "noarch"
@@ -92,6 +93,7 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "rpm"
+# OS/2 Warp
 petal.dist = "oc00"
 # petal.chipset = "i686"
 petal.chipset = "noarch"
@@ -100,9 +102,10 @@ dest."usr/bin" = "bin-win"
 
 [[pkg]]
 kind = "tarball"
+# petal.compression_format = "xz"
 # petal.dist = "bash4"
-# petal.chipset = "amd64"
-# petal.chipset = "noarch"
+# petal.chipset = "x86_64"
+petal.chipset = "noarch"
 dest."opt/raygun/bin" = "bin"
 
 [[pkg]]

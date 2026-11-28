@@ -61,7 +61,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * FreeBSD
 * macOS
 * RPM
-* TAR (UNIX)
+* TAR
 * Windows
 * ZIP (DOS)
 
