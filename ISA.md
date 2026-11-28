@@ -7,7 +7,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## ARM (64-Bit)
 
 | Context   | Name                             |
-| --------- | -------------------------------- |
+| :-------- | :------------------------------- |
 | AppImage  | `aarch64`                        |
 | clang/gcc | `aarch64`                        |
 | Debian    | `arm64`                          |
@@ -23,7 +23,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## Intel (16-Bit)
 
 | Context   | Name              |
-| --------- | ----------------- |
+| :-------- | :---------------- |
 | clang/gcc | `ia16`, et. al.   |
 | DOS       | `8086`, et. al.   |
 | Rust      | `code16`, et. al. |
@@ -33,7 +33,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## Intel (32-Bit)
 
 | Context   | Name                          |
-| --------- | ----------------------------- |
+| :-------- | :---------------------------- |
 | AppImage  | `i686`                        |
 | clang/gcc | `i686`, et. al.               |
 | Debian    | `i386`                        |
@@ -50,7 +50,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## Intel (64-Bit)
 
 | Context   | Name                           |
-| --------- | ------------------------------ |
+| :-------- | :----------------------------- |
 | AppImage  | `x86_64`                       |
 | clang/gcc | `x86_64`                       |
 | Debian    | `amd64`                        |
@@ -67,7 +67,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## Loong (64-Bit)
 
 | Context   | Name                                 |
-| --------- | ------------------------------------ |
+| :-------- | :----------------------------------- |
 | clang/gcc | `loongarch64`                        |
 | Debian    | `loong64`                            |
 | FreeBSD   | `freebsd:[<os-version>:]loongarch64` |
@@ -80,7 +80,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 ## RISC-V (64-Bit)
 
 | Context   | Name                             |
-| --------- | -------------------------------- |
+| :-------- | :------------------------------- |
 | clang/gcc | `riscv64`                        |
 | Debian    | `riscv64`                        |
 | FreeBSD   | `freebsd:[<os-version>:]riscv64` |
@@ -95,7 +95,7 @@ We've compiled an index for some of the most common ones. Syntax is keyed by chi
 Packages that do not depend on any particular ISA.
 
 | Context   | Name                       |
-| --------- | -------------------------- |
+| :-------- | :------------------------- |
 | Debian    | `all`                      |
 | FreeBSD   | `freebsd:[<os-version>:]*` |
 | macOS     | `universal`                |
