@@ -4,8 +4,6 @@ Architecture naming conventions differ across the software industry.
 
 We've compiled an index for some of the most common ones, by chipset, bitness, and computer resource context.
 
-Find your chip!
-
 ## ARM (64-Bit)
 
 | Context   | Name                             |
