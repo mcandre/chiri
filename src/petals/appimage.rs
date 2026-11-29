@@ -31,6 +31,7 @@ impl Petal {
         let blank = String::new();
         let appimage = String::from("appimage");
         let terminal = String::from("false");
+        let direct = String::from("direct");
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);
         let version = petal.get("version").unwrap_or(&blank);
@@ -91,6 +92,12 @@ impl Petal {
                 "petal.icon blank/missing",
             )));
         }
+
+        let apprun = match petal.get("apprun").unwrap_or(&direct).as_str() {
+            "direct" => appimage::AppRun::Direct,
+            "script" => appimage::AppRun::Script,
+            e => return Err(ChiriError::ValidationError(format!("invalid apprun type: {e}"))),
+        };
 
         //
         // Generate runtime
@@ -153,7 +160,7 @@ impl Petal {
 
         let executable_app_path = appimage::AppPath::new(executable)?;
         let mut executable_app_file = appdir.file(executable_app_path)?;
-        executable_app_file.set_apprun(appimage::AppRun::Script)?;
+        executable_app_file.set_apprun(apprun)?;
         let app_id = appimage::AppId::new(name)?;
         let icon = appimage::Icon::from_path(path::Path::new(icon))?;
         appdir.write_desktop_entry(&app_id, &desktop, icon)?;
