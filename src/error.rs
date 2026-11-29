@@ -34,6 +34,9 @@ pub enum ChiriError {
         path: path::PathBuf,
     },
 
+    #[error(transparent)]
+    ParseBoolError(#[from] std::str::ParseBoolError),
+
     #[error("unable to lookup parent of path: {0}")]
     ParentLookupError(path::PathBuf),
 

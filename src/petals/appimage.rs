@@ -3,6 +3,7 @@ use appimage;
 use std::fs;
 use std::io;
 use std::path;
+use std::str::FromStr;
 
 use crate::{
     Chiri, DEFAULT_CACHE, Pkg,
@@ -29,6 +30,7 @@ impl Petal {
     pub fn emit_appimage(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let appimage = String::from("appimage");
+        let terminal = String::from("false");
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);
         let version = petal.get("version").unwrap_or(&blank);
@@ -36,6 +38,7 @@ impl Petal {
         let base_dir = petal.get("base_dir").unwrap_or(&appimage);
         let dist = petal.get("dist").unwrap_or(&blank);
         let categories_semicolon_separated = petal.get("categories").unwrap_or(&blank);
+        let term = <bool as FromStr>::from_str(petal.get("terminal").unwrap_or(&terminal))?;
         let chipset = petal.get("chipset").unwrap_or(&blank);
         let copyright = petal.get("copyright").unwrap_or(&blank);
         let license = petal.get("license").unwrap_or(&blank);
@@ -119,6 +122,7 @@ impl Petal {
 
         let mut desktop = appimage::DesktopEntry::new(name, appimage::DesktopCommand::new(name));
         desktop.categories = &categories;
+        desktop.terminal = term;
 
         //
         // Generate AppDir
