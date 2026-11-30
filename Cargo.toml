@@ -18,7 +18,7 @@ exclude = [
 ]
 
 [dependencies]
-appimage-rs = "0.3.2"
+backhand = "0.25.5"
 cab = "0.6.0"
 die = "0.2.0"
 getopts = "0.2.24"

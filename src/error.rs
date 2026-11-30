@@ -37,6 +37,12 @@ pub enum ChiriError {
     #[error(transparent)]
     ParseBoolError(#[from] std::str::ParseBoolError),
 
+    #[error("unable to lookup basename of path: {0}")]
+    BasenameLookupError(path::PathBuf),
+
+    #[error("unable to lookup extension of path: {0}")]
+    ExtensionLookupError(path::PathBuf),
+
     #[error("unable to lookup parent of path: {0}")]
     ParentLookupError(path::PathBuf),
 
@@ -56,7 +62,7 @@ pub enum ChiriError {
     UreqError(#[from] ureq::Error),
 
     #[error(transparent)]
-    AppImageError(#[from] appimage::Error),
+    BackhandError(#[from] backhand::BackhandError),
 
     #[error(transparent)]
     RPMError(#[from] rpm::Error),
