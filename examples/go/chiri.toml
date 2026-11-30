@@ -35,7 +35,7 @@ petal.chipset = "aarch64"
 # petal.dist = "musl"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
-dest."usr/bin" = "bin/linux/amd64"
+dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "deb"
