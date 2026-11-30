@@ -88,8 +88,8 @@ dest."bin" = "bin-win"
 
 [[pkg]]
 kind = "rpm"
-# Fedora 40
-petal.dist = "fc40"
+# Fedora
+petal.dist = "fc"
 # petal.chipset = "x86_64"
 petal.chipset = "noarch"
 # petal.dependencies = "bash@5,curl@8"
