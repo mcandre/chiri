@@ -157,7 +157,7 @@ impl Petal {
 
         let mut desktop_string = String::from("[Desktop Entry]");
         desktop_string.push_str("\nType=Application");
-        desktop_string.push_str(&format!("\nVersion={version}"));
+        desktop_string.push_str("\nVersion=1.0");
         desktop_string.push_str(&format!("\nName={name}"));
         desktop_string.push_str(&format!("\nExec={executable}"));
         desktop_string.push_str(&format!("\nIcon={icon_sans_extension}"));
