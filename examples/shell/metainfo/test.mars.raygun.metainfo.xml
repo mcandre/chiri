@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 1948 Marvin the Martian <marvin@mars.test> -->
+<component type="console-application">
+    <id>test.mars.raygun</id>
+    <metadata_license>0BSD</metadata_license>
+    <project_license>0BSD</project_license>
+    <name>raygun</name>
+    <summary>Space modulator</summary>
+    <description>
+        <p>Illudium Q-36 explosive space modulator</p>
+    </description>
+    <!-- <launchable type="desktop-id">test.mars.raygun.desktop</launchable>
+    <screenshots>
+        <screenshot type="default">
+            <caption>The options dialog</caption>
+            <image>http://www.hughsie.com/en_US/main.png</image>
+        </screenshot>
+        <screenshot>
+            <image>http://www.hughsie.com/en_US/preferences.png</image>
+        </screenshot>
+    </screenshots> -->
+    <url type="homepage">https://mars.test/</url>
+    <provides>
+        <binary>raygun</binary>
+    </provides>
+    <releases>
+        <release version="0.0.1+1" date="1970-01-02">
+            <description>
+                <p>At last, after two thousand years of research, the illudium Q-36 explosive space modulator.</p>
+            </description>
+        </release>
+    </releases>
+</component>

@@ -191,20 +191,25 @@ impl Petal {
             let target = path::Path::new(&target);
             let source = path::Path::new(source);
             let metadata = source.metadata().with_path(source)?;
-            let components = path::Path::new(&target_string)
+            let ancestors = path::Path::new(&target_string)
                 .parent()
                 .ok_or(ChiriError::ParentLookupError(target_string.into()))?
-                .components();
+                .ancestors()
+                .into_iter()
+                .filter(|e| !e.is_empty() && *e != target)
+                .collect::<Vec<&path::Path>>()
+                .into_iter()
+                .rev();
 
-            for component in components {
-                let p = path::PathBuf::from(component.as_os_str());
+            for ancestor in ancestors {
+                let p = path::PathBuf::from(ancestor.as_os_str());
                 let ancestor = p
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(p.clone()))?
+                    .ok_or(ChiriError::UnrenderablePathError(p.to_path_buf()))?
                     .to_string();
 
                 if !dirs_squashed.contains(&ancestor) {
-                    squashfs_writer.push_dir(&ancestor, firejail_dir_header())?;
+                    squashfs_writer.push_dir(&p, firejail_dir_header())?;
                     dirs_squashed.insert(ancestor);
                 }
             }
