@@ -161,12 +161,11 @@ impl Petal {
 
                     let entry_adoptee = target.join(entry_pth.strip_prefix(source)?);
                     let entry_adoptee_string = entry_adoptee
-                        .components()
-                        .collect::<path::PathBuf>()
                         .to_str()
-                        .ok_or(ChiriError::UnrenderablePathError(entry_adoptee))?
+                        .ok_or(ChiriError::UnrenderablePathError(
+                            entry_adoptee.to_path_buf(),
+                        ))?
                         .to_string();
-
                     let options = rpm::FileOptions::new(&entry_adoptee_string);
                     rpm_pkg.with_file(entry_pth, options)?;
                 }

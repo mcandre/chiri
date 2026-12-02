@@ -226,12 +226,11 @@ impl Petal {
                 let entry_pth_relative = entry_pth.strip_prefix(source_str)?;
                 let entry_adoptee = target.join(entry_pth_relative);
                 let entry_adoptee_string = entry_adoptee
-                    .components()
-                    .collect::<path::PathBuf>()
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(entry_adoptee))?
+                    .ok_or(ChiriError::UnrenderablePathError(
+                        entry_adoptee.to_path_buf(),
+                    ))?
                     .to_string();
-
                 directories_set.insert(entry_adoptee_string);
             }
         }
