@@ -47,7 +47,7 @@ kind = "deb"
 # petal.base_dir = "debian-12"
 # petal.chipset = "amd64"
 petal.chipset = "all"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = "bin"
 
 [[pkg]]

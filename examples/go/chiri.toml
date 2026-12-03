@@ -43,28 +43,28 @@ dest."usr/share/metainfo" = "metainfo"
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = "bin/linux/amd64"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "arm64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "loong64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = "bin/linux/loong64"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "riscv64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = "bin/linux/riscv64"
 
 [[pkg]]

@@ -2,32 +2,50 @@
 
 Some Rust dependencies rely on native C/C++ resources.
 
+# RUNTIME
+
+* [acl](https://savannah.nongnu.org/git/?group=acl)
+* [BLAKE2](https://github.com/BLAKE2/libb2)
+* [bzip2](https://sourceware.org/bzip2/)
+* [lz4](https://lz4.org/)
+* [xz](https://tukaani.org/xz/)
+* [zlib](https://zlib.net/)
+* [zstd](https://meta.github.io/zstd/)
+
+## Alpine Linux
+
+```sh
+sudo apk add -U \
+    acl \
+    bzip2 \
+    libb2 \
+    lz4 \
+    xz \
+    zlib \
+    zstd
+```
+
 ## Debian
 
 ```sh
-sudo apt-get update
+sudo apt-get update && \
 sudo apt-get install -y \
-    build-essential \
-    clang \
-    libacl1-dev \
-    libb2-dev \
-    libbz2-dev \
-    liblz4-dev \
-    liblzma-dev \
-    libzstd-dev \
-    zlib1g-dev
+    libacl1 \
+    libb2-1 \
+    libbz2-1.0 \
+    liblz4-1 \
+    liblzma5 \
+    libzstd1 \
+    zlib1g
 ```
 
 ## FreeBSD
 
 ```sh
 sudo pkg install -y \
-    autoconf \
-    automake \
     libb2 \
     libtool \
-    liblz4 \
-    gmake
+    liblz4
 ```
 
 ## macOS (Homebrew)
@@ -47,8 +65,89 @@ brew install -y \
 
 ```sh
 sudo dnf install -y \
+    bzip2-libs \
+    libacl \
+    libb2 \
+    libzstd \
+    lz4 \
+    xz \
+    zlib
+```
+
+# BUILDTIME
+
+* Runtime libraries + Headers
+* C/C++ Toolchain (Xcode, `@development-tools`, `build-essential`, etc.)
+* clang
+* cmake
+
+## Alpine Linux
+
+```sh
+sudo apk add -U \
+    acl-dev \
+    build-base \
+    bzip2-dev \
+    clang \
+    cmake \
+    libb2-dev \
+    lz4-dev \
+    xz-dev \
+    zlib-dev \
+    zstd-dev
+```
+
+## Debian
+
+```sh
+sudo apt-get update
+sudo apt-get install -y \
+    build-essential \
+    clang \
+    cmake \
+    libacl1-dev \
+    libb2-dev \
+    libbz2-dev \
+    liblz4-dev \
+    liblzma-dev \
+    libzstd-dev \
+    zlib1g-dev
+```
+
+## FreeBSD
+
+```sh
+sudo pkg install -y \
+    autoconf \
+    automake \
+    cmake \
+    libb2 \
+    libtool \
+    liblz4 \
+    gmake
+```
+
+## macOS (Homebrew)
+
+```sh
+xcode-select --install
+brew install -y \
+    bzip2 \
+    cmake \
+    libb2 \
+    lz4 \
+    xz \
+    zlib \
+    zstd
+```
+
+## RHEL
+
+```sh
+sudo dnf install -y \
     @development-tools \
     clang \
+    cmake \
     libacl1-devel \
     libb2-devel \
     libbz2-devel \

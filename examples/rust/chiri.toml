@@ -43,21 +43,21 @@ dest."usr/share/metainfo" = "metainfo"
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "arm64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "loong64"
-# petal.dependencies = "bash"
+# petal.dependencies = "bash (>= 5), curl (>= 8)"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
 
 [[pkg]]
