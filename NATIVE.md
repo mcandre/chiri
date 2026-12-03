@@ -18,12 +18,12 @@ Some Rust dependencies rely on native C/C++ resources.
 ```sh
 sudo apk add -U \
     acl \
-    bzip2 \
     libb2 \
+    libbz2 \
     libgcrypt \
     libssl3 \
     libxml2 \
-    lz4 \
+    lz4-libs \
     xz \
     zlib \
     zstd
