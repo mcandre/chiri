@@ -66,6 +66,7 @@ impl Petal {
 
         let blank = String::new();
         let appimage = String::from("appimage");
+        let zstd = String::from("zstd");
         let terminal = String::from("false");
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);
@@ -74,6 +75,7 @@ impl Petal {
         let base_dir = petal.get("base_dir").unwrap_or(&appimage);
         let dist = petal.get("dist").unwrap_or(&blank);
         let categories = petal.get("categories").unwrap_or(&blank);
+        let compressor = petal.get("compressor").unwrap_or(&zstd);
         let term = <bool as FromStr>::from_str(petal.get("terminal").unwrap_or(&terminal))?;
         let chipset = petal.get("chipset").unwrap_or(&blank);
         let copyright = petal.get("copyright").unwrap_or(&blank);
@@ -81,6 +83,21 @@ impl Petal {
         let executable = petal.get("executable").unwrap_or(&blank);
         let icon = petal.get("icon").unwrap_or(&blank);
         let dest = pkg.dest.clone().unwrap_or_default();
+
+        let compressor = match compressor.as_str() {
+            "gzip" => backhand::compression::Compressor::Gzip,
+            "lz4" => backhand::compression::Compressor::Lz4,
+            "lzma" => backhand::compression::Compressor::Lzma,
+            "lzo" => backhand::compression::Compressor::Lzo,
+            "uncompressed" => backhand::compression::Compressor::Uncompressed,
+            "xz" => backhand::compression::Compressor::Xz,
+            "zstd" => backhand::compression::Compressor::Zstd,
+            _ => {
+                return Err(ChiriError::ValidationError(format!(
+                    "unknown squashfs compressor: {compressor}"
+                )));
+            }
+        };
 
         if categories.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -171,10 +188,7 @@ impl Petal {
         //
 
         let mut squashfs_writer = backhand::FilesystemWriter::default();
-        squashfs_writer.set_compressor(backhand::FilesystemCompressor::new(
-            backhand::compression::Compressor::Gzip,
-            None,
-        )?);
+        squashfs_writer.set_compressor(backhand::FilesystemCompressor::new(compressor, None)?);
         squashfs_writer.push_symlink(icon_basename, ".DirIcon", backhand::NodeHeader::default())?;
         squashfs_writer.push_symlink(executable, "AppRun", backhand::NodeHeader::default())?;
         squashfs_writer.push_file(desktop_cursor, desktop_filename, firejail_file_header(None))?;
