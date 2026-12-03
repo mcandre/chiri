@@ -12,7 +12,7 @@
 [package]
 edition = "2024"
 name = "rpm-version"
-version = "0.5.1"
+version = "0.5.2"
 authors = ["Daniel Alley <dalley@redhat.com>"]
 build = false
 autolib = false
@@ -30,10 +30,15 @@ python = [
     "pyo3/extension-module",
     "pyo3/abi3-py310",
 ]
+ruby = ["dep:magnus"]
 serde = ["dep:serde"]
 
 [lib]
 name = "rpm_version"
+crate-type = [
+    "cdylib",
+    "rlib",
+]
 path = "src/lib.rs"
 
 [[example]]
@@ -54,8 +59,12 @@ name = "sort"
 path = "benches/sort.rs"
 harness = false
 
+[dependencies.magnus]
+version = "0.9.3"
+optional = true
+
 [dependencies.pyo3]
-version = "0.29"
+version = "0.30.1"
 optional = true
 
 [dependencies.serde]
@@ -64,7 +73,7 @@ features = ["derive"]
 optional = true
 
 [dev-dependencies.clap]
-version = "4.6.0"
+version = "4.6.7"
 features = ["derive"]
 
 [dev-dependencies.criterion]

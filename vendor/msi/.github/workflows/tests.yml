@@ -1,0 +1,78 @@
+name: tests
+
+on:
+  push:
+    paths-ignore:
+      - 'LICENSE-*'
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - 'LICENSE-*'
+      - '**.md'
+
+jobs:
+  linters:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cargo fmt
+        run: cargo fmt --check
+
+      - name: Cargo clippy
+        run: cargo clippy -- -D warnings
+
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        channel: [ stable ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust ${{ matrix.channel }}
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.channel }}
+
+      - name: Run tests
+        run: cargo test --verbose
+
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+          cache-bin: false
+
+      - name: Install cargo-msrv
+        uses: taiki-e/install-action@v2.87.16
+        with:
+          tool: cargo-msrv
+
+      - name: Verify MSRV
+        id: verify
+        run: cargo msrv verify
+
+      - name: Find actual MSRV
+        if: ${{ failure() && steps.verify.conclusion == 'failure' }}
+        run: cargo msrv find

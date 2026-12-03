@@ -52,6 +52,5 @@ rm <AppImage>
 ## macOS
 
 ```sh
-sudo rm /usr/local/bin/raygun
-sudo pkgutil --forget test.mars.raygun
+./uninstall.macos.sh
 ```

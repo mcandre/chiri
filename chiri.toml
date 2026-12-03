@@ -1,0 +1,135 @@
+# debug = true
+
+[petal]
+name = "chiri"
+identifier = "com.github.mcandre.chiri"
+version = "0.0.17"
+maintainer = "Andrew Pennebaker <n4jm4@pm.me>"
+manufacturer = "YelloSoft"
+summary = "crossplatform package generator"
+description = "chiri builds installers for a wide variety of platforms"
+copyright = "Copyright (C) 2026 Andrew Pennebaker"
+license = "0BSD"
+url = "https://github.com/mcandre/chiri"
+
+[[pkg]]
+kind = "appimage"
+petal.categories = "Development"
+petal.terminal = "true"
+petal.chipset = "x86_64"
+petal.executable = "usr/bin/chiri"
+petal.icon = "chiri.png"
+dest."usr/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-linux-musl"
+dest."usr/share/metainfo" = "metainfo"
+
+[[pkg]]
+kind = "appimage"
+petal.categories = "Development"
+petal.terminal = "true"
+petal.chipset = "aarch64"
+petal.executable = "usr/bin/chiri"
+petal.icon = "chiri.png"
+dest."usr/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-linux-musl"
+dest."usr/share/metainfo" = "metainfo"
+
+[[pkg]]
+kind = "deb"
+petal.chipset = "amd64"
+dest."usr/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "deb"
+petal.chipset = "arm64"
+dest."usr/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "deb"
+petal.chipset = "loong64"
+dest."usr/bin" = ".crit/bin/chiri-0.0.17/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "freebsd"
+petal.origin = "local/chiri"
+petal.chipset = "freebsd:*:amd64"
+dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-freebsd"
+
+[[pkg]]
+kind = "freebsd"
+petal.origin = "local/chiri"
+petal.chipset = "freebsd:*:aarch64"
+dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-freebsd"
+
+[[pkg]]
+kind = "macos"
+petal.chipset = "x86_64"
+dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/x86_64-apple-darwin"
+
+[[pkg]]
+kind = "macos"
+# petal.dist = "macos26"
+petal.chipset = "arm64"
+#
+# petal.uid = "501"
+# petal.gid = "20"
+# petal.gname = "staff"
+# dest."Applications/raygun.app" = "raygun.app"
+#
+# petal.uid = "0"
+# petal.gid = "0"
+# petal.uname = "root"
+# petal.gname = "wheel"
+dest."usr/local/bin" = ".crit/bin/raygun-0.0.1/aarch64-apple-darwin"
+
+[[pkg]]
+kind = "msi"
+# petal.dist = "win11"
+petal.chipset = "x64"
+dest."bin" = ".crit/bin/raygun-0.0.1/x86_64-pc-windows-msvc"
+
+[[pkg]]
+kind = "msi"
+# petal.dist = "win11"
+petal.chipset = "Arm64"
+dest."bin" = ".crit/bin/raygun-0.0.1/aarch64-pc-windows-msvc"
+
+[[pkg]]
+kind = "rpm"
+# petal.dist = "fc40"
+petal.chipset = "x86_64"
+# petal.dependencies = "bash@5,curl@8"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "rpm"
+# petal.dist = "fc40"
+petal.chipset = "aarch64"
+# petal.dependencies = "bash@5,curl@8"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "rpm"
+# petal.dist = "fc40"
+petal.chipset = "loongarch64"
+# petal.dependencies = "bash@5,curl@8"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "tarball"
+# petal.compression_format = "xz"
+petal.dist = "linux"
+petal.chipset = "x86_64"
+dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "tarball"
+# petal.compression_format = "xz"
+petal.dist = "linux"
+petal.chipset = "aarch64"
+dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "tarball"
+# petal.compression_format = "xz"
+petal.dist = "linux"
+petal.chipset = "loongarch64"
+dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
