@@ -8,6 +8,7 @@ Some Rust dependencies rely on native C/C++ resources.
 * [BLAKE2](https://github.com/BLAKE2/libb2)
 * [bzip2](https://sourceware.org/bzip2/)
 * [lz4](https://lz4.org/)
+* [xml2](https://gitlab.gnome.org/GNOME/libxml2)
 * [xz](https://tukaani.org/xz/)
 * [zlib](https://zlib.net/)
 * [zstd](https://meta.github.io/zstd/)
@@ -19,6 +20,9 @@ sudo apk add -U \
     acl \
     bzip2 \
     libb2 \
+    libgcrypt \
+    libssl3 \
+    libxml2 \
     lz4 \
     xz \
     zlib \
@@ -33,8 +37,11 @@ sudo apt-get install -y \
     libacl1 \
     libb2-1 \
     libbz2-1.0 \
+    libgcrypt20 \
     liblz4-1 \
     liblzma5 \
+    libssl3t64 \
+    libxml2 \
     libzstd1 \
     zlib1g
 ```
@@ -44,8 +51,10 @@ sudo apt-get install -y \
 ```sh
 sudo pkg install -y \
     libb2 \
+    libgcrypt \
+    liblz4 \
     libtool \
-    liblz4
+    libxml2
 ```
 
 ## macOS (Homebrew)
@@ -55,6 +64,8 @@ xcode-select --install
 brew install -y \
     bzip2 \
     libb2 \
+    libgcrypt \
+    libxml2 \
     lz4 \
     xz \
     zlib \
@@ -68,10 +79,19 @@ sudo dnf install -y \
     bzip2-libs \
     libacl \
     libb2 \
+    libgcrypt \
+    libxml2 \
     libzstd \
     lz4 \
+    openssl-libs \
     xz \
     zlib
+```
+
+## Windows
+
+```powershell
+vcpkg install zlib bzip2 liblzma lz4 zstd libb2
 ```
 
 # BUILDTIME
@@ -89,9 +109,13 @@ sudo apk add -U \
     build-base \
     bzip2-dev \
     clang \
+    clang-dev \
     cmake \
     libb2-dev \
+    libgcrypt-dev \
+    libxml2-dev \
     lz4-dev \
+    openssl-dev \
     xz-dev \
     zlib-dev \
     zstd-dev
@@ -108,8 +132,11 @@ sudo apt-get install -y \
     libacl1-dev \
     libb2-dev \
     libbz2-dev \
+    libgcrypt20-dev \
     liblz4-dev \
     liblzma-dev \
+    libssl-dev \
+    libxml2-dev \
     libzstd-dev \
     zlib1g-dev
 ```
@@ -121,10 +148,12 @@ sudo pkg install -y \
     autoconf \
     automake \
     cmake \
+    gmake \
     libb2 \
-    libtool \
+    libgcrypt \
     liblz4 \
-    gmake
+    libtool \
+    libxml2
 ```
 
 ## macOS (Homebrew)
@@ -135,7 +164,10 @@ brew install -y \
     bzip2 \
     cmake \
     libb2 \
+    libgcrypt \
+    libxml2 \
     lz4 \
+    openssl \
     xz \
     zlib \
     zstd
@@ -146,15 +178,25 @@ brew install -y \
 ```sh
 sudo dnf install -y \
     @development-tools \
+    bzip2-devel \
     clang \
     cmake \
-    libacl1-devel \
+    libacl-devel \
     libb2-devel \
-    libbz2-devel \
+    libgcrypt-devel \
+    libxml2-devel \
     libzstd-devel \
     lz4-devel \
+    openssl-devel \
     xz-devel \
     zlib-devel
+```
+
+## Windows
+
+```powershell
+choco install llvm cmake -y --installargs 'ADD_CMAKE_TO_PATH=System'
+vcpkg install zlib bzip2 libgcrypt liblzma libxml2 lz4 zstd libb2
 ```
 
 # FAQ
