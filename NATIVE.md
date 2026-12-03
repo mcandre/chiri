@@ -29,6 +29,25 @@ sudo apk add -U \
     zstd
 ```
 
+## Arch Linux
+
+```sh
+sudo pacman -Syu --needed \
+    acl \
+    base-devel \
+    bzip2 \
+    clang \
+    cmake \
+    libb2 \
+    libgcrypt \
+    libxml2 \
+    lz4 \
+    openssl \
+    xz \
+    zlib \
+    zstd
+```
+
 ## Debian
 
 ```sh
@@ -119,6 +138,25 @@ sudo apk add -U \
     xz-dev \
     zlib-dev \
     zstd-dev
+```
+
+## Arch Linux
+
+```sh
+sudo pacman -Syu --needed \
+    acl \
+    base-devel \
+    bzip2 \
+    clang \
+    cmake \
+    libb2 \
+    libgcrypt \
+    libxml2 \
+    lz4 \
+    openssl \
+    xz \
+    zlib \
+    zstd
 ```
 
 ## Debian
