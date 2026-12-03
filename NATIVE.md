@@ -76,6 +76,23 @@ sudo pkg install -y \
     libxml2
 ```
 
+## Gentoo
+
+```sh
+sudo emaint sync && \
+sudo emerge --noreplace \
+    app-arch/bzip2 \
+    app-arch/lz4 \
+    app-arch/xz-utils \
+    app-arch/zstd \
+    app-crypt/libb2 \
+    dev-libs/libgcrypt \
+    dev-libs/libxml2 \
+    dev-libs/openssl \
+    sys-apps/acl \
+    sys-libs/zlib
+```
+
 ## macOS (Homebrew)
 
 ```sh
@@ -192,6 +209,27 @@ sudo pkg install -y \
     liblz4 \
     libtool \
     libxml2
+```
+
+## Gentoo
+
+```sh
+sudo emerge --sync
+sudo emerge --ask --noreplace \
+    app-arch/bzip2 \
+    app-arch/lz4 \
+    app-arch/xz-utils \
+    app-arch/zstd \
+    app-crypt/libb2 \
+    dev-build/cmake \
+    dev-libs/libgcrypt \
+    dev-libs/libxml2 \
+    dev-libs/openssl \
+    llvm-core/clang \
+    make \
+    sys-apps/acl \
+    sys-devel/gcc \
+    sys-libs/zlib
 ```
 
 ## macOS (Homebrew)
