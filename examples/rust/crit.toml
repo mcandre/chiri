@@ -2,9 +2,6 @@
 
 banner = "raygun-0.0.1"
 
-# Linux portability
-rustflags."musl" = "-C target-feature=+crt-static"
-
 #
 # Targets
 # rustup target list
