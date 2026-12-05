@@ -3,7 +3,7 @@
 [petal]
 name = "chiri"
 identifier = "com.github.mcandre.chiri"
-version = "0.0.17"
+version = "0.0.18"
 maintainer = "Andrew Pennebaker <n4jm4@pm.me>"
 manufacturer = "YelloSoft"
 summary = "crossplatform package generator"
@@ -52,7 +52,7 @@ dest."usr" = ".chroot/linux/arm64/usr"
 #     libzstd1,
 #     zlib1g,
 # """
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/x86_64-unknown-linux-musl"
 
 # [[pkg]]
 # kind = "deb"
@@ -68,7 +68,7 @@ dest."usr" = ".chroot/linux/arm64/usr"
 #     libzstd1,
 #     zlib1g,
 # """
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/aarch64-unknown-linux-musl"
 
 # [[pkg]]
 # kind = "deb"
@@ -84,54 +84,54 @@ dest."usr" = ".chroot/linux/arm64/usr"
 #     libzstd1,
 #     zlib1g,
 # """
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/loongarch64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/loongarch64-unknown-linux-musl"
 
 # [[pkg]]
 # kind = "freebsd"
 # petal.origin = "local/chiri"
 # petal.chipset = "freebsd:*:amd64"
-# dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-freebsd"
+# dest."usr/local/bin" = ".crit/bin/chiri-0.0.18/x86_64-unknown-freebsd"
 
 # [[pkg]]
 # kind = "freebsd"
 # petal.origin = "local/chiri"
 # petal.chipset = "freebsd:*:aarch64"
-# dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-freebsd"
+# dest."usr/local/bin" = ".crit/bin/chiri-0.0.18/aarch64-unknown-freebsd"
 
 # [[pkg]]
 # kind = "macos"
 # petal.chipset = "x86_64"
-# dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/x86_64-apple-darwin"
+# dest."usr/local/bin" = ".crit/bin/chiri-0.0.18/x86_64-apple-darwin"
 
 # [[pkg]]
 # kind = "macos"
 # petal.chipset = "arm64"
-# dest."usr/local/bin" = ".crit/bin/chiri-0.0.17/aarch64-apple-darwin"
+# dest."usr/local/bin" = ".crit/bin/chiri-0.0.18/aarch64-apple-darwin"
 
 # [[pkg]]
 # kind = "msi"
 # petal.chipset = "x64"
-# dest."bin" = ".crit/bin/chiri-0.0.17/x86_64-pc-windows-msvc"
+# dest."bin" = ".crit/bin/chiri-0.0.18/x86_64-pc-windows-msvc"
 
 # [[pkg]]
 # kind = "msi"
 # petal.chipset = "Arm64"
-# dest."bin" = ".crit/bin/chiri-0.0.17/aarch64-pc-windows-msvc"
+# dest."bin" = ".crit/bin/chiri-0.0.18/aarch64-pc-windows-msvc"
 
 # [[pkg]]
 # kind = "rpm"
 # petal.chipset = "x86_64"
 # petal.dependencies = "bzip2-libs,libacl,libb2,libgcrypt,libxml2,libzstd,lz4,openssl-libs,xz,zlib"
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/x86_64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/x86_64-unknown-linux-musl"
 
 # [[pkg]]
 # kind = "rpm"
 # petal.chipset = "aarch64"
 # petal.dependencies = "bzip2-libs,libacl,libb2,libgcrypt,libxml2,libzstd,lz4,openssl-libs,xz,zlib"
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/aarch64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/aarch64-unknown-linux-musl"
 
 # [[pkg]]
 # kind = "rpm"
 # petal.chipset = "loongarch64"
 # petal.dependencies = "bzip2-libs,libacl,libb2,libgcrypt,libxml2,libzstd,lz4,openssl-libs,xz,zlib"
-# dest."usr/bin" = ".crit/bin/chiri-0.0.17/loongarch64-unknown-linux-musl"
+# dest."usr/bin" = ".crit/bin/chiri-0.0.18/loongarch64-unknown-linux-musl"
