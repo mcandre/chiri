@@ -7,9 +7,12 @@ For advanced operations, such as linting, we further supplement with some softwa
 # PREREQUISITES
 
 * a UNIX-like environment (e.g. [WSL](https://learn.microsoft.com/en-us/windows/wsl/))
+* [bash](https://www.gnu.org/software/bash/) 3+
+* [Docker](https://www.docker.com/)
 * [jq](https://jqlang.org/)
 * [make](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html)
 * [Rust](https://www.rust-lang.org/en-US/)
+* GNU/BSD [tar](https://en.wikipedia.org/wiki/Tar_(computing))
 * Provision additional dev tools with `make -f install.mk`
 
 For details on provisioning C/C++ components, see [NATIVE](NATIVE.md).
@@ -72,6 +75,18 @@ make itest
 
 ```sh
 make publish
+```
+
+## Package
+
+```sh
+make package
+```
+
+## Upload Packages
+
+```sh
+make upload
 ```
 
 ## Clean Workspace

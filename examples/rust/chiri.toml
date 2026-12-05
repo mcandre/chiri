@@ -17,6 +17,7 @@ url = "https://mars.test/"
 
 [[pkg]]
 kind = "appimage"
+petal.filename = "raygun-x86_64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"
 petal.terminal = "true"
@@ -24,11 +25,13 @@ petal.chipset = "x86_64"
 # petal.dist = "musl"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
-dest."usr/share/metainfo" = "metainfo"
 
 [[pkg]]
 kind = "appimage"
+petal.filename = "raygun-aarch64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"
 petal.terminal = "true"
@@ -36,28 +39,38 @@ petal.chipset = "aarch64"
 # petal.dist = "musl"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
-dest."usr/share/metainfo" = "metainfo"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"
-# petal.dependencies = "bash (>= 5), curl (>= 8)"
+# petal.dependencies = """
+#     bash (>= 5),
+#     curl (>= 8),
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "arm64"
-# petal.dependencies = "bash (>= 5), curl (>= 8)"
+# petal.dependencies = """
+#     bash (>= 5),
+#     curl (>= 8),
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "loong64"
-# petal.dependencies = "bash (>= 5), curl (>= 8)"
+# petal.dependencies = """
+#     bash (>= 5),
+#     curl (>= 8),
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
 
 [[pkg]]

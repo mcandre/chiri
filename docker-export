@@ -1,0 +1,98 @@
+#!/bin/bash
+unset IFS
+set -euo pipefail
+
+IMAGE='n4jm4/chiri'
+
+TAR_INCLUSIONS=(
+    # executables
+    ./usr/bin/chiri
+
+    # ldd
+    './lib/ld-musl-*.so.1'
+    ./usr/lib/libacl.so.1
+    ./usr/lib/libacl.so.1.1.2302
+    ./usr/lib/libbz2.so.1
+    ./usr/lib/libbz2.so.1.0.8
+    ./usr/lib/libcrypto.so.3
+    ./usr/lib/libgcc_s.so.1
+    ./usr/lib/liblz4.so.1
+    ./usr/lib/liblz4.so.1.10.0
+    ./usr/lib/liblzma.so.5
+    ./usr/lib/liblzma.so.5.8.5
+    ./usr/lib/libxml2.so.2
+    ./usr/lib/libxml2.so.2.13.9
+    ./usr/lib/libz.so.1
+    ./usr/lib/libz.so.1.3.2
+
+    # libc
+    './lib/libc.musl-*.so.1'
+)
+
+usage() {
+    printf "Usage: %s [OPTIONS]\n" "$0"
+    printf "\n"
+    printf -- "-C <chroot>\tOutput directory (e.g. \".chroot/linux/arm64\")\n"
+    printf -- "-p <platform>\tDocker platform (e.g. \"linux/arm64\")\n"
+    printf -- "-c\t\tClean chroot\n"
+}
+
+CLEAN='0'
+CHROOT='.chroot'
+PLATFORM=''
+
+while [ "$#" -ge 1 ]; do
+    case "$1" in
+    '-C')
+        shift
+        CHROOT="$1"
+        shift
+        break
+        ;;
+    '-p')
+        shift
+        PLATFORM="$1"
+        shift
+        break
+        ;;
+    '-c')
+        shift
+        CLEAN='1'
+        break
+        ;;
+    *)
+        break
+        ;;
+    esac
+done
+
+if [ "$#" -gt 0 ]; then
+    usage
+    exit 1
+fi
+
+if [ "$CLEAN" -eq '1' ]; then
+    rm -rf "$CHROOT"
+    exit
+fi
+
+CHROOT="${CHROOT}/${PLATFORM}"
+mkdir -p "$CHROOT"
+
+CMD_DOCKER_CREATE=(docker create)
+
+if [ -n "$PLATFORM" ]; then
+    CMD_DOCKER_CREATE+=('--platform' "$PLATFORM")
+fi
+
+CMD_DOCKER_CREATE+=("$IMAGE")
+
+CMD_TAR_EXTRACT=(tar -x - -C "$CHROOT")
+
+for TAR_INCLUSION in "${TAR_INCLUSIONS[@]}"; do
+    CMD_TAR_EXTRACT+=("$TAR_INCLUSION")
+done
+
+CONTAINER_ID="$("${CMD_DOCKER_CREATE[@]}")"
+docker export "$CONTAINER_ID" | "${CMD_TAR_EXTRACT[@]}"
+docker rm "$CONTAINER_ID"

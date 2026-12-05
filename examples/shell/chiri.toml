@@ -20,6 +20,7 @@ url = "https://mars.test/"
 
 [[pkg]]
 kind = "appimage"
+petal.filename = "raygun-x86_64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"
 petal.terminal = "true"
@@ -27,11 +28,13 @@ petal.chipset = "x86_64"
 # petal.dist = "bash4"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
 dest."usr/bin" = "bin"
-dest."usr/share/metainfo" = "metainfo"
 
 [[pkg]]
 kind = "appimage"
+petal.filename = "raygun-aarch64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"
 petal.terminal = "true"
@@ -39,15 +42,19 @@ petal.chipset = "aarch64"
 # petal.dist = "bash4"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
 dest."usr/bin" = "bin"
-dest."usr/share/metainfo" = "metainfo"
 
 [[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 # petal.chipset = "amd64"
 petal.chipset = "all"
-# petal.dependencies = "bash (>= 5), curl (>= 8)"
+# petal.dependencies = """
+#     bash (>= 5),
+#     curl (>= 8),
+# """
 dest."usr/bin" = "bin"
 
 [[pkg]]

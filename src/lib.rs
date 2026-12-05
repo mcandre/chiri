@@ -304,7 +304,7 @@ pub fn add_dir_with_root<S: AsRef<path::Path>, T: AsRef<path::Path>>(
             .unwrap_or(path::Path::new(""));
 
         let custom_archive_path = if rel_path.as_os_str().is_empty() {
-            target.to_path_buf()
+            target.into()
         } else {
             target.join(rel_path)
         };
@@ -442,12 +442,12 @@ pub fn std_filetype_to_libarchive(ft: std::fs::FileType) -> xarxarxar::FileType 
         return xarxarxar::FileType::Directory;
     }
 
-    if ft.is_file() {
-        return xarxarxar::FileType::RegularFile;
-    }
-
     if ft.is_symlink() {
         return xarxarxar::FileType::SymbolicLink;
+    }
+
+    if ft.is_file() {
+        return xarxarxar::FileType::RegularFile;
     }
 
     xarxarxar::FileType::Unknown
@@ -485,11 +485,9 @@ pub fn recursive_file_size_bytes<P: AsRef<path::Path>>(pth: P) -> Result<u64, Ch
         return Ok(size_b);
     }
 
-    if metadata.is_file() {
+    if metadata.is_symlink() || metadata.is_file() {
         return Ok(metadata.len());
     }
 
-    Err(ChiriError::UnsupportedFileSystemFileTypeError(
-        p.to_path_buf(),
-    ))
+    Err(ChiriError::UnsupportedFileSystemFileTypeError(p.into()))
 }

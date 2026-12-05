@@ -1,0 +1,54 @@
+[target.aarch64-apple-darwin]
+image = "aloismisery/aarch64-apple-darwin-cross:extra"
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.aarch64-pc-windows-msvc]
+image = "aloismisery/aarch64-pc-windows-msvc-cross:extra"
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.aarch64-unknown-linux-gnu]
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.loongarch64-unknown-linux-gnu]
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.riscv64-unknown-linux-gnu]
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.x86_64-unknown-linux-gnu]
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.x86_64-unknown-netbsd]
+pre-build = [
+    "mkdir -p /tmp/netbsd",
+    "curl -LO https://cdn.netbsd.org/pub/NetBSD/NetBSD-10.1/amd64/binary/sets/base.tar.xz",
+    "tar -C /tmp/netbsd -xJf base.tar.xz",
+    "cp /tmp/netbsd/usr/lib/libexecinfo.so /usr/local/x86_64-unknown-netbsd/lib",
+    "rm base.tar.xz",
+    "rm -rf /tmp/netbsd",
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.x86_64-apple-darwin]
+image = "aloismisery/x86_64-apple-darwin-cross:extra"
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]
+
+[target.x86_64-pc-windows-msvc]
+image = "aloismisery/x86_64-pc-windows-msvc-cross:extra"
+pre-build = [
+    "apt-get update && apt-get install -y build-essential clang cmake libacl1-dev libb2-dev libbz2-dev libgcrypt20-dev liblz4-dev liblzma-dev libssl-dev libxml2-dev libzstd-dev zlib1g-dev",
+]

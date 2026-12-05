@@ -1,4 +1,5 @@
 use backhand;
+use clean_path;
 
 use std::collections::HashSet;
 use std::fs;
@@ -22,8 +23,16 @@ pub fn appimage_runtimes_dir() -> path::PathBuf {
 }
 
 /// firejail_dir_header generates default, firejail compatible directory headers.
-pub fn firejail_dir_header() -> backhand::NodeHeader {
+pub fn firejail_dir_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
     backhand::NodeHeader {
+        #[cfg(unix)]
+        permissions: ((metadata_option
+            .map(|e| e.permissions().mode())
+            .unwrap_or(0o755)
+            & 0o0777)
+            | 0o755) as u16,
+
+        #[cfg(not(unix))]
         permissions: 0o755,
         uid: 0,
         gid: 0,
@@ -43,6 +52,21 @@ pub fn firejail_file_header(metadata_option: Option<fs::Metadata>) -> backhand::
         #[cfg(not(unix))]
         permissions: 0o644,
 
+        uid: 0,
+        gid: 0,
+        mtime: 0,
+    }
+}
+
+/// firejail_executable_header generates default, firejail compatible executable headers.
+pub fn firejail_executable_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
+    firejail_dir_header(metadata_option)
+}
+
+/// firejail_symlink_header generates default, firejail compatible symlink headers.
+pub fn firejail_symlink_header() -> backhand::NodeHeader {
+    backhand::NodeHeader {
+        permissions: 0o777,
         uid: 0,
         gid: 0,
         mtime: 0,
@@ -135,17 +159,21 @@ impl Petal {
             )));
         }
 
+        if !dest.contains_key("AppRun") {
+            eprintln!("warning: missing dest.AppRun");
+        }
+
         let icon_pth = path::Path::new(icon);
         let icon_basename = icon_pth
             .file_name()
-            .ok_or(ChiriError::BasenameLookupError(icon_pth.to_path_buf()))?
+            .ok_or(ChiriError::BasenameLookupError(icon_pth.into()))?
             .to_str()
-            .ok_or(ChiriError::UnrenderablePathError(icon_pth.to_path_buf()))?;
+            .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
         let icon_sans_extension = icon_pth
             .file_stem()
-            .ok_or(ChiriError::ExtensionLookupError(icon_pth.to_path_buf()))?
+            .ok_or(ChiriError::ExtensionLookupError(icon_pth.into()))?
             .to_str()
-            .ok_or(ChiriError::UnrenderablePathError(icon_pth.to_path_buf()))?;
+            .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
 
         //
         // Generate runtime
@@ -190,7 +218,6 @@ impl Petal {
         let mut squashfs_writer = backhand::FilesystemWriter::default();
         squashfs_writer.set_compressor(backhand::FilesystemCompressor::new(compressor, None)?);
         squashfs_writer.push_symlink(icon_basename, ".DirIcon", backhand::NodeHeader::default())?;
-        squashfs_writer.push_symlink(executable, "AppRun", backhand::NodeHeader::default())?;
         squashfs_writer.push_file(desktop_cursor, desktop_filename, firejail_file_header(None))?;
         squashfs_writer.push_file_from_path(icon, icon_basename, firejail_file_header(None))?;
 
@@ -198,7 +225,7 @@ impl Petal {
         // Generate AppDir
         //
 
-        let mut dirs_squashed = HashSet::<String>::new();
+        let mut dirs_squashed = HashSet::<path::PathBuf>::new();
 
         for (target, source) in &dest {
             let target_string = target;
@@ -219,12 +246,13 @@ impl Petal {
                 let p = path::PathBuf::from(ancestor.as_os_str());
                 let ancestor = p
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(p.to_path_buf()))?
+                    .ok_or(ChiriError::UnrenderablePathError(p.clone()))?
                     .to_string();
+                let ancestor_clean = clean_path::clean(ancestor);
 
-                if !dirs_squashed.contains(&ancestor) {
-                    squashfs_writer.push_dir(&p, firejail_dir_header())?;
-                    dirs_squashed.insert(ancestor);
+                if !dirs_squashed.contains(&ancestor_clean) {
+                    squashfs_writer.push_dir(&p, firejail_dir_header(None))?;
+                    dirs_squashed.insert(ancestor_clean);
                 }
             }
 
@@ -235,19 +263,25 @@ impl Petal {
                     let entry_pth = entry.path();
                     let source_str = source
                         .to_str()
-                        .ok_or(ChiriError::UnrenderablePathError(source.to_path_buf()))?;
+                        .ok_or(ChiriError::UnrenderablePathError(source.into()))?;
                     let entry_pth_relative = entry_pth.strip_prefix(source_str)?;
                     let entry_adoptee = target.join(entry_pth_relative);
                     let entry_adoptee_string = entry_adoptee
                         .to_str()
-                        .ok_or(ChiriError::UnrenderablePathError(
-                            entry_adoptee.to_path_buf(),
-                        ))?
+                        .ok_or(ChiriError::UnrenderablePathError(entry_adoptee.clone()))?
                         .to_string();
 
                     if md.is_dir() {
-                        squashfs_writer.push_dir(&entry_adoptee_string, firejail_dir_header())?;
-                        dirs_squashed.insert(entry_adoptee_string);
+                        squashfs_writer
+                            .push_dir(&entry_adoptee_string, firejail_dir_header(Some(md)))?;
+                        dirs_squashed.insert(clean_path::clean(entry_adoptee_string));
+                    } else if md.is_symlink() {
+                        let link_target = fs::read_link(entry_pth).with_path(entry_pth)?;
+                        squashfs_writer.push_symlink(
+                            link_target,
+                            entry_adoptee_string,
+                            firejail_symlink_header(),
+                        )?;
                     } else if md.is_file() {
                         squashfs_writer.push_file_from_path(
                             entry_pth,
@@ -256,10 +290,17 @@ impl Petal {
                         )?;
                     } else {
                         return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                            entry_pth.to_path_buf(),
+                            entry_pth.into(),
                         ));
                     }
                 }
+            } else if metadata.is_symlink() {
+                let link_target = fs::read_link(source).with_path(source)?;
+                squashfs_writer.push_symlink(
+                    link_target,
+                    target_string,
+                    firejail_symlink_header(),
+                )?;
             } else if metadata.is_file() {
                 squashfs_writer.push_file_from_path(
                     source,
@@ -268,7 +309,7 @@ impl Petal {
                 )?;
             } else {
                 return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                    source.to_path_buf(),
+                    source.into(),
                 ));
             }
         }

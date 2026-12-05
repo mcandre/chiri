@@ -20,6 +20,7 @@ exclude = [
 [dependencies]
 backhand = "0.25.5"
 cab = "0.6.0"
+clean-path = "0.2.1"
 die = "0.2.0"
 getopts = "0.2.24"
 hex = "0.4.3"

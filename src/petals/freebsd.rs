@@ -222,14 +222,12 @@ impl Petal {
                 let entry_pth = entry.path();
                 let source_str = source
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(source.to_path_buf()))?;
+                    .ok_or(ChiriError::UnrenderablePathError(source.into()))?;
                 let entry_pth_relative = entry_pth.strip_prefix(source_str)?;
                 let entry_adoptee = target.join(entry_pth_relative);
                 let entry_adoptee_string = entry_adoptee
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(
-                        entry_adoptee.to_path_buf(),
-                    ))?
+                    .ok_or(ChiriError::UnrenderablePathError(entry_adoptee.clone()))?
                     .to_string();
                 directories_set.insert(entry_adoptee_string);
             }
@@ -260,19 +258,8 @@ impl Petal {
                         continue;
                     }
 
-                    if !md.is_file() {
-                        return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                            source.to_path_buf(),
-                        ));
-                    }
-
                     let entry_pth = entry.path();
-                    let content = fs::read(entry_pth).with_path(entry_pth)?;
-                    let sha256_bytes = sha2::Sha256::digest(content);
-                    let sha256_hex = hex::encode(sha256_bytes);
-
                     let target_entry_pathbuf = target.join(entry_pth.strip_prefix(source)?);
-
                     let target_entry_str =
                         target_entry_pathbuf
                             .to_str()
@@ -280,6 +267,21 @@ impl Petal {
                                 target_entry_pathbuf.clone(),
                             ))?;
 
+                    if md.is_symlink() {
+                        let checksum = format!("\"{target_entry_str}\": \"-\"");
+                        checksums_list.push(checksum);
+                        continue;
+                    }
+
+                    if !md.is_file() {
+                        return Err(ChiriError::UnsupportedFileSystemFileTypeError(
+                            source.into(),
+                        ));
+                    }
+
+                    let content = fs::read(entry_pth).with_path(entry_pth)?;
+                    let sha256_bytes = sha2::Sha256::digest(content);
+                    let sha256_hex = hex::encode(sha256_bytes);
                     let checksum = format!("\"{target_entry_str}\": \"{sha256_hex}\"");
                     checksums_list.push(checksum);
                 }
@@ -292,7 +294,7 @@ impl Petal {
             let sha256_hex = hex::encode(sha256_bytes);
             let target_str = target
                 .to_str()
-                .ok_or(ChiriError::UnrenderablePathError(target.to_path_buf()))?;
+                .ok_or(ChiriError::UnrenderablePathError(target.into()))?;
             let checksum = format!("\"{target_str}\": \"{sha256_hex}\"");
             checksums_list.push(checksum);
         }

@@ -40,10 +40,7 @@ pub fn generate_8_3_map<P: AsRef<Path>>(
         let parent_dir = if entry.depth() == 0 {
             PathBuf::new()
         } else {
-            full_path
-                .parent()
-                .unwrap_or_else(|| Path::new(""))
-                .to_path_buf()
+            full_path.parent().unwrap_or_else(|| Path::new("")).into()
         };
 
         let used_in_dir = dir_used_names.entry(parent_dir).or_default();

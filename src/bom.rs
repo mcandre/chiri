@@ -802,7 +802,7 @@ fn collect_entries(
             return Ok(());
         }
         let _ = rdev;
-        return Err(Error::UnsupportedNodeType(fs_path.to_path_buf()));
+        return Err(Error::UnsupportedNodeType(fs_path.into()));
     }
 
     Ok(())

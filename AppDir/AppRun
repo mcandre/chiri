@@ -1,0 +1,45 @@
+#!/bin/sh
+unset IFS
+set -eu
+
+EXECUTABLE='usr/bin/chiri'
+
+if [ -n "$APPIMAGE" ]; then
+    appimage_path="$(dirname "$APPIMAGE")"
+
+    if [ -d "${appimage_path}/squashfs-root" ]; then
+        export APPDIR="$appimage_path/squashfs-root"
+    fi
+fi
+
+if [ -z "$APPDIR" ]; then
+    export APPDIR="$(dirname "$(readlink -f "$0")")"
+fi
+
+cd "$APPDIR"
+
+export LD_LIBRARY_PATH="${APPDIR}/lib:${APPDIR}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+#
+# musl
+#
+
+UNAME_M="$(uname -m)"
+
+case "$UNAME_M" in
+    'aarch64' | 'arm64')
+        ISA_APPIMAGE='aarch64'
+        ;;
+    'x86_64' | 'amd64')
+        ISA_APPIMAGE='x86_64'
+        ;;
+    *)
+        echo "unknown appimage isa: ${UNAME_M}"
+        exit 1
+        ;;
+esac
+
+exec "${APPDIR}/lib/ld-musl-${ISA_APPIMAGE}.so.1" \
+    --library-path "${LD_LIBRARY_PATH}" \
+    "$EXECUTABLE" \
+    "$@"

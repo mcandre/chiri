@@ -91,32 +91,32 @@ impl Petal {
                         continue;
                     }
 
-                    if !md.is_file() {
+                    if !md.is_symlink() && !md.is_file() {
                         return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                            entry_pth.to_path_buf(),
+                            entry_pth.into(),
                         ));
                     }
 
                     let entry_adoptee = target.join(entry_pth.strip_prefix(source)?);
                     let entry_adoptive_parent = entry_adoptee
                         .parent()
-                        .ok_or(ChiriError::ParentLookupError(entry_adoptee.to_path_buf()))?;
+                        .ok_or(ChiriError::ParentLookupError(entry_adoptee.clone()))?;
                     fs::create_dir_all(entry_adoptive_parent).with_path(entry_adoptive_parent)?;
                     fs::copy(entry_pth, &entry_adoptee).map_err(|e| ChiriError::CopyError {
                         source: e,
-                        origin: entry_pth.to_path_buf(),
-                        destination: entry_adoptee.to_path_buf(),
+                        origin: entry_pth.into(),
+                        destination: entry_adoptee.clone(),
                     })?;
                 }
             } else {
                 let target_parent = target
                     .parent()
-                    .ok_or(ChiriError::ParentLookupError(target.to_path_buf()))?;
+                    .ok_or(ChiriError::ParentLookupError(target.clone()))?;
                 fs::create_dir_all(target_parent).with_path(target_parent)?;
                 fs::copy(source, &target).map_err(|e| ChiriError::CopyError {
                     source: e,
-                    origin: source.to_path_buf(),
-                    destination: target.to_path_buf(),
+                    origin: source.into(),
+                    destination: target.clone(),
                 })?;
             }
         }
@@ -163,12 +163,9 @@ impl Petal {
             let entry_pth = entry.path();
             let metadata = entry_pth.metadata().with_path(entry_pth)?;
             let entry_pth_relative = entry_pth.strip_prefix(&source_media_pth)?;
-            let entry_pth_relative_string =
-                entry_pth_relative
-                    .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(
-                        entry_pth_relative.to_path_buf(),
-                    ))?;
+            let entry_pth_relative_string = entry_pth_relative
+                .to_str()
+                .ok_or(ChiriError::UnrenderablePathError(entry_pth_relative.into()))?;
             payload_attribute.nlink = Some(metadata.nlink() as u32);
 
             if entry_pth_relative_string.is_empty() {

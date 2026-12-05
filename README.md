@@ -22,8 +22,8 @@ Scatter packages like so many leaves on the wind.
 % tree .chiri/artifacts
 .chiri/artifacts
 ├── appimage
-│   ├── raygun-0.0.1-1-aarch64.AppImage
-│   └── raygun-0.0.1-1-x86_64.AppImage
+│   ├── raygun-aarch64.AppImage
+│   └── raygun-x86_64.AppImage
 ├── deb
 │   ├── raygun_0.0.1-1_amd64.deb
 │   ├── raygun_0.0.1-1_arm64.deb

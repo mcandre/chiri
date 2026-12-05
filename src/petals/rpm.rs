@@ -153,31 +153,53 @@ impl Petal {
                         continue;
                     }
 
-                    if !md.is_file() {
-                        return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                            entry_pth.to_path_buf(),
-                        ));
-                    }
-
                     let entry_adoptee = target.join(entry_pth.strip_prefix(source)?);
                     let entry_adoptee_string = entry_adoptee
                         .to_str()
-                        .ok_or(ChiriError::UnrenderablePathError(
-                            entry_adoptee.to_path_buf(),
-                        ))?
+                        .ok_or(ChiriError::UnrenderablePathError(entry_adoptee.clone()))?
                         .to_string();
+
+                    if md.is_symlink() {
+                        let link_target = fs::read_link(entry_pth).with_path(entry_pth)?;
+                        rpm_pkg.with_symlink(rpm::FileOptions::symlink(
+                            entry_adoptee_string,
+                            link_target
+                                .to_str()
+                                .ok_or(ChiriError::UnrenderablePathError(link_target.clone()))?,
+                        ))?;
+
+                        continue;
+                    }
+
+                    if !md.is_file() {
+                        return Err(ChiriError::UnsupportedFileSystemFileTypeError(
+                            entry_pth.into(),
+                        ));
+                    }
+
                     let options = rpm::FileOptions::new(&entry_adoptee_string);
                     rpm_pkg.with_file(entry_pth, options)?;
                 }
+            } else if metadata.is_symlink() {
+                let target_pth = target
+                    .to_str()
+                    .ok_or(ChiriError::UnrenderablePathError(target.into()))?;
+                let link_target = fs::read_link(source).with_path(source)?;
+                rpm_pkg.with_symlink(rpm::FileOptions::symlink(
+                    target_pth,
+                    link_target
+                        .to_str()
+                        .ok_or(ChiriError::UnrenderablePathError(link_target.clone()))?,
+                ))?;
             } else if metadata.is_file() {
                 let target_pth = target
                     .to_str()
-                    .ok_or(ChiriError::UnrenderablePathError(target.to_path_buf()))?;
+                    .ok_or(ChiriError::UnrenderablePathError(target.into()))?;
                 let options = rpm::FileOptions::new(target_pth);
                 rpm_pkg.with_file(source, options)?;
             } else {
                 return Err(ChiriError::UnsupportedFileSystemFileTypeError(
-                    source.to_path_buf(),
+                    source.into(),
                 ));
             }
         }

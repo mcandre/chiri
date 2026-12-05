@@ -86,7 +86,7 @@ impl<T> ResultExt<T> for std::io::Result<T> {
     fn with_path<P: AsRef<path::Path>>(self, path: P) -> Result<T, ChiriError> {
         self.map_err(|source| ChiriError::IOError {
             source,
-            path: path.as_ref().to_path_buf(),
+            path: path.as_ref().into(),
         })
     }
 }
