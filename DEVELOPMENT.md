@@ -9,6 +9,7 @@ For advanced operations, such as linting, we further supplement with some softwa
 * a UNIX-like environment (e.g. [WSL](https://learn.microsoft.com/en-us/windows/wsl/))
 * [bash](https://www.gnu.org/software/bash/) 3+
 * [Docker](https://www.docker.com/)
+* [gh](https://cli.github.com/)
 * [jq](https://jqlang.org/)
 * [make](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html)
 * [Rust](https://www.rust-lang.org/en-US/)

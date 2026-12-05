@@ -20,3 +20,7 @@ aws() {
 
 aws s3 cp --recursive "$ARTIFACTS" "$DEST"
 echo "install media uploaded to \"$DEST\""
+
+for f in "$(find .chiri/artifacts/appimage -type f -name '*.AppImage')"; do
+    gh release upload --clobber "v${VERSION}" "$f"
+done
