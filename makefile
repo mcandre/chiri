@@ -5,32 +5,20 @@
 	audit \
 	build \
 	cargo-check \
-	chiri \
 	clean \
 	clean-cargo \
-	clean-chiri
-	clean-chroot \
 	clean-examples \
 	clean-go \
-	clean-package \
 	clean-rust \
 	clean-shell \
 	clippy \
 	doc \
-	docker-build \
-	docker-export \
-	docker-export-amd64 \
-	docker-export-arm64 \
-	docker-export-riscv64 \
-	docker-push \
-	docker-test \
 	install \
 	itest \
 	itest-go \
 	itest-rust \
 	itest-shell \
 	lint \
-	package \
 	publish \
 	rustfmt \
 	test \
@@ -40,7 +28,7 @@
 .IGNORE: \
 	clean \
 	clean-cargo \
-	clean-example
+	clean-examples
 
 VERSION!=cargo metadata --format-version 1 --no-deps | jq -r ".packages[0].version"
 
@@ -60,23 +48,15 @@ cargo-check:
 chiri: docker-export
 	chiri
 
-clean: clean-cargo clean-chiri clean-chroot clean-examples
+clean: clean-cargo clean-examples
 
 clean-cargo:
 	cargo clean
 
-clean-chiri:
-	chiri -c
-
-clean-chroot:
-	./docker-export -c
-
-clean-examples: clean-go clean-shell
+clean-examples: clean-go clean-rust clean-shell
 
 clean-go:
 	sh -c "cd examples/go && chiri -c"
-
-clean-package: clean-chiri clean-chroot
 
 clean-rust:
 	sh -c "cd examples/rust && chiri -c"
@@ -89,29 +69,6 @@ clippy:
 
 doc:
 	cargo doc
-
-docker-build:
-	docker buildx bake all --var "VERSION=$(VERSION)"
-
-docker-export: \
-	docker-export-amd64 \
-	docker-export-arm64 \
-	docker-export-riscv64
-
-docker-export-amd64: docker-test
-	./docker-export -p linux/amd64
-
-docker-export-arm64: docker-test
-	./docker-export -p linux/arm64
-
-docker-export-riscv64: docker-test
-	./docker-export -p linux/riscv64
-
-docker-push:
-	docker buildx bake production --var "VERSION=$(VERSION)" --push
-
-docker-test:
-	docker buildx bake test --var "VERSION=$(VERSION)" --push
 
 install:
 	cargo install --force --path .
@@ -133,8 +90,6 @@ lint: \
 	doc \
 	rustfmt
 
-package: chiri docker-test
-
 publish:
 	cargo publish
 
@@ -146,8 +101,3 @@ test:
 
 uninstall:
 	cargo uninstall chiri
-
-upload: docker-push upload-packages
-
-upload-packages:
-	./upload
