@@ -13,14 +13,4 @@
     <provides>
         <binary>chiri</binary>
     </provides>
-    <releases>
-        <release version="0.0.18" date="2026-12-02">
-            <description>
-                <ul>
-                    <li>Add petal.compressor option to customize squashfs compression algorithm for AppImages.</li>
-                    <li>Default petal.compressor to "zstd".</li>
-                </ul>
-            </description>
-        </release>
-    </releases>
 </component>
