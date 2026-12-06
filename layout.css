@@ -88,7 +88,8 @@ pre {
     color: #dcdcdc;
     font-family: "Atkinson Hyperlegible Mono", "Courier New", monospace;
     opacity: 0.9;
-    padding: 1em;
+    overflow-x: auto;
+    padding: 1em 3.5rem 1em 1em;
     position: relative;
 }
 
@@ -114,6 +115,18 @@ h4 tt:has(+ tt) {
 
 .pre-wrapper {
     position: relative;
+}
+
+.pre-wrapper::after {
+    content: "";
+    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+    bottom: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 3rem;
 }
 
 .tab-pane {

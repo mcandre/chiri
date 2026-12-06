@@ -94,17 +94,19 @@ dest."usr/bin" = "bin/arm64"</pre>
                     <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
                     <p>Common fields include <tt>[petal].name</tt> and <tt>[petal].version</tt>, reflecting respectively the name and release version of your application.</p>
                     <p>Options can be overridden per-package with individual <tt>[[pkg]].petal.&lt;field&gt;</tt> configurations.</p>
+                    <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
                     <p><tt>petal.dest.&lt;target&gt; = &lt;source&gt;</tt> maps assets into packge payloads.</p>
                     <p>Different <a href="https://docs.rs/chiri/0.0.19/chiri/petal/enum.Petal.html#implementations">package kinds</a> support different semantics for required vs. optional fields.</a>
                     <h3 id="package"><a class="header-anchor" href="#package">Package</a></h3>
                     <pre>chiri</pre>
                     <p>Packages write to a <tt>.chiri/artifacts/</tt> directory tree root.</p>
-                    <pre>% ls .chiri/artifacts/**
-.chiri/artifacts/deb:
-raygun_0.0.1_amd64.deb  raygun_0.0.1_arm64.deb
+                    <pre>% ls .chiri/artifacts/deb
+raygun_0.0.1_amd64.deb
+raygun_0.0.1_arm64.deb
 
-.chiri/artifacts/rpm:
-raygun-0.0.1.aarch64.rpm  raygun-0.0.1.x86_64.rpm</pre>
+% ls .chiri/artifacts/rpm
+raygun-0.0.1.aarch64.rpm
+raygun-0.0.1.x86_64.rpm</pre>
                     <h3 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h3>
                     <p>What have we accomplished so far?</p>
                     <ul>
