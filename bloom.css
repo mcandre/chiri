@@ -1,0 +1,26 @@
+body {
+    background-color: #3b312b;
+}
+
+/* Container fixed to the viewport, sitting behind your main content */
+#petal-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none; /* Ensures clicks pass right through to your site */
+    z-index: -1;          /* Keeps petals behind main page elements */
+}
+
+/* Individual petal styling (static freeze-frame placement) */
+.petal {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-image: url('petal.webp'); /* Update path if stored in a subfolder */
+    background-size: contain;
+    background-repeat: no-repeat;
+    image-rendering: pixelated; /* Preserves crisp pixel-art edges */
+}
