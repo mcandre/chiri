@@ -9,7 +9,7 @@
     <description>
         <p>chiri builds installers for a wide variety of platforms</p>
     </description>
-    <url type="homepage">https://github.com/mcandre/chiri</url>
+    <url type="homepage">https://mcandre.github.io/chiri/</url>
     <provides>
         <binary>chiri</binary>
     </provides>
