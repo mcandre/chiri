@@ -106,11 +106,6 @@ h4 tt:has(+ tt) {
     text-decoration: none;
 }
 
-/* .btn-danger {
-    border-color: var(--bs-danger);
-    color: var(--bs-danger);
-} */
-
 .btn-no-hover {
     --bs-btn-hover-bg: transparent !important;
     --bs-btn-hover-border-color: var(--bs-btn-border-color) !important;
