@@ -1,17 +1,146 @@
+use flate2::Compression;
+use flate2::write::GzEncoder;
+use libarchive_oxide::CpioDialect;
+use libarchive_oxide::stream::ArchiveWriter;
 use tempfile;
-use xarxarxar;
 
 use std::fs;
+use std::io::Write;
 use std::os::unix::fs::MetadataExt;
 use std::path;
 use std::time;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_header, add_dir_with_root, add_file_with_root, bom,
+    ArchiveEntry, Attributes, Chiri, EntryType, FileMetadata, Pkg, XarWriter, add_dir_header,
+    add_file_with_root, bom,
     error::{ChiriError, ResultExt},
     petal::Petal,
     recursive_file_size_bytes,
 };
+
+pub use crate::xar;
+
+fn build_file_metadata(entry_type: EntryType, mode: u32, attr: &Attributes) -> FileMetadata {
+    let mut meta = FileMetadata::new()
+        .with_type(entry_type)
+        .with_mode(mode)
+        .with_compression(false);
+
+    match (attr.uid, attr.gid) {
+        (Some(uid), Some(gid)) => {
+            meta = meta.with_owner(uid, gid);
+        }
+        (Some(uid), None) => {
+            meta.uid = Some(uid);
+        }
+        (None, Some(gid)) => {
+            meta.gid = Some(gid);
+        }
+        (None, None) => {}
+    }
+
+    if let (Some(uname), Some(gname)) = (&attr.uname, &attr.gname) {
+        meta = meta.with_names(uname.clone(), gname.clone());
+    } else {
+        if let Some(ref uname) = attr.uname {
+            meta.user = Some(uname.clone());
+        }
+        if let Some(ref gname) = attr.gname {
+            meta.group = Some(gname.clone());
+        }
+    }
+
+    if let Some(mtime) = attr.mtime
+        && let Ok(dur) = mtime.duration_since(time::UNIX_EPOCH)
+    {
+        meta = meta.with_mtime(dur.as_secs().to_string());
+    }
+
+    meta
+}
+
+fn add_dir_to_xar(
+    writer: &mut XarWriter,
+    entry_path: &str,
+    attr: &Attributes,
+) -> Result<(), ChiriError> {
+    let meta = build_file_metadata(EntryType::Directory, 0o755, attr);
+    writer.add_entry(ArchiveEntry::new(entry_path, Vec::new()).with_metadata(meta));
+    Ok(())
+}
+
+fn add_file_to_xar(
+    writer: &mut XarWriter,
+    source: &path::Path,
+    entry_path: &str,
+    attr: &Attributes,
+) -> Result<(), ChiriError> {
+    let md = fs::symlink_metadata(source).with_path(source)?;
+    #[cfg(unix)]
+    let mode = md.mode();
+    #[cfg(not(unix))]
+    let mode = 0o644;
+
+    let data = fs::read(source).with_path(source)?;
+    let meta = build_file_metadata(EntryType::File, mode, attr);
+    writer.add_entry(ArchiveEntry::new(entry_path, data).with_metadata(meta));
+    Ok(())
+}
+
+fn add_dir_tree_to_xar(
+    writer: &mut XarWriter,
+    source_root: &path::Path,
+    target_root: &str,
+    attr: &Attributes,
+) -> Result<(), ChiriError> {
+    for entry in walkdir::WalkDir::new(source_root)
+        .follow_links(false)
+        .sort_by_file_name()
+    {
+        let entry = entry?;
+        let orig_pathbuf = entry.path();
+        let rel_path = orig_pathbuf
+            .strip_prefix(source_root)
+            .unwrap_or(path::Path::new(""));
+
+        let xar_path = if rel_path.as_os_str().is_empty() {
+            target_root.to_string()
+        } else {
+            let rel_str = rel_path
+                .to_str()
+                .ok_or_else(|| ChiriError::UnrenderablePathError(rel_path.to_path_buf()))?;
+            format!("{target_root}/{rel_str}")
+        };
+
+        let md = fs::symlink_metadata(orig_pathbuf).with_path(orig_pathbuf)?;
+
+        if md.is_dir() {
+            add_dir_to_xar(writer, &xar_path, attr)?;
+        } else if md.is_symlink() {
+            let link_target = fs::read_link(orig_pathbuf).with_path(orig_pathbuf)?;
+            let link_str = link_target
+                .to_str()
+                .ok_or_else(|| ChiriError::UnrenderablePathError(link_target.clone()))?;
+            #[cfg(unix)]
+            let mode = md.mode();
+            #[cfg(not(unix))]
+            let mode = 0o777;
+
+            let meta = build_file_metadata(EntryType::Symlink, mode, attr);
+            writer.add_entry(
+                ArchiveEntry::new(xar_path, link_str.as_bytes().to_vec()).with_metadata(meta),
+            );
+        } else if md.is_file() {
+            add_file_to_xar(writer, orig_pathbuf, &xar_path, attr)?;
+        } else {
+            return Err(ChiriError::UnsupportedFileSystemFileTypeError(
+                orig_pathbuf.to_path_buf(),
+            ));
+        }
+    }
+
+    Ok(())
+}
 
 impl Petal {
     /// emit_macos generates macOS packages.
@@ -137,15 +266,12 @@ impl Petal {
         bom::create_bom(&source_media_pth, uid, gid)?.write(&bom_filename)?;
 
         //
-        // Generate Payload
+        // Generate Payload (gzip-compressed CPIO odc archive)
         //
 
         let payload_filename = base_pkg_dir.join("Payload");
-        let mut payload_archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::CpioOdc)
-            .compression(xarxarxar::CompressionFormat::None)
-            .compression(xarxarxar::CompressionFormat::Gzip)
-            .open_file(&payload_filename)?;
+        let mut cpio_archive =
+            ArchiveWriter::with_cpio_dialect(Vec::new(), CpioDialect::Odc, Default::default());
 
         let payload_attributes = Attributes {
             uid,
@@ -169,23 +295,27 @@ impl Petal {
             payload_attribute.nlink = Some(metadata.nlink() as u32);
 
             if entry_pth_relative_string.is_empty() {
-                add_dir_header(&mut payload_archive, ".", &payload_attribute)?;
+                add_dir_header(&mut cpio_archive, ".", &payload_attribute)?;
                 continue;
             }
 
             let target = format!("./{entry_pth_relative_string}");
 
             if metadata.is_dir() {
-                add_dir_header(&mut payload_archive, target, &payload_attribute)?;
+                add_dir_header(&mut cpio_archive, target, &payload_attribute)?;
                 continue;
             }
 
             if metadata.is_file() {
-                add_file_with_root(&mut payload_archive, entry_pth, target, &payload_attribute)?;
+                add_file_with_root(&mut cpio_archive, entry_pth, target, &payload_attribute)?;
             }
         }
 
-        payload_archive.finish()?;
+        let cpio_bytes = cpio_archive.finish()?;
+        let mut gz_encoder = GzEncoder::new(Vec::new(), Compression::default());
+        gz_encoder.write_all(&cpio_bytes).with_path("<tmp>")?;
+        let payload_gz_bytes = gz_encoder.finish().with_path("<tmp>")?;
+        fs::write(&payload_filename, payload_gz_bytes).with_path(&payload_filename)?;
 
         //
         // Generate PackageInfo
@@ -292,7 +422,7 @@ impl Petal {
         fs::write(&distribution_filename, distribution_string).with_path(&distribution_filename)?;
 
         //
-        // Generate PKG
+        // Generate PKG (XAR)
         //
 
         let pkg_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
@@ -322,11 +452,7 @@ impl Petal {
 
         let filename = petal.get("filename").unwrap_or(&basename);
         let artifact_filename = pkg_artifacts_root.join(filename);
-        let pkg_builder = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::Xar)
-            .compression(xarxarxar::CompressionFormat::None)
-            .format_option(xarxarxar::FormatOption::XarCompressionNone);
-        let mut pkg_archive = pkg_builder.open_file(artifact_filename)?;
+
         let spec_attributes = Attributes {
             uid: Some(0u32),
             gid: Some(0u32),
@@ -336,43 +462,46 @@ impl Petal {
             mtime: Some(now),
             nlink: None,
         };
-        add_dir_header(&mut pkg_archive, "base.pkg", &spec_attributes)?;
-        add_file_with_root(
-            &mut pkg_archive,
-            payload_filename,
+
+        let mut xar_writer = XarWriter::new();
+        add_dir_to_xar(&mut xar_writer, "base.pkg", &spec_attributes)?;
+        add_file_to_xar(
+            &mut xar_writer,
+            &payload_filename,
             "base.pkg/Payload",
             &spec_attributes,
         )?;
-        add_file_with_root(
-            &mut pkg_archive,
-            bom_filename,
+        add_file_to_xar(
+            &mut xar_writer,
+            &bom_filename,
             "base.pkg/Bom",
             &spec_attributes,
         )?;
-        add_file_with_root(
-            &mut pkg_archive,
-            packageinfo_filename,
+        add_file_to_xar(
+            &mut xar_writer,
+            &packageinfo_filename,
             "base.pkg/PackageInfo",
             &spec_attributes,
         )?;
 
         if should_generate_eula {
-            add_dir_with_root(
-                &mut pkg_archive,
-                resources_dir,
+            add_dir_tree_to_xar(
+                &mut xar_writer,
+                &resources_dir,
                 "Resources",
                 &spec_attributes,
             )?;
         }
 
-        add_file_with_root(
-            &mut pkg_archive,
-            distribution_filename,
+        add_file_to_xar(
+            &mut xar_writer,
+            &distribution_filename,
             "Distribution",
             &spec_attributes,
         )?;
 
-        pkg_archive.finish()?;
+        let xar_bytes = xar_writer.to_bytes().with_path(&artifact_filename)?;
+        fs::write(&artifact_filename, xar_bytes).with_path(&artifact_filename)?;
 
         Ok(())
     }

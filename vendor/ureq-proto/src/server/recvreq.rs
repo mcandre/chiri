@@ -28,6 +28,7 @@ impl Reply<RecvRequest> {
             force_recv_body: false,
             force_send_body: false,
             method: None,
+            http10: false,
             expect_100: false,
             expect_100_reject: false,
         };
@@ -61,16 +62,16 @@ impl Reply<RecvRequest> {
         let is_keep_alive = headers.iter().has(header::CONNECTION, "keep-alive");
         let is_conn_close = headers.iter().has(header::CONNECTION, "close");
 
+        self.inner.http10 = is_http10;
+
         if is_http10 && !is_keep_alive {
             self.inner
-                .close_reason
-                .push(CloseReason::CloseDelimitedBody);
+                .record_close_reason(CloseReason::CloseDelimitedBody);
         }
 
         if is_conn_close {
             self.inner
-                .close_reason
-                .push(CloseReason::ClientConnectionClose);
+                .record_close_reason(CloseReason::ClientConnectionClose);
         }
 
         Ok((input_used, Some(request)))
@@ -106,7 +107,22 @@ impl Reply<RecvRequest> {
 
         Ok(Some((input_used, request)))
     }
+}
 
+impl Inner {
+    /// Record a reason to close the connection after this exchange.
+    ///
+    /// Each reason is recorded once. A full list already forces a close, so
+    /// further reasons are dropped instead of overflowing.
+    pub(super) fn record_close_reason(&mut self, reason: CloseReason) {
+        if self.close_reason.contains(&reason) {
+            return;
+        }
+        let _ = self.close_reason.try_push(reason);
+    }
+}
+
+impl Reply<RecvRequest> {
     /// Check if the Reply can proceed to the next state.
     ///
     /// This method is currently not implemented and will panic if called.

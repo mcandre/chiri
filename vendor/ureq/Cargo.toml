@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.85"
 name = "ureq"
-version = "3.5.2"
+version = "3.6.0"
 authors = [
     "Martin Algesten <martin@algesten.se>",
     "Jacob Hoffman-Andrews <ureq@hoffman-andrews.com>",
@@ -59,8 +59,8 @@ features = [
 ]
 
 [features]
+_aws-lc-rs = ["rustls?/aws-lc-rs"]
 _doc = ["rustls?/aws-lc-rs"]
-_ring = ["rustls?/ring"]
 _rustls = []
 _test = []
 _tls = ["dep:rustls-pki-types"]
@@ -100,7 +100,7 @@ native-tls-webpki-roots = ["dep:webpki-root-certs"]
 platform-verifier = ["dep:rustls-platform-verifier"]
 rustls = [
     "rustls-no-provider",
-    "_ring",
+    "_aws-lc-rs",
     "rustls-webpki-roots",
 ]
 rustls-no-provider = [
@@ -139,6 +139,10 @@ required-features = ["rustls"]
 name = "proxy"
 path = "examples/proxy.rs"
 required-features = ["rustls"]
+
+[[test]]
+name = "default_tls"
+path = "tests/default_tls.rs"
 
 [[test]]
 name = "native_tls"
@@ -204,7 +208,7 @@ default-features = false
 version = "2.3.1"
 
 [dependencies.rustls]
-version = "0.23.46"
+version = "0.23.48"
 features = [
     "logging",
     "std",
@@ -237,7 +241,7 @@ optional = true
 default-features = false
 
 [dependencies.ureq-proto]
-version = "0.7.1"
+version = "0.7.2"
 features = ["client"]
 default-features = false
 
@@ -270,8 +274,12 @@ version = "0.3.0"
 version = "0.11.7"
 
 [dev-dependencies.rustls]
-version = "0.23.46"
-features = ["aws-lc-rs"]
+version = "0.23.48"
+features = [
+    "std",
+    "aws-lc-rs",
+]
+default-features = false
 
 [dev-dependencies.serde]
 version = "1.0.204"

@@ -1,6 +1,4 @@
-// Gemini
-// https://share.gemini.google/MV4X5HAidp5h
-
+/// Gemini
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;

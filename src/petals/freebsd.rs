@@ -1,7 +1,9 @@
 use hex;
 use itertools::Itertools;
+use libarchive_oxide::stream::ArchiveWriter;
+use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
+use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
 use sha2::Digest;
-use xarxarxar;
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -11,7 +13,7 @@ use crate::{
     Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
     petal::Petal,
-    recursive_file_size_bytes,
+    recursive_file_size_bytes, write_all_data,
 };
 
 impl Petal {
@@ -141,10 +143,13 @@ impl Petal {
 
         let filename = petal.get("filename").unwrap_or(&basename);
         let artifact_filename = freebsd_artifacts_root.join(filename);
-        let mut pkg_archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::TarPax)
-            .compression(xarxarxar::CompressionFormat::Zstd)
-            .open_file(artifact_filename)?;
+        let pkg_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
+        let mut pkg_archive = ArchiveWriter::with_filter(
+            pkg_file,
+            FormatId::Tar,
+            Some(FilterId::Zstd),
+            Default::default(),
+        )?;
 
         //
         // Generate +MANIFEST
@@ -312,7 +317,15 @@ impl Petal {
 
         manifest.push('\n');
 
-        pkg_archive.add_file("+MANIFEST", manifest.as_bytes())?;
+        let manifest_bytes = manifest.as_bytes();
+        let manifest_meta =
+            EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("+MANIFEST"))
+                .mode(Some(0o644))
+                .size(Some(manifest_bytes.len() as u64))
+                .build();
+        pkg_archive.start_entry(&manifest_meta)?;
+        write_all_data(&mut pkg_archive, manifest_bytes)?;
+        pkg_archive.end_entry()?;
 
         let attributes = Attributes::default();
 

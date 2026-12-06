@@ -1,10 +1,14 @@
 //! chiri provides predicates for generating software packages.
 
+use libarchive_oxide::stream::ArchiveWriter;
+use libarchive_oxide_core::EntryKind;
+use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
 use serde::{Deserialize, Serialize};
 
 use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
+use std::io::Write;
 
 // Preserve metadata
 #[cfg(unix)]
@@ -18,8 +22,13 @@ pub mod dos;
 pub mod error;
 pub mod petal;
 pub mod petals;
+pub mod xar;
 
-use crate::error::{ChiriError, ResultExt};
+pub use error::{ChiriError, ResultExt};
+pub use petal::Petal;
+pub use xar::{
+    ArchiveEntry, EntryType, FileMetadata, MetadataOverride, TocEntry, XarReader, XarWriter,
+};
 
 /// CONFIGURATION_FILENAME denotes the file path to an optional TOML configuration file,
 /// relative to the current working directory.
@@ -232,160 +241,111 @@ pub struct Attributes {
     pub nlink: Option<u32>,
 }
 
-pub fn add_dir_header<T: AsRef<path::Path>>(
-    archive: &mut xarxarxar::WriteArchive,
-    target: T,
-    attributes: &Attributes,
+pub(crate) fn write_all_data<W: Write>(
+    archive: &mut ArchiveWriter<W>,
+    buf: &[u8],
 ) -> Result<(), ChiriError> {
-    let mut entry = xarxarxar::EntryMut::new();
-    entry.set_file_type(xarxarxar::FileType::Directory);
-    entry.set_pathname(target)?;
-    entry.set_size(0i64);
-    entry.set_perm(0o755u32)?;
-    entry.set_uid(attributes.uid.unwrap_or(0u32).into());
-    entry.set_gid(attributes.gid.unwrap_or(0u32).into());
-    entry.set_uname(&attributes.uname.clone().unwrap_or(String::from("root")))?;
-    entry.set_gname(&attributes.gname.clone().unwrap_or(String::from("wheel")))?;
-
-    if let Some(atime) = attributes.atime {
-        entry.set_atime(atime);
+    if !buf.is_empty() {
+        archive.write_data(buf)?;
     }
 
-    if let Some(mtime) = attributes.mtime {
-        entry.set_mtime(mtime);
-    }
+    Ok(())
+}
 
-    if let Some(nlink) = attributes.nlink {
-        entry.set_nlink(nlink);
-    }
+pub fn add_dir_header<W: Write, T: AsRef<path::Path>>(
+    archive: &mut ArchiveWriter<W>,
+    target: T,
+    _attributes: &Attributes,
+) -> Result<(), ChiriError> {
+    let target_str = target
+        .as_ref()
+        .to_str()
+        .ok_or_else(|| ChiriError::UnrenderablePathError(target.as_ref().to_path_buf()))?;
 
-    archive.write_header(&entry)?;
+    let metadata = EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(target_str))
+        .size(Some(0))
+        .mode(Some(0o755))
+        .build();
+    archive.start_entry(&metadata)?;
+    write_all_data(archive, &[])?;
+    archive.end_entry()?;
 
     Ok(())
 }
 
 /// add_dir_with_root appends a directory recursively with a custom root directory.
-pub fn add_dir_with_root<S: AsRef<path::Path>, T: AsRef<path::Path>>(
-    archive: &mut xarxarxar::WriteArchive,
+pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
+    archive: &mut ArchiveWriter<W>,
     source: S,
     target: T,
-    attributes: &Attributes,
+    _attributes: &Attributes,
 ) -> Result<(), ChiriError> {
     let source = source.as_ref();
     let target = target.as_ref();
-    let mut disk = xarxarxar::ReadDisk::new()?;
-    disk.set_behavior(xarxarxar::ReadDiskFlags::NO_XATTR)?;
 
-    // Preserve symlinks
-    disk.set_symlink_mode(xarxarxar::SymlinkMode::Physical)?;
-
-    // Query unames/gnames
-    disk.set_standard_lookup()?;
-
-    disk.open(source)?;
-
-    while let Some(disk_entry_mut) = disk.next_entry()? {
-        if disk.can_descend() {
-            disk.descend()?;
-        }
-
-        let orig_string =
-            disk_entry_mut
-                .as_entry()
-                .pathname()
-                .ok_or(ChiriError::UnrenderablePathError(path::PathBuf::from(
-                    "<null>",
-                )))?;
-
-        let orig_pathbuf = path::PathBuf::from(orig_string);
-
+    for entry in walkdir::WalkDir::new(source)
+        .follow_links(false)
+        .sort_by_file_name()
+    {
+        let entry = entry?;
+        let orig_pathbuf = entry.path();
         let rel_path = orig_pathbuf
             .strip_prefix(source)
             .unwrap_or(path::Path::new(""));
 
         let custom_archive_path = if rel_path.as_os_str().is_empty() {
-            target.into()
+            target.to_path_buf()
         } else {
             target.join(rel_path)
         };
 
-        let disk_entry = disk_entry_mut.as_entry();
+        let archive_path_str = custom_archive_path
+            .to_str()
+            .ok_or_else(|| ChiriError::UnrenderablePathError(custom_archive_path.clone()))?;
 
-        //
-        // Strip libarchive creation header
-        //
+        let md = fs::symlink_metadata(orig_pathbuf).with_path(orig_pathbuf)?;
 
-        let uid = attributes.uid.unwrap_or(
-            disk_entry
-                .uid()
-                .ok_or(ChiriError::ValidationError(format!(
-                    "invalid uid: {:?}",
-                    source
-                )))?
-                .try_into()
-                .map_err(|_| {
-                    ChiriError::ValidationError(format!("invalid u32 uid: {:?}", source))
-                })?,
-        );
-        let gid = attributes.gid.unwrap_or(
-            disk_entry
-                .gid()
-                .ok_or(ChiriError::ValidationError(format!(
-                    "invalid gid: {:?}",
-                    source
-                )))?
-                .try_into()
-                .map_err(|_| {
-                    ChiriError::ValidationError(format!("invalid u32 gid: {:?}", source))
-                })?,
-        );
+        #[cfg(unix)]
+        let mode = Some(md.mode());
+        #[cfg(not(unix))]
+        let mode = Some(if md.is_dir() { 0o755 } else { 0o644 });
 
-        let atime =
-            attributes
-                .atime
-                .unwrap_or(
-                    disk_entry
-                        .atime()
-                        .ok_or(ChiriError::ValidationError(format!(
-                            "invalid atime: {:?}",
-                            source
-                        )))?,
-                );
-        let mtime =
-            attributes
-                .mtime
-                .unwrap_or(
-                    disk_entry
-                        .mtime()
-                        .ok_or(ChiriError::ValidationError(format!(
-                            "invalid mtime: {:?}",
-                            source
-                        )))?,
-                );
-        let mut disk_entry2 = xarxarxar::EntryMut::new();
-        disk_entry2.set_file_type(disk_entry.file_type());
-        disk_entry2.set_pathname(&custom_archive_path)?;
-        disk_entry2.set_nlink(disk_entry.nlink());
-        disk_entry2.set_size(disk_entry.size());
-        disk_entry2.set_perm(disk_entry.mode())?;
-        disk_entry2.set_uid(uid.into());
-        disk_entry2.set_gid(gid.into());
+        let archive_path = ArchivePath::from_utf8(archive_path_str);
 
-        if let Some(uname) = attributes.uname.clone() {
-            disk_entry2.set_uname(&uname)?;
-        }
-
-        if let Some(gname) = attributes.gname.clone() {
-            disk_entry2.set_gname(&gname)?;
-        }
-
-        disk_entry2.set_atime(atime);
-        disk_entry2.set_mtime(mtime);
-        archive.write_header(&disk_entry2)?;
-
-        if disk_entry.file_type() == xarxarxar::FileType::RegularFile {
-            let data = fs::read(&orig_pathbuf).with_path(&orig_pathbuf)?;
-            archive.write_data(&data)?;
+        if md.is_dir() {
+            let meta = EntryMetadata::builder(EntryKind::Dir, archive_path)
+                .mode(mode)
+                .size(Some(0))
+                .build();
+            archive.start_entry(&meta)?;
+            write_all_data(archive, &[])?;
+            archive.end_entry()?;
+        } else if md.is_symlink() {
+            let link_target = fs::read_link(orig_pathbuf).with_path(orig_pathbuf)?;
+            let link_str = link_target
+                .to_str()
+                .ok_or_else(|| ChiriError::UnrenderablePathError(link_target.clone()))?;
+            let meta = EntryMetadata::builder(EntryKind::Symlink, archive_path)
+                .mode(mode)
+                .link_target(Some(ArchivePath::from_utf8(link_str)))
+                .size(Some(0))
+                .build();
+            archive.start_entry(&meta)?;
+            write_all_data(archive, &[])?;
+            archive.end_entry()?;
+        } else if md.is_file() {
+            let data = fs::read(orig_pathbuf).with_path(orig_pathbuf)?;
+            let meta = EntryMetadata::builder(EntryKind::File, archive_path)
+                .mode(mode)
+                .size(Some(md.len()))
+                .build();
+            archive.start_entry(&meta)?;
+            write_all_data(archive, &data)?;
+            archive.end_entry()?;
+        } else {
+            return Err(ChiriError::UnsupportedFileSystemFileTypeError(
+                orig_pathbuf.into(),
+            ));
         }
     }
 
@@ -393,64 +353,59 @@ pub fn add_dir_with_root<S: AsRef<path::Path>, T: AsRef<path::Path>>(
 }
 
 /// add_file_with_root appends a file with a custom path.
-pub fn add_file_with_root<S: AsRef<path::Path>, T: AsRef<path::Path>>(
-    archive: &mut xarxarxar::WriteArchive,
+pub fn add_file_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
+    archive: &mut ArchiveWriter<W>,
     source: S,
     target: T,
-    attributes: &Attributes,
+    _attributes: &Attributes,
 ) -> Result<(), ChiriError> {
     let source = source.as_ref();
     let target = target.as_ref();
-    let metadata = fs::metadata(source).with_path(source)?;
-    let uid = attributes.uid.unwrap_or(metadata.uid());
-    let gid = attributes.gid.unwrap_or(metadata.gid());
-    let atime = attributes
-        .atime
-        .unwrap_or(i64_to_systemtime(metadata.atime())?);
-    let mtime = attributes
-        .mtime
-        .unwrap_or(i64_to_systemtime(metadata.mtime())?);
-    let mut entry = xarxarxar::EntryMut::new();
-    entry.set_pathname(target)?;
-    entry.set_nlink(1u32);
-    entry.set_file_type(std_filetype_to_libarchive(metadata.file_type()));
-    entry.set_size(metadata.len() as i64);
-    entry.set_perm(metadata.mode())?;
-    entry.set_uid(uid.into());
-    entry.set_gid(gid.into());
+    let metadata = fs::symlink_metadata(source).with_path(source)?;
 
-    if let Some(uname) = attributes.uname.clone() {
-        entry.set_uname(&uname)?;
+    #[cfg(unix)]
+    let mode = Some(metadata.mode());
+    #[cfg(not(unix))]
+    let mode = Some(if metadata.is_dir() { 0o755 } else { 0o644 });
+
+    let target_str = target
+        .to_str()
+        .ok_or_else(|| ChiriError::UnrenderablePathError(target.to_path_buf()))?;
+    let archive_path = ArchivePath::from_utf8(target_str);
+
+    if metadata.is_symlink() {
+        let link_target = fs::read_link(source).with_path(source)?;
+        let link_str = link_target
+            .to_str()
+            .ok_or_else(|| ChiriError::UnrenderablePathError(link_target.clone()))?;
+        let meta = EntryMetadata::builder(EntryKind::Symlink, archive_path)
+            .mode(mode)
+            .link_target(Some(ArchivePath::from_utf8(link_str)))
+            .size(Some(0))
+            .build();
+        archive.start_entry(&meta)?;
+        write_all_data(archive, &[])?;
+        archive.end_entry()?;
+    } else if metadata.is_dir() {
+        let meta = EntryMetadata::builder(EntryKind::Dir, archive_path)
+            .mode(mode)
+            .size(Some(0))
+            .build();
+        archive.start_entry(&meta)?;
+        write_all_data(archive, &[])?;
+        archive.end_entry()?;
+    } else {
+        let data = fs::read(source).with_path(source)?;
+        let meta = EntryMetadata::builder(EntryKind::File, archive_path)
+            .mode(mode)
+            .size(Some(metadata.len()))
+            .build();
+        archive.start_entry(&meta)?;
+        write_all_data(archive, &data)?;
+        archive.end_entry()?;
     }
-
-    if let Some(gname) = attributes.gname.clone() {
-        entry.set_gname(&gname)?;
-    }
-
-    entry.set_atime(atime);
-    entry.set_mtime(mtime);
-    archive.write_header(&entry)?;
-    let data = fs::read(source).with_path(source)?;
-    let _ = archive.write_data(&data)?;
 
     Ok(())
-}
-
-/// std_filetype_to_libarchive converts a standard FileType to a libarchive representation.
-pub fn std_filetype_to_libarchive(ft: std::fs::FileType) -> xarxarxar::FileType {
-    if ft.is_dir() {
-        return xarxarxar::FileType::Directory;
-    }
-
-    if ft.is_symlink() {
-        return xarxarxar::FileType::SymbolicLink;
-    }
-
-    if ft.is_file() {
-        return xarxarxar::FileType::RegularFile;
-    }
-
-    xarxarxar::FileType::Unknown
 }
 
 /// i64_to_systemtime converts UNIX epochs to SystemTime.

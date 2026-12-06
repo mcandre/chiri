@@ -16,6 +16,9 @@ pub enum Error {
     BadAuthorizationHeader,
     BadContentLengthHeader,
     ConflictingBodyHeaders,
+    BadTransferEncodingHeader,
+    TransferEncodingInHttp10,
+    UnsupportedTransferCoding,
     OutputOverflow,
     ChunkLenNotAscii,
     ChunkLenNotANumber,
@@ -56,6 +59,19 @@ impl fmt::Display for Error {
             Error::ConflictingBodyHeaders => {
                 write!(f, "both transfer-encoding and content-length headers")
             }
+            Error::BadTransferEncodingHeader => write!(
+                f,
+                "invalid request transfer-encoding; final coding must be chunked"
+            ),
+            Error::TransferEncodingInHttp10 => {
+                write!(f, "HTTP/1.0 request contains transfer-encoding")
+            }
+            Error::UnsupportedTransferCoding => {
+                write!(
+                    f,
+                    "request transfer-encoding has a coding other than chunked"
+                )
+            }
             Error::OutputOverflow => write!(f, "output too small to write output"),
             Error::ChunkLenNotAscii => write!(f, "chunk length is not ascii"),
             Error::ChunkLenNotANumber => write!(f, "chunk length cannot be read as a number"),
@@ -76,7 +92,7 @@ impl fmt::Display for Error {
             Error::HeadersWith100 => write!(f, "received headers with 100-continue response"),
             Error::BodyIsChunked => write!(f, "body is chunked"),
             Error::BadReject100Status(v) => {
-                write!(f, "expect-100 must be rejected with 4xx or 5xx: {}", v)
+                write!(f, "expect-100 must be rejected with a final status: {}", v)
             }
         }
     }
@@ -510,19 +526,18 @@ mod tests_client {
         assert!(matches!(err, Error::BadLocationHeader(_)));
     }
 
-    // HeadersWith100
+    // 100 Continue with headers is accepted (RFC 9110 §15.2); headers are ignored.
     #[test]
-    fn test_headers_with_100() {
+    fn test_100_continue_with_headers_is_accepted() {
         let (mut call, _) = setup_recv_response_call();
 
-        // 100 Continue response with headers
         const RES: &[u8] = b"HTTP/1.1 100 Continue\r\n\
-            Content-Type: text/plain\r\n\
+            Alt-Svc: h3=\":443\"; ma=2592000\r\n\
             \r\n";
 
-        let err = call.try_response(RES, false).unwrap_err();
-
-        assert!(matches!(err, Error::HeadersWith100));
+        let (n, response) = call.try_response(RES, false).unwrap();
+        assert_eq!(n, RES.len());
+        assert!(response.is_none(), "100 Continue is consumed, not returned");
     }
 
     // BodyIsChunked

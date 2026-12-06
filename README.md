@@ -42,8 +42,6 @@ cargo install chiri
 
 * [cargo](https://doc.rust-lang.org/cargo/)
 
-For details on provisioning C/C++ components, see [NATIVE](NATIVE.md).
-
 ## Postinstall
 
 Register `~/.cargo/bin` to `PATH` environment variable.

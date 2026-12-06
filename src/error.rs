@@ -1,3 +1,5 @@
+use libarchive_oxide;
+use libarchive_oxide_core;
 use rpm;
 use thiserror::Error;
 use toml;
@@ -53,7 +55,10 @@ pub enum ChiriError {
     TOMLParseError(#[from] toml::de::Error),
 
     #[error(transparent)]
-    LibarchiveError(#[from] xarxarxar::Error),
+    LibarchiveStreamError(#[from] libarchive_oxide::stream::StreamError),
+
+    #[error(transparent)]
+    LibarchiveCoreError(#[from] libarchive_oxide_core::ArchiveError),
 
     #[error(transparent)]
     WalkdirError(#[from] walkdir::Error),

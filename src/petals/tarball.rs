@@ -1,4 +1,6 @@
-use xarxarxar;
+use libarchive_oxide::stream::ArchiveWriter;
+use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
+use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
 
 use std::fs;
 use std::path;
@@ -7,6 +9,7 @@ use crate::{
     Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
     petal::Petal,
+    write_all_data,
 };
 
 impl Petal {
@@ -25,7 +28,6 @@ impl Petal {
         let dest = pkg.dest.clone().unwrap_or_default();
         let cf = petal.get("compression_format").unwrap_or(&xz).as_str();
         let file_extension = match cf {
-            "bzip2" => "tbz2",
             "gzip" => "tgz",
             "none" => "tar",
             "xz" => "txz",
@@ -36,12 +38,11 @@ impl Petal {
                 )));
             }
         };
-        let compression_format = match cf {
-            "bzip2" => xarxarxar::CompressionFormat::Bzip2,
-            "gzip" => xarxarxar::CompressionFormat::Gzip,
-            "none" => xarxarxar::CompressionFormat::None,
-            "xz" => xarxarxar::CompressionFormat::Xz,
-            "zstd" => xarxarxar::CompressionFormat::Zstd,
+        let filter: Option<FilterId> = match cf {
+            "gzip" => Some(FilterId::Gzip),
+            "none" => None,
+            "xz" => Some(FilterId::Xz),
+            "zstd" => Some(FilterId::Zstd),
             _ => {
                 return Err(ChiriError::ValidationError(format!(
                     "unknown compression format: {cf}"
@@ -73,11 +74,10 @@ impl Petal {
         let tarball_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
         fs::create_dir_all(&tarball_artifacts_root).with_path(&tarball_artifacts_root)?;
         let artifact_filename = tarball_artifacts_root.join(filename);
+        let archive_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
 
-        let mut archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::TarPax)
-            .compression(compression_format)
-            .open_file(artifact_filename)?;
+        let mut archive =
+            ArchiveWriter::with_filter(archive_file, FormatId::Tar, filter, Default::default())?;
 
         //
         // Generate EULA
@@ -101,7 +101,15 @@ impl Petal {
 
         if !eula.is_empty() {
             let eula_target = format!("usr/share/doc/{name}/LICENSE");
-            archive.add_file(eula_target, eula.as_bytes())?;
+            let eula_bytes = eula.as_bytes();
+            let eula_meta =
+                EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8(eula_target))
+                    .mode(Some(0o644))
+                    .size(Some(eula_bytes.len() as u64))
+                    .build();
+            archive.start_entry(&eula_meta)?;
+            write_all_data(&mut archive, eula_bytes)?;
+            archive.end_entry()?;
         }
 
         let attributes = Attributes::default();

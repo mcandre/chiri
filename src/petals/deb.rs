@@ -1,5 +1,7 @@
+use libarchive_oxide::stream::ArchiveWriter;
+use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
+use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
 use tempfile;
-use xarxarxar;
 
 use std::fs;
 use std::path;
@@ -8,6 +10,7 @@ use crate::{
     Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
     petal::Petal,
+    write_all_data,
 };
 
 impl Petal {
@@ -83,10 +86,14 @@ impl Petal {
         //
 
         let control_artifact_pth = t_pth.join("control.tar.zst");
-        let mut control_archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::TarGnu)
-            .compression(xarxarxar::CompressionFormat::Zstd)
-            .open_file(&control_artifact_pth)?;
+        let control_file =
+            fs::File::create(&control_artifact_pth).with_path(&control_artifact_pth)?;
+        let mut control_archive = ArchiveWriter::with_filter(
+            control_file,
+            FormatId::Tar,
+            Some(FilterId::Zstd),
+            Default::default(),
+        )?;
 
         let mut control = String::from("Package: ");
         control.push_str(name);
@@ -118,7 +125,15 @@ impl Petal {
         }
 
         control.push('\n');
-        control_archive.add_file("control", control.as_bytes())?;
+        let control_bytes = control.as_bytes();
+        let control_meta =
+            EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("control"))
+                .mode(Some(0o644))
+                .size(Some(control_bytes.len() as u64))
+                .build();
+        control_archive.start_entry(&control_meta)?;
+        write_all_data(&mut control_archive, control_bytes)?;
+        control_archive.end_entry()?;
 
         let mut eula = String::from("Files: *");
         eula.push_str("\nCopyright: ");
@@ -127,7 +142,15 @@ impl Petal {
         eula.push_str(license);
         eula.push('\n');
 
-        control_archive.add_file("copyright", eula.as_bytes())?;
+        let eula_bytes = eula.as_bytes();
+        let eula_meta =
+            EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("copyright"))
+                .mode(Some(0o644))
+                .size(Some(eula_bytes.len() as u64))
+                .build();
+        control_archive.start_entry(&eula_meta)?;
+        write_all_data(&mut control_archive, eula_bytes)?;
+        control_archive.end_entry()?;
         control_archive.finish()?;
 
         //
@@ -135,10 +158,13 @@ impl Petal {
         //
 
         let data_artifact_pth = t_pth.join("data.tar.zst");
-        let mut data_archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::TarGnu)
-            .compression(xarxarxar::CompressionFormat::Zstd)
-            .open_file(&data_artifact_pth)?;
+        let data_file = fs::File::create(&data_artifact_pth).with_path(&data_artifact_pth)?;
+        let mut data_archive = ArchiveWriter::with_filter(
+            data_file,
+            FormatId::Tar,
+            Some(FilterId::Zstd),
+            Default::default(),
+        )?;
 
         let attributes = Attributes::default();
 
@@ -178,22 +204,29 @@ impl Petal {
         let deb_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
         fs::create_dir_all(&deb_artifacts_root).with_path(&deb_artifacts_root)?;
         let artifact_filename = deb_artifacts_root.join(filename);
-        let mut deb_archive = xarxarxar::WriteArchive::new()
-            .format(xarxarxar::ArchiveFormat::Ar)
-            .open_file(artifact_filename)?;
+        let deb_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
+        let mut deb_archive = ArchiveWriter::with_format(deb_file, FormatId::Ar)?;
 
-        deb_archive.add_file("debian-binary", b"2.0\n")?;
+        let version_bytes = b"2.0\n";
+        let version_meta =
+            EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("debian-binary"))
+                .mode(Some(0o644))
+                .size(Some(version_bytes.len() as u64))
+                .build();
+        deb_archive.start_entry(&version_meta)?;
+        write_all_data(&mut deb_archive, version_bytes)?;
+        deb_archive.end_entry()?;
 
         add_file_with_root(
             &mut deb_archive,
-            control_artifact_pth,
+            &control_artifact_pth,
             path::Path::new("control.tar.zst"),
             &attributes,
         )?;
 
         add_file_with_root(
             &mut deb_archive,
-            data_artifact_pth,
+            &data_artifact_pth,
             path::Path::new("data.tar.zst"),
             &attributes,
         )?;

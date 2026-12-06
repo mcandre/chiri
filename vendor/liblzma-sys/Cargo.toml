@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.60"
 name = "liblzma-sys"
-version = "0.4.9"
+version = "0.4.10"
 authors = [
     "Alex Crichton <alex@alexcrichton.com>",
     "Portable-Network-Archive Developers",
