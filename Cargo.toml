@@ -5,6 +5,7 @@ version = "0.0.18"
 edition = "2024"
 authors = ["Andrew Pennebaker <n4jm4@pm.me>"]
 license = "0BSD"
+homepage = "https://mcandre.github.io/chiri/"
 repository = "https://github.com/mcandre/chiri"
 exclude = [
     "*.mk",
