@@ -21,6 +21,7 @@
 	docker-export \
 	docker-export-amd64 \
 	docker-export-arm64 \
+	docker-export-riscv64 \
 	docker-push \
 	docker-test \
 	install \
@@ -92,15 +93,19 @@ doc:
 docker-build:
 	docker buildx bake all --var "VERSION=$(VERSION)"
 
-# docker-export: docker-export-amd64 docker-export-arm64
+docker-export: \
+	docker-export-amd64 \
+	docker-export-arm64 \
+	docker-export-riscv64
 
-docker-export: docker-export-arm64
-
-docker-export-amd64: docker-build
+docker-export-amd64: docker-test
 	./docker-export -p linux/amd64
 
-docker-export-arm64: docker-build
+docker-export-arm64: docker-test
 	./docker-export -p linux/arm64
+
+docker-export-riscv64: docker-test
+	./docker-export -p linux/riscv64
 
 docker-push:
 	docker buildx bake production --var "VERSION=$(VERSION)" --push
@@ -128,7 +133,7 @@ lint: \
 	doc \
 	rustfmt
 
-package: chiri docker-build
+package: chiri docker-test
 
 publish:
 	cargo publish
