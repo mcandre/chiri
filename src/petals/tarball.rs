@@ -24,7 +24,7 @@ impl Petal {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.version (required, nonblank)

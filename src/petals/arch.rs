@@ -36,7 +36,7 @@ impl Petal {
     /// * pkg.petal.dependencies (default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (comma separated, required, nonblank)
+    /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.packager (default `""`)
     /// * pkg.petal.provides (default `""`)
@@ -60,13 +60,18 @@ impl Petal {
         let cf = petal.get("compression_format").unwrap_or(&zstd).as_str();
         let conflict = petal.get("conflict").unwrap_or(&blank);
         let copyright = petal.get("copyright").unwrap_or(&blank);
-        let licenses_comma_separated = petal.get("license").unwrap_or(&blank);
-        let dependencies_comma_separated = petal.get("dependencies").unwrap_or(&blank);
+        let license = petal.get("license").unwrap_or(&blank);
         let packager = petal.get("packager").unwrap_or(&blank);
         let provides = petal.get("provides").unwrap_or(&blank);
         let summary = petal.get("summary").unwrap_or(&blank);
         let replaces = petal.get("replaces").unwrap_or(&blank);
         let url = petal.get("url").unwrap_or(&blank);
+        let dependencies: Vec<&str> = petal
+            .get("dependencies")
+            .unwrap_or(&blank)
+            .split(',')
+            .filter(|e| !e.is_empty())
+            .collect();
         let dest = pkg.dest.clone().unwrap_or_default();
 
         if chipset.is_empty() {
@@ -75,15 +80,9 @@ impl Petal {
             )));
         }
 
-        let licenses: Vec<&str> = if licenses_comma_separated.is_empty() {
-            Vec::new()
-        } else {
-            licenses_comma_separated.split(',').collect()
-        };
-
-        if licenses.is_empty() {
+        if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.license empty/missing",
+                "petal.license blank/missing",
             )));
         }
 
@@ -109,12 +108,6 @@ impl Petal {
                     "unknown compression format: {cf}"
                 )));
             }
-        };
-
-        let dependencies: Vec<&str> = if dependencies_comma_separated.is_empty() {
-            Vec::new()
-        } else {
-            dependencies_comma_separated.split(',').collect()
         };
 
         //
@@ -225,10 +218,7 @@ impl Petal {
         }
         pkginfo.push_str(&format!("\nsize = {size_b}"));
         pkginfo.push_str(&format!("\narch = {chipset}"));
-
-        for license in licenses {
-            pkginfo.push_str(&format!("\nlicense = {license}"));
-        }
+        pkginfo.push_str(&format!("\nlicense = {license}"));
 
         if !replaces.is_empty() {
             pkginfo.push_str(&format!("\nreplaces = {replaces}"));

@@ -2,8 +2,8 @@
 <!-- Copyright 1948 Marvin the Martian <marvin@mars.test> -->
 <component type="console-application">
     <id>test.mars.raygun</id>
-    <metadata_license>0BSD</metadata_license>
-    <project_license>0BSD</project_license>
+    <metadata_license>0BSD OR MIT</metadata_license>
+    <project_license>0BSD OR MIT</project_license>
     <name>raygun</name>
     <summary>Space modulator</summary>
     <description>

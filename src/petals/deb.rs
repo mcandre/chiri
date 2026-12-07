@@ -25,7 +25,7 @@ impl Petal {
     /// * pkg.petal.dependencies (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (required, nonblank)
+    /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.maintainer (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.priority (default `"optional"`)

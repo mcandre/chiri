@@ -139,7 +139,9 @@ impl Chiri {
     /// * dest (hashmap of target path -> source path , default `{}`)
     /// * petal (`Petal`, required)
     /// * petal.base_dir (optional)
+    /// * petal.copyright (requirements vary)
     /// * petal.filename (optional)
+    /// * petal.license (syntax and requirements vary)
     /// * petal.name (required, nonblank)
     /// * petal.version (required, nonblank)
     pub fn validate(self: &Chiri) -> Result<(), ChiriError> {

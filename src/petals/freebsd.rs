@@ -27,8 +27,8 @@ impl Petal {
     /// * pkg.petal.dependencies (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.license_logic (default `"single"`)
+    /// * pkg.petal.license (comma separated, default `""`)
+    /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.maintainer (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.origin (required, nonblank)
@@ -40,14 +40,11 @@ impl Petal {
     pub fn emit_freebsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let prefix = String::from("/usr/local");
-        let single = String::from("single");
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);
         let version = petal.get("version").unwrap_or(&blank);
         let rev = petal.get("rev").unwrap_or(&blank);
         let chipset_colon_delimited = petal.get("chipset").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
-        let license_logic = petal.get("license_logic").unwrap_or(&single);
         let maintainer = petal.get("maintainer").unwrap_or(&blank);
         let origin = petal.get("origin").unwrap_or(&blank);
         let prefix = petal.get("prefix").unwrap_or(&prefix);
@@ -115,9 +112,17 @@ impl Petal {
             )));
         }
 
-        if single.is_empty() {
+        let licenses: Vec<&str> = petal
+            .get("license")
+            .unwrap_or(&blank)
+            .split(',')
+            .filter(|e| !e.is_empty())
+            .collect();
+        let license_logic = petal.get("license_logic").unwrap_or(&blank);
+
+        if licenses.len() > 1 && (license_logic.is_empty() || license_logic == "single") {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.single blank",
+                "clarify freebsd petal.license_logic = \"and\" vs \"or\" when using multiple licenses",
             )));
         }
 
@@ -199,13 +204,19 @@ impl Petal {
             manifest.push_str(" }");
         }
 
-        manifest.push_str("\nlicenselogic: ");
-        manifest.push_str(license_logic);
+        if !license_logic.is_empty() && license_logic != "single" {
+            manifest.push_str("\nlicenselogic: ");
+            manifest.push_str(license_logic);
+        }
 
-        if !license.is_empty() {
+        if !licenses.is_empty() {
             manifest.push_str("\nlicenses: [");
-            manifest.push_str(license);
-            manifest.push(']');
+
+            let licenses_multiline = licenses.into_iter().map(|e| format!("\n\"{e}\"")).join(",");
+
+            manifest.push_str(&licenses_multiline);
+
+            manifest.push_str("\n]");
         }
 
         let mut total_size_b = 0u64;

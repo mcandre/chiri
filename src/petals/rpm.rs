@@ -22,7 +22,7 @@ impl Petal {
     /// * pkg.petal.description (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (required, nonblank)
+    /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.maintainer (default `""`)
     /// * pkg.petal.manufacturer (default `""`)
     /// * pkg.petal.name (required, nonblank)
@@ -46,8 +46,8 @@ impl Petal {
         let description = petal.get("description").unwrap_or(&blank);
         let maintainer = petal.get("maintainer").unwrap_or(&blank);
         let manufacturer = petal.get("manufacturer").unwrap_or(&blank);
-        let dependencies_comma_separated = petal.get("dependencies").unwrap_or(&blank);
         let url = petal.get("url").unwrap_or(&blank);
+        let dependencies_comma_separated = petal.get("dependencies").unwrap_or(&blank);
         let dest = pkg.dest.clone().unwrap_or_default();
 
         if chipset.is_empty() {
@@ -83,10 +83,13 @@ impl Petal {
         }
 
         if !dependencies_comma_separated.is_empty() {
-            let dependencies_at_separated = dependencies_comma_separated.split(',');
+            let dependencies_at_separated: Vec<&str> = dependencies_comma_separated
+                .split(',')
+                .filter(|e| !e.is_empty())
+                .collect();
 
             for dependency_at_separated in dependencies_at_separated {
-                let parts = dependency_at_separated.split('@').collect::<Vec<&str>>();
+                let parts: Vec<&str> = dependency_at_separated.split('@').collect();
 
                 if parts.len() != 2 {
                     return Err(ChiriError::ValidationError(format!(

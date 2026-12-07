@@ -83,16 +83,18 @@ impl Petal {
     /// * pkg.petal.categories (required, nonblank)
     /// * pkg.petal.chipset (required, nonblank)
     /// * pkg.petal.compressor (default `"zstd"`)
-    /// * pkg.petal.copyright (required, nonblank)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.executable (required, nonblank)
     /// * pkg.petal.filename (optional)
     /// * pkg.petal.icon (required, nonblank)
-    /// * pkg.petal.license (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.term (default `false`)
     /// * pkg.petal.version (required, nonblank)
+    ///
+    /// Copyright, license, and other metadata may be specified in:
+    ///
+    ///   `AppDir/usr/share/<identifier>.metainfo.xml`
     pub fn emit_appimage(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         #[cfg(not(unix))]
         eprintln!("warning: lossy source media file system metadata in non-unix environments");
@@ -111,8 +113,6 @@ impl Petal {
         let compressor = petal.get("compressor").unwrap_or(&zstd);
         let term = <bool as FromStr>::from_str(petal.get("terminal").unwrap_or(&terminal))?;
         let chipset = petal.get("chipset").unwrap_or(&blank);
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
         let executable = petal.get("executable").unwrap_or(&blank);
         let icon = petal.get("icon").unwrap_or(&blank);
         let dest = pkg.dest.clone().unwrap_or_default();
@@ -141,18 +141,6 @@ impl Petal {
         if chipset.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal.chipset blank/missing",
-            )));
-        }
-
-        if copyright.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.copyright blank/missing",
-            )));
-        }
-
-        if license.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.license blank/missing",
             )));
         }
 

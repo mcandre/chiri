@@ -156,7 +156,7 @@ impl Petal {
     /// * pkg.petal.gid (optional)
     /// * pkg.petal.gname (optional)
     /// * pkg.petal.identifier (required, nonblank)
-    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.uid (optional)

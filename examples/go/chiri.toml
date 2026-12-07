@@ -12,7 +12,7 @@ description = "Illudium Q-36 explosive space modulator"
 product_code = "42079DFF-30BD-4F2A-9A76-BBA25B10E17A"
 upgrade_code = "69F159AD-CE9C-4EE8-A25D-BB4E8A226D73"
 copyright = "Copyright (C) 1948 Marvin the Martian"
-license = "0BSD"
+license = "0BSD OR MIT"
 url = "https://mars.test/"
 
 [[pkg]]
@@ -46,14 +46,12 @@ dest."usr/bin" = "bin/linux/arm64"
 [[pkg]]
 kind = "arch"
 petal.chipset = "x86_64"
-petal.license = "FreeBSD,GPL,MIT"
 # petal.dependencies = "bash>=5,curl>=8"
 dest."usr/bin" = "bin/linux/amd64"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "aarch64"
-petal.license = "FreeBSD,GPL,MIT"
 # petal.dependencies = "bash>=5,curl>=8"
 dest."usr/bin" = "bin/linux/arm64"
 
@@ -114,8 +112,9 @@ kind = "freebsd"
 petal.origin = "local/raygun"
 # petal.base_dir = "freebsd"
 petal.chipset = "freebsd:*:amd64"
+petal.license="0BSD,MIT"
+petal.license_logic = "or"
 # petal.dependencies = "bash: { origin: \"shells/bash\" }"
-# petal.license = "FreeBSD,GPL,MIT"
 dest."usr/local/bin" = "bin/freebsd/amd64"
 
 [[pkg]]
@@ -123,8 +122,9 @@ kind = "freebsd"
 petal.origin = "local/raygun"
 # petal.base_dir = "freebsd"
 petal.chipset = "freebsd:*:aarch64"
+petal.license="0BSD,MIT"
+petal.license_logic = "or"
 # petal.dependencies = "bash: { origin: \"shells/bash\" }"
-# petal.license = "FreeBSD,GPL,MIT"
 dest."usr/local/bin" = "bin/freebsd/arm64"
 
 [[pkg]]

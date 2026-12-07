@@ -28,7 +28,7 @@ impl Petal {
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.filename (optional)
     /// * pkg.petal.langauges (comma separated, default `"en-US"`)
-    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.maintainer (required, nonblank)
     /// * pkg.petal.manufacturer (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
