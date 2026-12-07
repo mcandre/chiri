@@ -1,120 +1,164 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const container = document.createElement('div');
-    container.id = 'petal-container';
-    document.body.prepend(container);
+(() => {
+  // ==========================================
+  // CONFIGURATION
+  // ==========================================
+  const SPAWN_DURATION_SECONDS = 2; // 'n' seconds: spawns stop after this time
+  const PETALS_PER_SECOND = 12;     // Density scales automatically with 'n'
+  const MAX_TOTAL_PETALS = 8;       // Hard cap on total spawned petals
+  const PETAL_IMAGE_SRC = "favicon.png";
 
-    const PETAL_COUNT = 9; // Number of petals in the freeze-frame scene
+  // Horizontal hotspot around center (0 = tight center, 1 = full screen width)
+  const CENTER_SPREAD = 0.45;
+  // ==========================================
 
-    // Horizontal hotspots (in % of hardware max screen width) and spread (% of max screen width)
-    const HOTSPOTS = [
-        { center: 22, spread: 8 },
-        { center: 54, spread: 10 },
-        { center: 82, spread: 7 }
-    ];
+  const totalPetals = Math.min(
+    MAX_TOTAL_PETALS,
+    Math.max(1, Math.round(SPAWN_DURATION_SECONDS * PETALS_PER_SECOND))
+  );
+  const spawnDurationMs = SPAWN_DURATION_SECONDS * 1000;
 
-    // Deterministic string hash (FNV-1a 32-bit) to derive a seed from the user agent
-    function hashString(str) {
-        let hash = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-            hash ^= str.charCodeAt(i);
-            hash = Math.imul(hash, 16777619);
+  // Bell-shaped random value in [-0.5, 0.5] centered around 0
+  function centeredRandom() {
+    return (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
+  }
+
+  // Create the overlay container
+  const container = document.createElement("div");
+  container.id = "petal-overlay";
+  document.body.appendChild(container);
+
+  const petals = [];
+  let active = true;
+
+  function removePetal(petalData) {
+    const idx = petals.indexOf(petalData);
+    if (idx !== -1) {
+      petals.splice(idx, 1);
+    }
+    petalData.el.remove();
+  }
+
+  function spawnPetal() {
+    const img = document.createElement("img");
+    img.src = PETAL_IMAGE_SRC;
+    img.className = "falling-petal";
+    img.alt = "";
+    img.draggable = false;
+
+    const screenW = window.innerWidth;
+    const screenH = window.innerHeight;
+
+    // Fallback dimensions until image finishes decoding
+    const imgW = img.naturalWidth || 32;
+    const imgH = img.naturalHeight || 32;
+
+    // Hotspot spawns closer to the horizontal center of the page
+    const centerX = screenW * 0.5;
+    const rawX = centerX + centeredRandom() * screenW * CENTER_SPREAD;
+    const startX = Math.max(-imgW, Math.min(screenW, rawX));
+    const startY = -imgH - Math.random() * 40;
+
+    // Natural leaf/petal aerodynamics: slow vertical fall + layered sway waves
+    const petalData = {
+      el: img,
+      x: startX,
+      y: startY,
+      vy: 55 + Math.random() * 45,
+      swayAmp1: 35 + Math.random() * 55,
+      swayFreq1: 0.7 + Math.random() * 0.6,
+      swayPhase1: Math.random() * Math.PI * 2,
+      swayAmp2: 10 + Math.random() * 15,
+      swayFreq2: 1.8 + Math.random() * 1.2,
+      swayPhase2: Math.random() * Math.PI * 2,
+      windDrift: (Math.random() - 0.5) * 20,
+      rotZ: Math.random() * 360,
+      rotZSpeed: (Math.random() - 0.5) * 45,
+      flipPhase: Math.random() * Math.PI * 2,
+      flipSpeed: 1.2 + Math.random() * 1.5,
+      age: 0,
+      screenH,
+      imgH,
+      popping: false,
+      popAge: 0
+    };
+
+    // Click / tap handler to make the petal vanish smoothly
+    img.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (!petalData.popping) {
+        petalData.popping = true;
+        petalData.el.style.pointerEvents = "none";
+      }
+    });
+
+    img.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
+    container.appendChild(img);
+    petals.push(petalData);
+  }
+
+  // Schedule all spawns evenly across [0, n] seconds with slight organic jitter
+  const spawnTimers = [];
+  for (let i = 0; i < totalPetals; i++) {
+    const baseDelay = (i / totalPetals) * spawnDurationMs;
+    const jitter = (Math.random() - 0.5) * (spawnDurationMs / totalPetals) * 0.8;
+    const delay = Math.max(0, Math.min(spawnDurationMs, baseDelay + jitter));
+
+    spawnTimers.push(setTimeout(spawnPetal, delay));
+  }
+
+  let lastTime = performance.now();
+
+  function animate(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const p = petals[i];
+      p.age += dt;
+
+      if (p.popping) {
+        p.popAge += dt;
+        const fadeProgress = Math.min(1, p.popAge / 0.16);
+        p.el.style.opacity = (1 - fadeProgress).toFixed(2);
+        if (fadeProgress >= 1) {
+          removePetal(p);
+          continue;
         }
-        return hash >>> 0;
+      }
+
+      const horizontalVelocityFactor = Math.abs(Math.cos(p.age * p.swayFreq1 + p.swayPhase1));
+      const currentVy = p.vy * (0.75 + 0.35 * (1 - horizontalVelocityFactor));
+      p.y += currentVy * dt;
+
+      const sway1 = Math.sin(p.age * p.swayFreq1 + p.swayPhase1) * p.swayAmp1;
+      const sway2 = Math.sin(p.age * p.swayFreq2 + p.swayPhase2) * p.swayAmp2;
+      const currentX = p.x + sway1 + sway2 + p.windDrift * p.age;
+
+      const tilt = Math.cos(p.age * p.swayFreq1 + p.swayPhase1) * 28;
+      p.rotZ += p.rotZSpeed * dt;
+      const rotX = Math.sin(p.age * p.flipSpeed + p.flipPhase) * 35;
+      const rotY = Math.cos(p.age * p.flipSpeed * 0.8 + p.flipPhase) * 35;
+
+      p.el.style.transform =
+        `translate3d(${currentX.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) ` +
+        `rotateZ(${(p.rotZ + tilt).toFixed(1)}deg) ` +
+        `rotateX(${rotX.toFixed(1)}deg) ` +
+        `rotateY(${rotY.toFixed(1)}deg)`;
+
+      const actualH = p.el.naturalHeight || p.imgH;
+      if (p.y > window.innerHeight + actualH + 20) {
+        removePetal(p);
+      }
     }
 
-    // Deterministic PRNG (Mulberry32)
-    function createPRNG(seed) {
-        let a = seed >>> 0;
-        return function () {
-            a = (a + 0x6D2B79F5) >>> 0;
-            let t = Math.imul(a ^ (a >>> 15), 1 | a);
-            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
+    if (petals.length > 0 || now - startTime <= spawnDurationMs + 100) {
+      requestAnimationFrame(animate);
+    } else if (active) {
+      active = false;
+      container.remove();
     }
+  }
 
-    const rand = createPRNG(hashString(navigator.userAgent || 'default-seed'));
-
-    function gaussianRandom() {
-        let u = 0;
-        let v = 0;
-        while (u === 0) u = rand();
-        while (v === 0) v = rand();
-        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-    }
-
-    function pickHotspotX(hotspot) {
-        // 85% concentrated around the chosen hotspot, 15% wider scatter
-        const spread = rand() < 0.85 ? hotspot.spread : hotspot.spread * 2.5;
-        const rawX = hotspot.center + gaussianRandom() * spread;
-        return Math.min(98, Math.max(2, rawX));
-    }
-
-    // Measure 25em in pixels inside the container so it matches local em sizing
-    const emProbe = document.createElement('div');
-    emProbe.style.position = 'fixed';
-    emProbe.style.visibility = 'hidden';
-    emProbe.style.width = '25em';
-    container.appendChild(emProbe);
-    const exclusionRadiusPx = emProbe.getBoundingClientRect().width;
-    emProbe.remove();
-
-    const maxWidthPx = window.screen.width || window.innerWidth;
-    const maxHeightPx = window.screen.height || window.innerHeight;
-    const bottomHalfTopPx = maxHeightPx * 0.5;
-    const topCenterX = maxWidthPx / 2;
-
-    function isNearTopCenter(xPx, yPx, sizePx) {
-        const halfSize = sizePx / 2;
-        const petalCenterX = xPx + halfSize;
-        const petalCenterY = yPx + halfSize;
-        const dx = petalCenterX - topCenterX;
-        const dy = petalCenterY;
-        return Math.hypot(dx, dy) < (exclusionRadiusPx + halfSize);
-    }
-
-    // Simulate a single freeze-frame snapshot in the bottom half of the hardware screen
-    let placed = 0;
-    let attempts = 0;
-    const maxAttempts = PETAL_COUNT * 40;
-
-    while (placed < PETAL_COUNT && attempts < maxAttempts) {
-        attempts++;
-
-        const hotspot = HOTSPOTS[Math.floor(rand() * HOTSPOTS.length)];
-        const startXRatio = pickHotspotX(hotspot) / 100;
-        const progress = 0.1 + rand() * 0.8;              // Phase value for sway & spin calculation
-        const sway = (rand() - 0.5) * 160;                // -80px to +80px horizontal drift
-        const scale = 0.85 + rand() * 0.3;                // Slight depth variation (13px–19px)
-        const startRotate = rand() * 360;                 // Initial orientation in degrees
-        const spin = (rand() < 0.5 ? -1 : 1) * (180 + rand() * 360);
-
-        // Compute horizontal sway offset at the frozen progress point
-        const swayOffset = progress <= 0.5
-            ? sway * (progress / 0.5)
-            : sway * (1 - 1.5 * ((progress - 0.5) / 0.5));
-
-        const sizePx = 16 * scale;
-        const xPx = startXRatio * maxWidthPx + swayOffset;
-        const rawYPx = bottomHalfTopPx + rand() * (maxHeightPx - bottomHalfTopPx);
-        const yPx = Math.min(maxHeightPx - sizePx, Math.max(bottomHalfTopPx, rawYPx));
-
-        // Skip placement if the petal falls within the top-center exclusion radius on the max screen
-        if (isNearTopCenter(xPx, yPx, sizePx)) {
-            continue;
-        }
-
-        const rotation = startRotate + spin * progress;
-
-        const petal = document.createElement('div');
-        petal.classList.add('petal');
-        petal.style.left = `${xPx.toFixed(1)}px`;
-        petal.style.top = `${yPx.toFixed(1)}px`;
-        petal.style.width = `${sizePx.toFixed(2)}px`;
-        petal.style.height = `${sizePx.toFixed(2)}px`;
-        petal.style.transform = `rotate(${rotation.toFixed(1)}deg)`;
-
-        container.appendChild(petal);
-        placed++;
-    }
-});
+  const startTime = performance.now();
+  requestAnimationFrame(animate);
+})();
