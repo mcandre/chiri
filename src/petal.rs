@@ -30,19 +30,19 @@ pub enum Petal {
 
     /// Msi builds Windows (MSI) packages.
     Msi,
-
-    /// Zipball builds generic ZIP archives.
-    /// Designed for DOS.
-    Zipball,
 }
 
 impl Petal {
     /// bloom generates an installer.
     ///
-    /// Requirements:
+    /// Common Options:
     ///
-    /// * pkg.petal.name present, nonblank
-    /// * pkg.petal.version present, nonblank
+    /// * dest (hashmap of target path -> source path , default `{}`)
+    /// * petal (`Petal`, required)
+    /// * petal.base_dir (optional)
+    /// * petal.filename (optional)
+    /// * petal.name (required, nonblank)
+    /// * petal.version (required, nonblank)
     pub fn bloom(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         match self {
             Petal::AppImage => self.emit_appimage(pkg, chiri),
@@ -52,7 +52,6 @@ impl Petal {
             Petal::Msi => self.emit_msi(pkg, chiri),
             Petal::Rpm => self.emit_rpm(pkg, chiri),
             Petal::Tarball => self.emit_tarball(pkg, chiri),
-            Petal::Zipball => self.emit_zipball(pkg, chiri),
         }
     }
 }

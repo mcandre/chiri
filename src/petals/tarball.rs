@@ -14,6 +14,20 @@ use crate::{
 
 impl Petal {
     /// emit_tarball generates generic UNIX tarballs.
+    ///
+    /// Options:
+    ///
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"tarball"`)
+    /// * pkg.petal.chipset (default `""`)
+    /// * pkg.petal.compression_format (default `"xz"`)
+    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.petal.dist (default `""`)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_tarball(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let tarball = String::from("tarball");

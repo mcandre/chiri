@@ -18,12 +18,28 @@ use crate::{
 impl Petal {
     /// emit_msi generates Windows (MSI) packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.maintainer present, nonblank
-    /// * pkg.petal.product_code present, nonblank
-    /// * pkg.petal.upgrade_code present, nonblank
-    /// * pkg.petal.manufacturer present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"windows"`)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.codepage (default `"1252"`)
+    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.petal.dist (default `""`)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.langauges (comma separated, default `"en-US"`)
+    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.manufacturer (required, nonblank)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.product_code (required, nonblank)
+    /// * pkg.petal.product_language (default `"1033"`)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.summary ( default `""`)
+    /// * pkg.petal.targetdir (default `"SourceDir"`)
+    /// * pkg.petal.title (optional)
+    /// * pkg.petal.upgrade_code (required, nonblank)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_msi(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let windows = String::from("windows");
@@ -66,6 +82,12 @@ impl Petal {
         let targetdir = petal.get("targetdir").unwrap_or(&source_dir);
         let title = petal.get("title").unwrap_or(&name_title);
         let dest = pkg.dest.clone().unwrap_or_default();
+
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.chipset blank/missing",
+            )));
+        }
 
         if languages.is_empty() {
             return Err(ChiriError::ValidationError(String::from(

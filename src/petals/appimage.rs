@@ -76,14 +76,23 @@ pub fn firejail_symlink_header() -> backhand::NodeHeader {
 impl Petal {
     /// emit_appimage generates AppImage packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.categories present, nonblank
-    /// * pkg.petal.chipset present, nonblank
-    /// * pkg.petal.copyright present, nonblank
-    /// * pkg.petal.license present, nonblank
-    /// * pkg.petal.executable present, nonblank
-    /// * pkg.petal.icon present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"appimage"`)
+    /// * pkg.petal.categories (required, nonblank)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.compressor (default `"zstd"`)
+    /// * pkg.petal.copyright (required, nonblank)
+    /// * pkg.petal.dist (default `""`)
+    /// * pkg.petal.executable (required, nonblank)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.icon (required, nonblank)
+    /// * pkg.petal.license (required, nonblank)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.term (default `false`)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_appimage(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         #[cfg(not(unix))]
         eprintln!("warning: lossy source media file system metadata in non-unix environments");

@@ -134,11 +134,14 @@ impl Chiri {
 
     /// validates performs a basic data integrity check.
     ///
-    /// Checks:
+    /// Common Options:
     ///
-    /// * petal table present
-    /// * petal.name present, nonblank
-    /// * petal.version present, nonblank
+    /// * dest (hashmap of target path -> source path , default `{}`)
+    /// * petal (`Petal`, required)
+    /// * petal.base_dir (optional)
+    /// * petal.filename (optional)
+    /// * petal.name (required, nonblank)
+    /// * petal.version (required, nonblank)
     pub fn validate(self: &Chiri) -> Result<(), ChiriError> {
         let petal = self.petal.clone().unwrap_or_default();
 

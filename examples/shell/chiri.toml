@@ -120,12 +120,3 @@ kind = "tarball"
 # petal.chipset = "x86_64"
 petal.chipset = "noarch"
 dest."opt/raygun/bin" = "bin"
-
-[[pkg]]
-kind = "zipball"
-# petal.base_dir = "dos-8086"
-# petal.base_dir = "dos-80686"
-petal.base_dir = "dos-all"
-# 8.3 short
-petal.filename = "raygun1.zip"
-dest."fdos/bin" = "bin-win"

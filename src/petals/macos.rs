@@ -145,9 +145,23 @@ fn add_dir_tree_to_xar(
 impl Petal {
     /// emit_macos generates macOS packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.identifier present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"macos"`)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.petal.dist (default `""`)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.gid (optional)
+    /// * pkg.petal.gname (optional)
+    /// * pkg.petal.identifier (required, nonblank)
+    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.uid (optional)
+    /// * pkg.petal.uname (optional)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_macos(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let now = time::SystemTime::now();
         let blank = String::new();
@@ -159,8 +173,8 @@ impl Petal {
         let base_dir = petal.get("base_dir").unwrap_or(&macos);
         let dist = petal.get("dist").unwrap_or(&blank);
         let chipset = petal.get("chipset").unwrap_or(&blank);
-        let copyright = petal.get("copyright").unwrap_or(&blank);
         let identifier = petal.get("identifier").unwrap_or(&blank);
+        let copyright = petal.get("copyright").unwrap_or(&blank);
         let license = petal.get("license").unwrap_or(&blank);
         let mut uid = Some(0u32);
 

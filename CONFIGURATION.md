@@ -148,7 +148,7 @@ Example:
 
 ```toml
 [petal]
-filename = "raygun1.zip"
+filename = "raygun1.tar"
 ```
 
 ### `maintainer`
@@ -315,7 +315,7 @@ Override artifact filename.
 Example:
 
 ```toml
-petal.filename = "raygun1.zip"
+petal.filename = "raygun1.tar"
 ```
 
 ## `dest`

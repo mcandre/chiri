@@ -6,4 +6,3 @@ pub mod macos;
 pub mod msi;
 pub mod rpm;
 pub mod tarball;
-pub mod zipball;

@@ -12,12 +12,24 @@ use crate::{
 impl Petal {
     /// emit_rpm generates RHEL family packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.chipset present, nonblank
-    /// * pkg.petal.copyright present, nonblank
-    /// * pkg.petal.license present, nonblank
-    /// * pkg.petal.summary present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"rpm"`)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.petal.dependencies (default `""`)
+    /// * pkg.petal.description (default `""`)
+    /// * pkg.petal.dist (default `""`)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.license (required, nonblank)
+    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.manufacturer (default `""`)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.summary (required, nonblank)
+    /// * pkg.petal.url (default `""`)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_rpm(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let base_dir_rpm = String::from("rpm");

@@ -16,13 +16,22 @@ use crate::{
 impl Petal {
     /// emit_deb generates Debian family packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.chipset present, nonblank
-    /// * pkg.petal.copyright present, nonblank
-    /// * pkg.petal.license present, nonblank
-    /// * pkg.petal.maintainer present, nonblank
-    /// * pkg.petal.description present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (default `"deb"`)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.copyright (required, nonblank)
+    /// * pkg.petal.dependencies (default `""`)
+    /// * pkg.petal.description (required, nonblank)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.license (required, nonblank)
+    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.priority (default `"optional"`)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.url (default `""`)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_deb(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let deb = String::from("deb");

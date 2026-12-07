@@ -61,7 +61,6 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * RPM
 * TAR
 * Windows
-* ZIP (DOS)
 
 # TIPS
 

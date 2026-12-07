@@ -19,13 +19,24 @@ use crate::{
 impl Petal {
     /// emit_freebsd generates FreeBSD family packages.
     ///
-    /// Requirements:
+    /// Options:
     ///
-    /// * pkg.petal.chipset present, nonblank
-    /// * pkg.petal.maintainer present, nonblank
-    /// * pkg.petal.summary present, nonblank
-    /// * pkg.petal.description present, nonblank
-    /// * pkg.petal.origin present, nonblank
+    /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
+    /// * pkg.petal.base_dir (optional)
+    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.petal.dependencies (default `""`)
+    /// * pkg.petal.description (required, nonblank)
+    /// * pkg.petal.filename (optional)
+    /// * pkg.petal.license (default `""`)
+    /// * pkg.petal.license_logic (default `"single"`)
+    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.origin (required, nonblank)
+    /// * pkg.petal.prefix (default `"/usr/local"`)
+    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.summary (required, nonblank)
+    /// * pkg.petal.url (default `""`)
+    /// * pkg.petal.version (required, nonblank)
     pub fn emit_freebsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let blank = String::new();
         let prefix = String::from("/usr/local");
