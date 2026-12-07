@@ -122,7 +122,7 @@ impl Petal {
 
         if licenses.len() > 1 && (license_logic.is_empty() || license_logic == "single") {
             return Err(ChiriError::ValidationError(String::from(
-                "clarify freebsd petal.license_logic = \"and\" vs \"or\" when using multiple licenses",
+                "clarify petal.license_logic (e.g. \"and\", \"or\"), when using multiple licenses",
             )));
         }
 

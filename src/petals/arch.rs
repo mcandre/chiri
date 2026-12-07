@@ -41,7 +41,7 @@ impl Petal {
     /// * pkg.petal.packager (default `""`)
     /// * pkg.petal.provides (default `""`)
     /// * pkg.petal.replaces (default `""`)
-    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.rev (required, nonblank)
     /// * pkg.petal.summary (default `""`)
     /// * pkg.petal.url (default `""`)
     /// * pkg.petal.version (required, nonblank)
@@ -83,6 +83,12 @@ impl Petal {
         if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal.license blank/missing",
+            )));
+        }
+
+        if rev.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.rev blank/missing",
             )));
         }
 
@@ -196,11 +202,7 @@ impl Petal {
             pkginfo.push_str(&format!("{epoch}:"));
         }
 
-        pkginfo.push_str(version);
-
-        if !rev.is_empty() {
-            pkginfo.push_str(&format!("-{rev}"));
-        }
+        pkginfo.push_str(&format!("{version}-{rev}"));
 
         if !summary.is_empty() {
             pkginfo.push_str(&format!("\npkgdesc = {summary}"));
@@ -323,7 +325,7 @@ impl Petal {
         }
 
         basename.push_str(&format!("-{chipset}"));
-        basename.push_str(".tar");
+        basename.push_str(".pkg.tar");
 
         if !suffix.is_empty() {
             basename.push_str(&format!(".{suffix}"));
