@@ -237,11 +237,14 @@ pub struct Attributes {
     /// atime denotes an access timestamp.
     pub atime: Option<time::SystemTime>,
 
-    /// mtime dentoes a modification timestamp.
+    /// mtime denotes a modification timestamp.
     pub mtime: Option<time::SystemTime>,
 
     /// nlink denotes CPIO nlink counters.
     pub nlink: Option<u32>,
+
+    /// trailing_dir_slash may replicate bsdtar-style entries.
+    pub trailing_dir_slash: Option<bool>,
 }
 
 pub(crate) fn write_all_data<W: Write>(
@@ -258,14 +261,22 @@ pub(crate) fn write_all_data<W: Write>(
 pub fn add_dir_header<W: Write, T: AsRef<path::Path>>(
     archive: &mut ArchiveWriter<W>,
     target: T,
-    _attributes: &Attributes,
+    attributes: &Attributes,
 ) -> Result<(), ChiriError> {
     let target_str = target
         .as_ref()
         .to_str()
         .ok_or_else(|| ChiriError::UnrenderablePathError(target.as_ref().to_path_buf()))?;
 
-    let metadata = EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(target_str))
+    let t = if let Some(true) = attributes.trailing_dir_slash
+        && !target_str.ends_with('/')
+    {
+        format!("{target_str}/")
+    } else {
+        target_str.to_string()
+    };
+
+    let metadata = EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(t))
         .size(Some(0))
         .mode(Some(0o755))
         .build();
@@ -281,7 +292,7 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
     archive: &mut ArchiveWriter<W>,
     source: S,
     target: T,
-    _attributes: &Attributes,
+    attributes: &Attributes,
 ) -> Result<(), ChiriError> {
     let source = source.as_ref();
     let target = target.as_ref();
@@ -302,6 +313,10 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
             target.join(rel_path)
         };
 
+        if custom_archive_path.is_empty() {
+            continue;
+        }
+
         let archive_path_str = custom_archive_path
             .to_str()
             .ok_or_else(|| ChiriError::UnrenderablePathError(custom_archive_path.clone()))?;
@@ -313,9 +328,16 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
         #[cfg(not(unix))]
         let mode = Some(if md.is_dir() { 0o755 } else { 0o644 });
 
-        let archive_path = ArchivePath::from_utf8(archive_path_str);
-
         if md.is_dir() {
+            let t = if let Some(true) = attributes.trailing_dir_slash
+                && !archive_path_str.ends_with('/')
+            {
+                format!("{archive_path_str}/")
+            } else {
+                archive_path_str.to_string()
+            };
+            let archive_path = ArchivePath::from_utf8(t);
+
             let meta = EntryMetadata::builder(EntryKind::Dir, archive_path)
                 .mode(mode)
                 .size(Some(0))
@@ -324,6 +346,7 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
             write_all_data(archive, &[])?;
             archive.end_entry()?;
         } else if md.is_symlink() {
+            let archive_path = ArchivePath::from_utf8(archive_path_str);
             let link_target = fs::read_link(orig_pathbuf).with_path(orig_pathbuf)?;
             let link_str = link_target
                 .to_str()
@@ -337,6 +360,7 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
             write_all_data(archive, &[])?;
             archive.end_entry()?;
         } else if md.is_file() {
+            let archive_path = ArchivePath::from_utf8(archive_path_str);
             let data = fs::read(orig_pathbuf).with_path(orig_pathbuf)?;
             let meta = EntryMetadata::builder(EntryKind::File, archive_path)
                 .mode(mode)

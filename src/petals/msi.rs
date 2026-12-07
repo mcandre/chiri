@@ -438,7 +438,7 @@ impl Petal {
             .with_path(&artifact_filename)?;
 
         //
-        // Generate source media
+        // Generate name dir
         //
 
         let t = tempfile::tempdir().with_path("<tmp>")?;

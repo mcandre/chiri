@@ -16,6 +16,9 @@ pub enum Petal {
     /// AppImage builds AppImage packages.
     AppImage,
 
+    /// Arch builds Arch Linux packages.
+    Arch,
+
     /// Deb builds Debian family packages.
     Deb,
 
@@ -46,6 +49,7 @@ impl Petal {
     pub fn bloom(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         match self {
             Petal::AppImage => self.emit_appimage(pkg, chiri),
+            Petal::Arch => self.emit_arch(pkg, chiri),
             Petal::Deb => self.emit_deb(pkg, chiri),
             Petal::FreeBSD => self.emit_freebsd(pkg, chiri),
             Petal::MacOS => self.emit_macos(pkg, chiri),

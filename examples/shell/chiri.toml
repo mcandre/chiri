@@ -47,6 +47,13 @@ dest."usr" = "AppDir/usr"
 dest."usr/bin" = "bin"
 
 [[pkg]]
+kind = "arch"
+# petal.chipset = "x86_64"
+petal.chipset = "any"
+# petal.dependencies = "bash>=5,curl>=8"
+dest."usr/bin" = "bin"
+
+[[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 # petal.chipset = "amd64"

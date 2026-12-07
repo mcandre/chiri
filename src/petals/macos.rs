@@ -213,14 +213,14 @@ impl Petal {
         fs::create_dir_all(&base_pkg_dir).with_path(&base_pkg_dir)?;
 
         //
-        // Generate source media
+        // Generate AppDir
         //
 
-        let source_media_pth = t_pth.join("source-media");
-        fs::create_dir_all(&source_media_pth).with_path(&source_media_pth)?;
+        let appdir_pth = t_pth.join("AppDir");
+        fs::create_dir_all(&appdir_pth).with_path(&appdir_pth)?;
 
         for (target, source) in &dest {
-            let target = source_media_pth.join(path::Path::new(&target));
+            let target = appdir_pth.join(path::Path::new(&target));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
@@ -266,7 +266,7 @@ impl Petal {
 
         let mtime = fs::FileTimes::new().set_modified(now);
 
-        for entry in walkdir::WalkDir::new(&source_media_pth) {
+        for entry in walkdir::WalkDir::new(&appdir_pth) {
             let entry = entry?;
             let entry_pth = entry.path();
             fs::set_times(entry_pth, mtime).with_path(entry_pth)?;
@@ -277,7 +277,7 @@ impl Petal {
         //
 
         let bom_filename = base_pkg_dir.join("Bom");
-        bom::create_bom(&source_media_pth, uid, gid)?.write(&bom_filename)?;
+        bom::create_bom(&appdir_pth, uid, gid)?.write(&bom_filename)?;
 
         //
         // Generate Payload (gzip-compressed CPIO odc archive)
@@ -295,14 +295,15 @@ impl Petal {
             atime: None,
             mtime: Some(now),
             nlink: None,
+            trailing_dir_slash: None,
         };
 
-        for entry in walkdir::WalkDir::new(&source_media_pth).sort_by_file_name() {
+        for entry in walkdir::WalkDir::new(&appdir_pth).sort_by_file_name() {
             let mut payload_attribute = payload_attributes.clone();
             let entry = entry?;
             let entry_pth = entry.path();
             let metadata = entry_pth.metadata().with_path(entry_pth)?;
-            let entry_pth_relative = entry_pth.strip_prefix(&source_media_pth)?;
+            let entry_pth_relative = entry_pth.strip_prefix(&appdir_pth)?;
             let entry_pth_relative_string = entry_pth_relative
                 .to_str()
                 .ok_or(ChiriError::UnrenderablePathError(entry_pth_relative.into()))?;
@@ -342,7 +343,7 @@ impl Petal {
         }
 
         let metrics_kib = ((total_size_b as f64) / 1024.0f64).ceil() as u64;
-        let metrics_files = walkdir::WalkDir::new(&source_media_pth)
+        let metrics_files = walkdir::WalkDir::new(&appdir_pth)
             .into_iter()
             .collect::<Vec<_>>()
             .len() as u64;
@@ -475,6 +476,7 @@ impl Petal {
             atime: None,
             mtime: Some(now),
             nlink: None,
+            trailing_dir_slash: None,
         };
 
         let mut xar_writer = XarWriter::new();

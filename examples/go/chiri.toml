@@ -44,6 +44,32 @@ dest."usr" = "AppDir/usr"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
+kind = "arch"
+petal.chipset = "x86_64"
+petal.license = "FreeBSD,GPL,MIT"
+# petal.dependencies = "bash>=5,curl>=8"
+dest."usr/bin" = "bin/linux/amd64"
+
+[[pkg]]
+kind = "arch"
+petal.chipset = "aarch64"
+petal.license = "FreeBSD,GPL,MIT"
+# petal.dependencies = "bash>=5,curl>=8"
+dest."usr/bin" = "bin/linux/arm64"
+
+[[pkg]]
+kind = "arch"
+petal.chipset = "loong64"
+# petal.dependencies = "bash>=5,curl>=8"
+dest."usr/bin" = "bin/linux/loong64"
+
+[[pkg]]
+kind = "arch"
+petal.chipset = "riscv64"
+# petal.dependencies = "bash>=5,curl>=8"
+dest."usr/bin" = "bin/linux/riscv64"
+
+[[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"

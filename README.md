@@ -24,9 +24,9 @@ Scatter packages like so many leaves on the wind.
 ├── appimage
 │   ├── raygun-aarch64.AppImage
 │   └── raygun-x86_64.AppImage
-├── deb
-│   ├── raygun_0.0.1-1_amd64.deb
-│   ├── raygun_0.0.1-1_arm64.deb
+├── arch
+│   ├── raygun-0.0.1-1-aarch64.tar.zst
+│   ├── raygun-0.0.1-1-loong64.tar.zst
 ...
 ```
 
@@ -55,10 +55,11 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 [Petals](https://docs.rs/chiri/latest/chiri/petal/enum.Petal.html)
 
 * AppImage
-* DEB
+* Arch Linux
+* Debian
 * FreeBSD
 * macOS
-* RPM
+* RHEL
 * TAR
 * Windows
 

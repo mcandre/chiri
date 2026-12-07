@@ -175,7 +175,16 @@ impl Petal {
             Default::default(),
         )?;
 
-        let attributes = Attributes::default();
+        let attributes = Attributes {
+            uid: None,
+            gid: None,
+            uname: None,
+            gname: None,
+            atime: None,
+            mtime: None,
+            nlink: None,
+            trailing_dir_slash: Some(true),
+        };
 
         for (target, source) in dest {
             let metadata = fs::metadata(&source).with_path(&source)?;
