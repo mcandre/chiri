@@ -1,5 +1,5 @@
 const appName = 'chiri';
-const appVersion = '0.0.19';
+const appVersion = '0.0.23';
 const u = `https://pub-d141861718d342d19cfd516f2569755e.r2.dev/${appName}-${appVersion}`;
 const supportedPlatforms = [
     // ['FreeBSD', 'arm64'],
