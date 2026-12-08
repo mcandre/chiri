@@ -20,6 +20,7 @@ url = "https://mars.test/"
 
 [[pkg]]
 kind = "appimage"
+petal.runtime = ".runtimes/runtime-x86_64"
 petal.filename = "raygun-x86_64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"
@@ -34,6 +35,7 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "appimage"
+petal.runtime = ".runtimes/runtime-aarch64"
 petal.filename = "raygun-aarch64.AppImage"
 petal.categories = "Science;Utility"
 # petal.terminal = "false"

@@ -2,10 +2,25 @@
 
 My Illudium Q-36 space modulator!
 
+# RUNTIME REQUIREMENTS
+
+* a UNIX-like environment (e.g. [WSL](https://learn.microsoft.com/en-us/windows/wsl/))
+
+# BUILDTIME REQUIREMENTS
+
+* [bash](https://www.gnu.org/software/bash/) 3+
+* [curl](https://curl.se/)
+
 # RUN
 
 ```sh
 raygun
+```
+
+# REFRESH APPIMAGE RUNTIME CACHE
+
+```sh
+./cache-runtimes
 ```
 
 # PACKAGE

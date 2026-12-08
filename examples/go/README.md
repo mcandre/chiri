@@ -8,7 +8,8 @@ My Illudium Q-36 space modulator!
 
 # BUILDTIME REQUIREMENTS
 
-* [bash](https://www.gnu.org/software/bash/)
+* [bash](https://www.gnu.org/software/bash/) 3+
+* [curl](https://curl.se/)
 * [Go](https://go.dev/)
 
 # RUN
@@ -21,6 +22,12 @@ raygun
 
 ```sh
 ./build
+```
+
+# REFRESH APPIMAGE RUNTIME CACHE
+
+```sh
+./cache-runtimes
 ```
 
 # PACKAGE BINARIES

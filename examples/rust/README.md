@@ -9,6 +9,8 @@ My Illudium Q-36 space modulator!
 # BUILDTIME REQUIREMENTS
 
 * a UNIX-like environment (e.g. [WSL](https://learn.microsoft.com/en-us/windows/wsl/))
+* [bash](https://www.gnu.org/software/bash/) 3+
+* [curl](https://curl.se/)
 * [Docker](https://www.docker.com/) 28.0.1+
 * POSIX compliant [make](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html)
 * [Rust](https://www.rust-lang.org/en-US/)
@@ -36,6 +38,12 @@ make publish
 
 ```sh
 make crit
+```
+
+# REFRESH APPIMAGE RUNTIME CACHE
+
+```sh
+./cache-runtimes
 ```
 
 # PACKAGE BINARIES

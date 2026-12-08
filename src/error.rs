@@ -67,9 +67,6 @@ pub enum ChiriError {
     WalkdirError(#[from] walkdir::Error),
 
     #[error(transparent)]
-    UreqError(#[from] ureq::Error),
-
-    #[error(transparent)]
     BackhandError(#[from] backhand::BackhandError),
 
     #[error(transparent)]

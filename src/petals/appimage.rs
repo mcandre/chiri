@@ -12,15 +12,10 @@ use std::path;
 use std::str::FromStr;
 
 use crate::{
-    Chiri, DEFAULT_CACHE, Pkg,
+    Chiri, Pkg,
     error::{ChiriError, ResultExt},
     petal::Petal,
 };
-
-/// appimage_runtimes_dir denotes the standard directory for caching AppImage runtimes
-pub fn appimage_runtimes_dir() -> path::PathBuf {
-    path::Path::new(DEFAULT_CACHE).join("runtimes")
-}
 
 /// firejail_dir_header generates default, firejail compatible directory headers.
 pub fn firejail_dir_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
@@ -89,12 +84,18 @@ impl Petal {
     /// * pkg.petal.icon (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.runtime (required, nonblank)
     /// * pkg.petal.term (default `false`)
     /// * pkg.petal.version (required, nonblank)
     ///
     /// Copyright, license, and other metadata may be specified in:
     ///
     ///   `AppDir/usr/share/<identifier>.metainfo.xml`
+    ///
+    /// Runtime sources:
+    ///
+    /// * <https://github.com/AppImage/type2-runtime>
+    /// * <https://github.com/VHSgunzo/uruntime>
     pub fn emit_appimage(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         #[cfg(not(unix))]
         eprintln!("warning: lossy source media file system metadata in non-unix environments");
@@ -107,6 +108,7 @@ impl Petal {
         let name = petal.get("name").unwrap_or(&blank);
         let version = petal.get("version").unwrap_or(&blank);
         let rev = petal.get("rev").unwrap_or(&blank);
+        let runtime = petal.get("runtime").unwrap_or(&blank);
         let base_dir = petal.get("base_dir").unwrap_or(&appimage);
         let dist = petal.get("dist").unwrap_or(&blank);
         let categories = petal.get("categories").unwrap_or(&blank);
@@ -156,6 +158,12 @@ impl Petal {
             )));
         }
 
+        if runtime.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.runtime blank/missing",
+            )));
+        }
+
         if !dest.contains_key("AppRun") {
             eprintln!("warning: missing dest.AppRun");
         }
@@ -171,27 +179,6 @@ impl Petal {
             .ok_or(ChiriError::ExtensionLookupError(icon_pth.into()))?
             .to_str()
             .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
-
-        //
-        // Generate runtime
-        //
-
-        let runtimes_dir = appimage_runtimes_dir();
-        fs::create_dir_all(&runtimes_dir).with_path(&runtimes_dir)?;
-        let runtime_basename = format!("runtime-{chipset}");
-        let runtime_pth = runtimes_dir.join(runtime_basename);
-
-        if !runtime_pth.exists() {
-            let runtime_url = format!(
-                "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-{chipset}"
-            );
-
-            eprintln!("info: caching runtime: {runtime_url}");
-            let mut response = ureq::get(runtime_url).call()?;
-            let mut body = response.body_mut().as_reader();
-            let mut runtime_file = fs::File::create(&runtime_pth).with_path(&runtime_pth)?;
-            let _ = io::copy(&mut body, &mut runtime_file).with_path(&runtime_pth)?;
-        }
 
         //
         // Generate desktop
@@ -342,7 +329,7 @@ impl Petal {
         // Generate .text segment
         //
 
-        let runtime_content_bytes = fs::read(&runtime_pth).with_path(&runtime_pth)?;
+        let runtime_content_bytes = fs::read(runtime).with_path(runtime)?;
         f.write_all(&runtime_content_bytes)
             .with_path(&artifact_filename)?;
 

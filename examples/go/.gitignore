@@ -1,6 +1,8 @@
 # Accelerate demo
 #
+# .runtimes/
 # bin/
+!.runtimes/
 !bin/
 
 .chiri/
