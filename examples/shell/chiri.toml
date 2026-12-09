@@ -19,6 +19,16 @@ url = "https://mars.test/"
 # "opt/raygun/bin" = "bin"
 
 [[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/x86_64"
+petal.chipset = "noarch"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = "bin"
+
+[[pkg]]
 kind = "appimage"
 petal.runtime = ".runtimes/runtime-x86_64"
 petal.filename = "raygun-x86_64.AppImage"
@@ -52,7 +62,10 @@ dest."usr/bin" = "bin"
 kind = "arch"
 # petal.chipset = "x86_64"
 petal.chipset = "any"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = "bin"
 
 [[pkg]]

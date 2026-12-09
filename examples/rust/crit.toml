@@ -117,6 +117,5 @@ abi = [
 target_excludes = [
     "i686-pc-windows-gnu",
     # "powerpc64le-unknown-linux-musl",
-    "riscv64gc-unknown-linux-musl",
     "wasm32-unknown-unknown",
 ]

@@ -1,4 +1,5 @@
 /// petals specialize package generation.
+pub mod alpine;
 pub mod appimage;
 pub mod arch;
 pub mod deb;

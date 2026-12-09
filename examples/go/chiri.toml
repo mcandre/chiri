@@ -16,6 +16,46 @@ license = "0BSD OR MIT"
 url = "https://mars.test/"
 
 [[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/x86_64"
+petal.chipset = "x86_64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = "bin/linux/amd64"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/aarch64"
+petal.chipset = "aarch64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = "bin/linux/arm64"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/loongarch64"
+petal.chipset = "loongarch64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = "bin/linux/loong64"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/riscv64"
+petal.chipset = "riscv64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = "bin/linux/riscv64"
+
+[[pkg]]
 kind = "appimage"
 petal.runtime = ".runtimes/runtime-x86_64"
 petal.filename = "raygun-x86_64.AppImage"
@@ -48,25 +88,37 @@ dest."usr/bin" = "bin/linux/arm64"
 [[pkg]]
 kind = "arch"
 petal.chipset = "x86_64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = "bin/linux/amd64"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "aarch64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "loong64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = "bin/linux/loong64"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "riscv64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = "bin/linux/riscv64"
 
 [[pkg]]

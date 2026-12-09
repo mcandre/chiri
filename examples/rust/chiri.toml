@@ -16,6 +16,46 @@ license = "0BSD OR MIT"
 url = "https://mars.test/"
 
 [[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/x86_64"
+petal.chipset = "x86_64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/aarch64"
+petal.chipset = "aarch64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/loongarch64"
+petal.chipset = "loongarch64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "alpine"
+# petal.base_dir = "openwrt-25/riscv64"
+petal.chipset = "riscv64"
+# petal.dependencies = """
+#     bash~=5
+#     curl~=8
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/riscv64gc-unknown-linux-musl"
+
+[[pkg]]
 kind = "appimage"
 petal.runtime = ".runtimes/runtime-x86_64"
 petal.filename = "raygun-x86_64.AppImage"
@@ -48,20 +88,38 @@ dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 [[pkg]]
 kind = "arch"
 petal.chipset = "x86_64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "aarch64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "arch"
 petal.chipset = "loong64"
-# petal.dependencies = "bash>=5,curl>=8"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "arch"
+petal.chipset = "riscv64"
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/riscv64gc-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
@@ -92,6 +150,16 @@ petal.chipset = "loong64"
 #     curl (>= 8),
 # """
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "deb"
+# petal.base_dir = "debian-12"
+petal.chipset = "riscv64"
+# petal.dependencies = """
+#     bash (>= 5),
+#     curl (>= 8),
+# """
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/riscv64gc-unknown-linux-musl"
 
 [[pkg]]
 kind = "freebsd"
@@ -181,6 +249,13 @@ petal.chipset = "loongarch64"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
 
 [[pkg]]
+kind = "rpm"
+# petal.dist = "fc40"
+petal.chipset = "riscv64"
+# petal.dependencies = "bash@5,curl@8"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/riscv64gc-unknown-linux-musl"
+
+[[pkg]]
 kind = "tarball"
 # petal.compression_format = "xz"
 petal.dist = "linux"
@@ -200,3 +275,10 @@ kind = "tarball"
 petal.dist = "linux"
 petal.chipset = "loongarch64"
 dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/loongarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "tarball"
+# petal.compression_format = "xz"
+petal.dist = "linux"
+petal.chipset = "riscv64"
+dest."opt/raygun/bin" = ".crit/bin/raygun-0.0.1/riscv64gc-unknown-linux-musl"

@@ -13,6 +13,9 @@ pub enum Petal {
     #[default]
     Tarball,
 
+    /// Alpine builds apk (Alpine Linux family) v2 packages.
+    Alpine,
+
     /// AppImage builds AppImage packages.
     AppImage,
 
@@ -50,6 +53,7 @@ impl Petal {
     /// * petal.version (required, nonblank)
     pub fn bloom(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         match self {
+            Petal::Alpine => self.emit_alpine(pkg, chiri),
             Petal::AppImage => self.emit_appimage(pkg, chiri),
             Petal::Arch => self.emit_arch(pkg, chiri),
             Petal::Deb => self.emit_deb(pkg, chiri),

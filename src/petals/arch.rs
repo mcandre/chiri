@@ -31,16 +31,16 @@ impl Petal {
     /// * pkg.petal.base_dir (default `"arch"`)
     /// * pkg.petal.chipset (required, nonblank)
     /// * pkg.petal.compression_format (default `"zstd"`)
-    /// * pkg.petal.conflict (default `""`)
+    /// * pkg.petal.conflict (whitespace separated, default `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (default `""`)
+    /// * pkg.petal.dependencies (whitespace separated, default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.packager (default `""`)
-    /// * pkg.petal.provides (default `""`)
-    /// * pkg.petal.replaces (default `""`)
+    /// * pkg.petal.provides (whitespace separated, default `""`)
+    /// * pkg.petal.replaces (whitespace separated, default `""`)
     /// * pkg.petal.rev (required, nonblank)
     /// * pkg.petal.summary (default `""`)
     /// * pkg.petal.url (default `""`)
@@ -58,18 +58,33 @@ impl Petal {
         let base_dir = petal.get("base_dir").unwrap_or(&arch);
         let chipset = petal.get("chipset").unwrap_or(&blank);
         let cf = petal.get("compression_format").unwrap_or(&zstd).as_str();
-        let conflict = petal.get("conflict").unwrap_or(&blank);
+        let conflict: Vec<&str> = petal
+            .get("conflict")
+            .unwrap_or(&blank)
+            .split_whitespace()
+            .filter(|e| !e.is_empty())
+            .collect();
         let copyright = petal.get("copyright").unwrap_or(&blank);
         let license = petal.get("license").unwrap_or(&blank);
         let packager = petal.get("packager").unwrap_or(&blank);
-        let provides = petal.get("provides").unwrap_or(&blank);
+        let provides: Vec<&str> = petal
+            .get("provides")
+            .unwrap_or(&blank)
+            .split_whitespace()
+            .filter(|e| !e.is_empty())
+            .collect();
         let summary = petal.get("summary").unwrap_or(&blank);
-        let replaces = petal.get("replaces").unwrap_or(&blank);
+        let replaces: Vec<&str> = petal
+            .get("replaces")
+            .unwrap_or(&blank)
+            .split_whitespace()
+            .filter(|e| !e.is_empty())
+            .collect();
         let url = petal.get("url").unwrap_or(&blank);
         let dependencies: Vec<&str> = petal
             .get("dependencies")
             .unwrap_or(&blank)
-            .split(',')
+            .split_whitespace()
             .filter(|e| !e.is_empty())
             .collect();
         let dest = pkg.dest.clone().unwrap_or_default();
@@ -222,16 +237,16 @@ impl Petal {
         pkginfo.push_str(&format!("\narch = {chipset}"));
         pkginfo.push_str(&format!("\nlicense = {license}"));
 
-        if !replaces.is_empty() {
-            pkginfo.push_str(&format!("\nreplaces = {replaces}"));
+        for replacement in replaces {
+            pkginfo.push_str(&format!("\nreplaces = {replacement}"));
         }
 
-        if !conflict.is_empty() {
-            pkginfo.push_str(&format!("\nconflict = {conflict}"));
+        for c in conflict {
+            pkginfo.push_str(&format!("\nconflict = {c}"));
         }
 
-        if !provides.is_empty() {
-            pkginfo.push_str(&format!("\nprovides = {provides}"));
+        for provision in provides {
+            pkginfo.push_str(&format!("\nprovides = {provision}"));
         }
 
         for dependency in dependencies {
@@ -318,14 +333,7 @@ impl Petal {
         // Generate PKG.TAR.ZST
         //
 
-        let mut basename = format!("{name}-{version}");
-
-        if !rev.is_empty() {
-            basename.push_str(&format!("-{rev}"));
-        }
-
-        basename.push_str(&format!("-{chipset}"));
-        basename.push_str(".pkg.tar");
+        let mut basename = format!("{name}-{version}-{rev}-{chipset}.pkg.tar");
 
         if !suffix.is_empty() {
             basename.push_str(&format!(".{suffix}"));
