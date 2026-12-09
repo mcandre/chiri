@@ -10,7 +10,7 @@ use std::fs;
 use std::io::Write;
 
 #[cfg(unix)]
-use std::os::unix::fs::MetadataExt;
+use walkdir::os::unix::MetadataExt;
 
 use std::path;
 use std::time;

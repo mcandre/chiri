@@ -1,14 +1,17 @@
 use backhand;
 use clean_path;
 
+#[cfg(unix)]
+use walkdir::os::unix::MetadataExt;
+
 use std::collections::HashSet;
 use std::fs;
 use std::io::{self, Write};
+use std::path;
 
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
-use std::path;
 use std::str::FromStr;
 
 use crate::{
@@ -18,14 +21,10 @@ use crate::{
 };
 
 /// firejail_dir_header generates default, firejail compatible directory headers.
-pub fn firejail_dir_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
+pub fn firejail_dir_header(mode_option: Option<u32>) -> backhand::NodeHeader {
     backhand::NodeHeader {
         #[cfg(unix)]
-        permissions: ((metadata_option
-            .map(|e| e.permissions().mode())
-            .unwrap_or(0o755)
-            & 0o0777)
-            | 0o755) as u16,
+        permissions: ((mode_option.unwrap_or(0o755) & 0o0777) | 0o755) as u16,
 
         #[cfg(not(unix))]
         permissions: 0o755,
@@ -36,13 +35,10 @@ pub fn firejail_dir_header(metadata_option: Option<fs::Metadata>) -> backhand::N
 }
 
 /// firejail_file_header generates default, firejail compatible file headers.
-pub fn firejail_file_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
+pub fn firejail_file_header(mode_option: Option<u32>) -> backhand::NodeHeader {
     backhand::NodeHeader {
         #[cfg(unix)]
-        permissions: (metadata_option
-            .map(|e| e.permissions().mode())
-            .unwrap_or(0o644)
-            | 0o644) as u16,
+        permissions: (mode_option.unwrap_or(0o644) | 0o644) as u16,
 
         #[cfg(not(unix))]
         permissions: 0o644,
@@ -54,8 +50,8 @@ pub fn firejail_file_header(metadata_option: Option<fs::Metadata>) -> backhand::
 }
 
 /// firejail_executable_header generates default, firejail compatible executable headers.
-pub fn firejail_executable_header(metadata_option: Option<fs::Metadata>) -> backhand::NodeHeader {
-    firejail_dir_header(metadata_option)
+pub fn firejail_executable_header(mode_option: Option<u32>) -> backhand::NodeHeader {
+    firejail_dir_header(mode_option)
 }
 
 /// firejail_symlink_header generates default, firejail compatible symlink headers.
@@ -256,8 +252,13 @@ impl Petal {
                         .to_string();
 
                     if md.is_dir() {
+                        #[cfg(unix)]
+                        let mode = Some(md.mode());
+                        #[cfg(not(unix))]
+                        let mode = None;
+
                         squashfs_writer
-                            .push_dir(&entry_adoptee_string, firejail_dir_header(Some(md)))?;
+                            .push_dir(&entry_adoptee_string, firejail_dir_header(mode))?;
                         dirs_squashed.insert(clean_path::clean(entry_adoptee_string));
                     } else if md.is_symlink() {
                         let link_target = fs::read_link(entry_pth).with_path(entry_pth)?;
@@ -267,10 +268,15 @@ impl Petal {
                             firejail_symlink_header(),
                         )?;
                     } else if md.is_file() {
+                        #[cfg(unix)]
+                        let mode = Some(md.mode());
+                        #[cfg(not(unix))]
+                        let mode = None;
+
                         squashfs_writer.push_file_from_path(
                             entry_pth,
                             entry_adoptee_string,
-                            firejail_file_header(Some(md)),
+                            firejail_file_header(mode),
                         )?;
                     } else {
                         return Err(ChiriError::UnsupportedFileSystemFileTypeError(
@@ -286,10 +292,15 @@ impl Petal {
                     firejail_symlink_header(),
                 )?;
             } else if metadata.is_file() {
+                #[cfg(unix)]
+                let mode = Some(metadata.permissions().mode());
+                #[cfg(not(unix))]
+                let mode = None;
+
                 squashfs_writer.push_file_from_path(
                     source,
                     target_string,
-                    firejail_file_header(Some(metadata)),
+                    firejail_file_header(mode),
                 )?;
             } else {
                 return Err(ChiriError::UnsupportedFileSystemFileTypeError(
