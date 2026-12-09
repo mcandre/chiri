@@ -54,6 +54,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 
 [Petals](https://docs.rs/chiri/latest/chiri/petal/enum.Petal.html)
 
+* Alpine Linux
 * AppImage
 * Arch Linux
 * Debian
