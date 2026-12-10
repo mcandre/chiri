@@ -177,10 +177,10 @@ petal.os_version = "11.0"
 # petal.os_version = "3.0.0"
 petal.chipset = "x86_64"
 petal.license="0bsd OR mit"
-petal.dependencies = """
-    bash>=5
-    curl>=8
-"""
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 # petal.pkg_localbase = "/usr/pkg"
 dest."bin" = "bin/netbsd/amd64"
 
@@ -194,10 +194,10 @@ petal.os_version = "11.0"
 # petal.os_version = "3.0.0"
 petal.chipset = "aarch64"
 petal.license="0bsd OR mit"
-petal.dependencies = """
-    bash>=5
-    curl>=8
-"""
+# petal.dependencies = """
+#     bash>=5
+#     curl>=8
+# """
 # petal.pkg_localbase = "/usr/pkg"
 dest."bin" = "bin/netbsd/arm64"
 

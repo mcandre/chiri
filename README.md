@@ -60,6 +60,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * Debian
 * FreeBSD
 * macOS
+* NetBSD
 * RHEL
 * TAR
 * Windows
