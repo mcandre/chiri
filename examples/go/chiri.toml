@@ -36,26 +36,6 @@ petal.chipset = "aarch64"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
-kind = "alpine"
-# petal.base_dir = "openwrt-25/loongarch64"
-petal.chipset = "loongarch64"
-# petal.dependencies = """
-#     bash~=5
-#     curl~=8
-# """
-dest."usr/bin" = "bin/linux/loong64"
-
-[[pkg]]
-kind = "alpine"
-# petal.base_dir = "openwrt-25/riscv64"
-petal.chipset = "riscv64"
-# petal.dependencies = """
-#     bash~=5
-#     curl~=8
-# """
-dest."usr/bin" = "bin/linux/riscv64"
-
-[[pkg]]
 kind = "appimage"
 petal.runtime = ".runtimes/runtime-x86_64"
 petal.filename = "raygun-x86_64.AppImage"
@@ -104,24 +84,6 @@ petal.chipset = "aarch64"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
-kind = "arch"
-petal.chipset = "loong64"
-# petal.dependencies = """
-#     bash>=5
-#     curl>=8
-# """
-dest."usr/bin" = "bin/linux/loong64"
-
-[[pkg]]
-kind = "arch"
-petal.chipset = "riscv64"
-# petal.dependencies = """
-#     bash>=5
-#     curl>=8
-# """
-dest."usr/bin" = "bin/linux/riscv64"
-
-[[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"
@@ -140,26 +102,6 @@ petal.chipset = "arm64"
 #     curl (>= 8),
 # """
 dest."usr/bin" = "bin/linux/arm64"
-
-[[pkg]]
-kind = "deb"
-# petal.base_dir = "debian-12"
-petal.chipset = "loong64"
-# petal.dependencies = """
-#     bash (>= 5),
-#     curl (>= 8),
-# """
-dest."usr/bin" = "bin/linux/loong64"
-
-[[pkg]]
-kind = "deb"
-# petal.base_dir = "debian-12"
-petal.chipset = "riscv64"
-# petal.dependencies = """
-#     bash (>= 5),
-#     curl (>= 8),
-# """
-dest."usr/bin" = "bin/linux/riscv64"
 
 [[pkg]]
 kind = "freebsd"
@@ -226,6 +168,40 @@ petal.chipset = "Arm64"
 dest."bin" = "bin/windows/arm64"
 
 [[pkg]]
+kind = "netbsd"
+petal.pkgpath = "science/raygun"
+petal.categories = "misc science"
+petal.opsys = "NetBSD"
+petal.os_version = "11.0"
+# petal.opsys = "Minix"
+# petal.os_version = "3.0.0"
+petal.chipset = "x86_64"
+petal.license="0bsd OR mit"
+petal.dependencies = """
+    bash>=5
+    curl>=8
+"""
+# petal.pkg_localbase = "/usr/pkg"
+dest."bin" = "bin/netbsd/amd64"
+
+[[pkg]]
+kind = "netbsd"
+petal.pkgpath = "science/raygun"
+petal.categories = "misc science"
+petal.opsys = "NetBSD"
+petal.os_version = "11.0"
+# petal.opsys = "Minix"
+# petal.os_version = "3.0.0"
+petal.chipset = "aarch64"
+petal.license="0bsd OR mit"
+petal.dependencies = """
+    bash>=5
+    curl>=8
+"""
+# petal.pkg_localbase = "/usr/pkg"
+dest."bin" = "bin/netbsd/arm64"
+
+[[pkg]]
 kind = "rpm"
 # petal.dist = "fc40"
 petal.chipset = "x86_64"
@@ -238,45 +214,3 @@ kind = "rpm"
 petal.chipset = "aarch64"
 # petal.dependencies = "bash@5,curl@8"
 dest."usr/bin" = "bin/linux/arm64"
-
-[[pkg]]
-kind = "rpm"
-# petal.dist = "fc40"
-petal.chipset = "loongarch64"
-# petal.dependencies = "bash@5,curl@8"
-dest."usr/bin" = "bin/linux/loong64"
-
-[[pkg]]
-kind = "rpm"
-# petal.dist = "fc40"
-petal.chipset = "riscv64"
-# petal.dependencies = "bash@5,curl@8"
-dest."usr/bin" = "bin/linux/riscv64"
-
-[[pkg]]
-kind = "tarball"
-# petal.compression_format = "xz"
-petal.dist = "linux"
-petal.chipset = "x86_64"
-dest."opt/raygun/bin" = "bin/linux/amd64"
-
-[[pkg]]
-kind = "tarball"
-# petal.compression_format = "xz"
-petal.dist = "linux"
-petal.chipset = "aarch64"
-dest."opt/raygun/bin" = "bin/linux/arm64"
-
-[[pkg]]
-kind = "tarball"
-# petal.compression_format = "xz"
-petal.dist = "linux"
-petal.chipset = "loongarch64"
-dest."opt/raygun/bin" = "bin/linux/loong64"
-
-[[pkg]]
-kind = "tarball"
-# petal.compression_format = "xz"
-petal.dist = "linux"
-petal.chipset = "riscv64"
-dest."opt/raygun/bin" = "bin/linux/riscv64"

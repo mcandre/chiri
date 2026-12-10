@@ -19,7 +19,7 @@ for platform in "${platforms[@]}"; do
             continue
             ;;
         # Skip fringe OS's
-        'aix' | 'dragonfly' | 'illumos' | 'js' | 'netbsd' | 'openbsd' | 'plan9' | 'solaris' | 'wasip1')
+        'aix' | 'dragonfly' | 'illumos' | 'js' | 'openbsd' | 'plan9' | 'solaris' | 'wasip1')
             continue
             ;;
         *)
@@ -27,8 +27,9 @@ for platform in "${platforms[@]}"; do
     esac
 
     case "$arch" in
+        # Skip 32-bit ISA's
         # Skip fringe ISA's
-        '386' | 'arm' | mips* | ppc* | s390x)
+        '386' | 'arm' | loong* | mips* | ppc* | 'riscv64' | 's390x')
             continue
             ;;
         *)
@@ -54,6 +55,7 @@ for platform in "${platforms[@]}"; do
             extension='.exe'
         fi
 
+        echo "building ${os}/${arch}"
         env GOOS="$os" GOARCH="$arch" go build -o "${artifact_dir}/${app}${extension}" "cmd/$app/main.go"
     done
 done

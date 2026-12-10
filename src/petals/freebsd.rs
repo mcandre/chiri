@@ -57,7 +57,7 @@ impl Petal {
             .clone()
             .unwrap_or_default()
             .into_iter()
-            .map(|(target, source)| (format!("/{target}"), source))
+            .map(|(target, source)| (format!("/{}", target.trim_start_matches('/')), source))
             .collect::<BTreeMap<String, String>>();
 
         if chipset_colon_delimited.is_empty() {

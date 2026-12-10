@@ -184,6 +184,7 @@ impl Petal {
             mtime: None,
             nlink: None,
             trailing_dir_slash: Some(true),
+            skip_explicit_dirs: None,
         };
 
         for (target, source) in dest {

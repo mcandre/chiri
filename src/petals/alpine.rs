@@ -278,7 +278,7 @@ impl Petal {
         let level = Compression::new(9);
 
         for (target, source) in &dest {
-            let target = appdir_pth.join(path::Path::new(&target));
+            let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
@@ -347,6 +347,7 @@ impl Petal {
             mtime: None,
             nlink: None,
             trailing_dir_slash: Some(true),
+            skip_explicit_dirs: None,
         };
 
         add_dir_with_root(&mut data_posix_archive, appdir_pth, "", &attributes)?;

@@ -247,6 +247,9 @@ pub struct Attributes {
 
     /// trailing_dir_slash may replicate bsdtar-style entries.
     pub trailing_dir_slash: Option<bool>,
+
+    /// skip_explicit_dirs omits directory paths.
+    pub skip_explicit_dirs: Option<bool>,
 }
 
 pub(crate) fn write_all_data<W: Write>(
@@ -331,6 +334,10 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
         let mode = Some(if md.is_dir() { 0o755 } else { 0o644 });
 
         if md.is_dir() {
+            if let Some(true) = attributes.skip_explicit_dirs {
+                continue;
+            }
+
             let t = if let Some(true) = attributes.trailing_dir_slash
                 && !archive_path_str.ends_with('/')
             {

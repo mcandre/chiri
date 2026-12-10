@@ -157,7 +157,7 @@ impl Petal {
         }
 
         for (target, source) in &dest {
-            let target = appdir_pth.join(path::Path::new(&target));
+            let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
@@ -374,6 +374,7 @@ impl Petal {
             mtime: Some(now),
             nlink: None,
             trailing_dir_slash: Some(true),
+            skip_explicit_dirs: None,
         };
         add_dir_with_root(&mut pkg_archive, appdir_pth, "", &attributes)?;
         pkg_archive.finish()?;

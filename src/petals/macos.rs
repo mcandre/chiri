@@ -220,7 +220,7 @@ impl Petal {
         fs::create_dir_all(&appdir_pth).with_path(&appdir_pth)?;
 
         for (target, source) in &dest {
-            let target = appdir_pth.join(path::Path::new(&target));
+            let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
@@ -296,6 +296,7 @@ impl Petal {
             mtime: Some(now),
             nlink: None,
             trailing_dir_slash: None,
+            skip_explicit_dirs: None,
         };
 
         for entry in walkdir::WalkDir::new(&appdir_pth).sort_by_file_name() {
@@ -477,6 +478,7 @@ impl Petal {
             mtime: Some(now),
             nlink: None,
             trailing_dir_slash: None,
+            skip_explicit_dirs: None,
         };
 
         let mut xar_writer = XarWriter::new();
