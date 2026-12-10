@@ -15,45 +15,43 @@
     <link rel="stylesheet" href="icons.css">
 </head>
 <body>
-    <div>
-        <div>
-            <div class="px-4 pt-4">
-                <div class="text-center">
-                    <h1 id="logo"><a class="btn btn-lg border-0 btn-outline-danger btn-no-hover" href="./">chiri</a></h1>
-                    <p>
-                        <a href="install.html" class="me-2 text-nowrap"><i class="bi bi-cassette-fill me-1"></i>Install</a>
-                        <a href="usage.html" class="me-2 text-nowrap"><i class="bi bi-terminal me-1"></i>Usage</a>
-                        <a href="https://github.com/mcandre/chiri" class="me-2 text-nowrap"><i class="bi bi-github me-1"></i>GitHub</a>
-                        <a href="https://github.com/sponsors/mcandre" class="me-2 text-nowrap"><i class="bi bi-balloon-heart me-1"></i>Sponsor</a>
-                    </p>
-                    <p><em>crossplatform package generator</em></p>
-                </div>
-                <div class="mx-auto w-75">
-                    <div class="mt-2 mx-auto mb-2">
-                        <div class="accordion" id="toc-accordion">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header mb-0 pb-0" id="toc-heading">
-                                    <button class="accordion-button justify-content-center collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#toc-collapse" aria-expanded="false" aria-controls="toc-collapse">TOC</button>
-                                </h2>
-                                <div id="toc-collapse" class="accordion-collapse collapse" aria-labelledby="toc-heading" data-bs-parent="#toc-accordion">
-                                    <div class="accordion-body"><ul class="m-0" data-toc></ul></div>
-                                </div>
-                            </div>
+    <button class="sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#toc-sidebar" aria-expanded="false" aria-controls="toc-sidebar" aria-label="Toggle Table of Contents">
+        <i class="bi bi-list"></i>
+    </button>
+    <div class="page-shell">
+        <aside id="toc-sidebar" class="toc-sidebar collapse">
+            <div class="toc-sidebar-scrollbox">
+                <ul class="m-0" data-toc></ul>
+            </div>
+        </aside>
+        <div class="page-main">
+            <div>
+                <div>
+                    <div class="px-4 pt-4">
+                        <div class="text-center">
+                            <h1 id="logo"><a class="btn btn-lg border-0 btn-outline-danger btn-no-hover" href="./">chiri</a></h1>
+                            <p>
+                                <a href="install.html" class="me-2 text-nowrap"><i class="bi bi-cassette-fill me-1"></i>Install</a>
+                                <a href="usage.html" class="me-2 text-nowrap"><i class="bi bi-terminal me-1"></i>Usage</a>
+                                <a href="https://github.com/mcandre/chiri" class="me-2 text-nowrap"><i class="bi bi-github me-1"></i>GitHub</a>
+                                <a href="https://github.com/sponsors/mcandre" class="me-2 text-nowrap"><i class="bi bi-balloon-heart me-1"></i>Sponsor</a>
+                            </p>
+                            <p><em>crossplatform package generator</em></p>
                         </div>
-                    </div>
-                    <h1 id="usage"><a class="header-anchor" href="#usage">Usage</a></h1>
-                    <p>chiri builds installers for various and sundry platforms.</p>
-                    <div class="alert alert-success" role="alert">
-                        <blockquote class="blockquote">
-                            <i class="ni-unix-raptor align-middle"></i> It's a UNIX system. I know this!
-                        </blockquote>
-                        <span>Preserve metadata in greater fidelity with UNIX-like build environments, such as BSD, macOS, Linux, or <a href="https://learn.microsoft.com/en-us/windows/wsl/">WSL</a>.</span>
-                    </div>
-                    <h1 id="example"><a class="header-anchor" href="#example">Example</a></h1>
-                    <p>Let's begin with a small, <a href="https://go.dev/">Go</a> based project.</p>
-                    <h1 id="source"><a class="header-anchor" href="#source">Source</a></h1>
-                    <h2 id="raygun.go"><a class="header-anchor" href="#raygun.go">raygun.go</a></h2>
-                    <pre>package main
+                        <div class="mx-auto w-75">
+                            <h1 id="usage"><a class="header-anchor" href="#usage">Usage</a></h1>
+                            <p>chiri builds installers for various and sundry platforms.</p>
+                            <div class="alert alert-success" role="alert">
+                                <blockquote class="blockquote">
+                                    <i class="ni-unix-raptor align-middle"></i> It's a UNIX system. I know this!
+                                </blockquote>
+                                <span>Preserve metadata in greater fidelity with UNIX-like build environments, such as BSD, macOS, Linux, or <a href="https://learn.microsoft.com/en-us/windows/wsl/">WSL</a>.</span>
+                            </div>
+                            <h1 id="example"><a class="header-anchor" href="#example">Example</a></h1>
+                            <p>Let's begin with a small, <a href="https://go.dev/">Go</a> based project.</p>
+                            <h1 id="source"><a class="header-anchor" href="#source">Source</a></h1>
+                            <h2 id="raygun.go"><a class="header-anchor" href="#raygun.go">raygun.go</a></h2>
+                            <pre>package main
 
 import (
         "fmt"
@@ -62,13 +60,13 @@ import (
 func main() {
         fmt.Println("[Kaboom] Well, back to the old drawing board.")
 }</pre>
-                    <h1 id="compile"><a class="header-anchor" href="#compile">Compile</a></h1>
-                    <p>chiri is a binary based metapackage manager. Meaning, you got the executables (compiled, interpreted, whatevah). We handle the rest.</p>
-                    <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun raygun.go
+                            <h1 id="compile"><a class="header-anchor" href="#compile">Compile</a></h1>
+                            <p>chiri is a binary based metapackage manager. Meaning, you got the executables (compiled, interpreted, whatevah). We handle the rest.</p>
+                            <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun raygun.go
 GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun raygun.go</pre>
-                    <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
-                    <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
-                    <pre>[petal]
+                            <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
+                            <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
+                            <pre>[petal]
 name = "raygun"
 version = "0.0.1"
 maintainer = "Marvin the Martian &lt;marvin@mars.test&gt;"
@@ -96,43 +94,45 @@ dest."usr/bin" = "bin/amd64"
 kind = "rpm"
 petal.chipset = "aarch64"
 dest."usr/bin" = "bin/arm64"</pre>
-                    <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>Chipset syntax varies by <a href="https://mcandre.github.io/platforms/">platform</a>.</div>
-                    <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
-                    <p>Common fields include <tt>[petal].name</tt> and <tt>[petal].version</tt>, reflecting respectively the name and release version of your application.</p>
-                    <p>Options can be overridden per-package with individual <tt>[[pkg]].petal.&lt;field&gt;</tt> configurations.</p>
-                    <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
-                    <p><tt>petal.dest.&lt;target&gt; = &lt;source&gt;</tt> maps assets into packge payloads.</p>
-                    <p>Different <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html#implementations">package kinds</a> support different semantics for required vs. optional fields.</a>
-                    <h1 id="package"><a class="header-anchor" href="#package">Package</a></h1>
-                    <pre>chiri</pre>
-                    <p>Packages write to a <tt>.chiri/artifacts/</tt> directory tree root.</p>
-                    <pre>% ls .chiri/artifacts/deb
+                            <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>Chipset syntax varies by <a href="https://mcandre.github.io/platforms/">platform</a>.</div>
+                            <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
+                            <p>Common fields include <tt>[petal].name</tt> and <tt>[petal].version</tt>, reflecting respectively the name and release version of your application.</p>
+                            <p>Options can be overridden per-package with individual <tt>[[pkg]].petal.&lt;field&gt;</tt> configurations.</p>
+                            <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
+                            <p><tt>petal.dest.&lt;target&gt; = &lt;source&gt;</tt> maps assets into packge payloads.</p>
+                            <p>Different <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html#implementations">package kinds</a> support different semantics for required vs. optional fields.</a>
+                            <h1 id="package"><a class="header-anchor" href="#package">Package</a></h1>
+                            <pre>chiri</pre>
+                            <p>Packages write to a <tt>.chiri/artifacts/</tt> directory tree root.</p>
+                            <pre>% ls .chiri/artifacts/deb
 raygun_0.0.1_amd64.deb
 raygun_0.0.1_arm64.deb
 
 % ls .chiri/artifacts/rpm
 raygun-0.0.1.aarch64.rpm
 raygun-0.0.1.x86_64.rpm</pre>
-                    <h1 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h1>
-                    <p>What have we accomplished so far?</p>
-                    <ul>
-                        <li>Write one unified code base for a portable application.</li>
-                        <li>Crosscompile 64-bit ARM and Intel Linux executables.</li>
-                        <li>Configure Debian and RHEL packages.</li>
-                        <li>Build packages.</li>
-                    </ul>
-                    <p>Grab your favorite Debian/RHEL family distros and give your new packages a test run.</p>
-                    <p>chiri is programming language agnostic, operating system agnostic, and ISA agnostic, with support for a diverse array of <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html">package managers</a>. Go exploring.</p>
+                            <h1 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h1>
+                            <p>What have we accomplished so far?</p>
+                            <ul>
+                                <li>Write one unified code base for a portable application.</li>
+                                <li>Crosscompile 64-bit ARM and Intel Linux executables.</li>
+                                <li>Configure Debian and RHEL packages.</li>
+                                <li>Build packages.</li>
+                            </ul>
+                            <p>Grab your favorite Debian/RHEL family distros and give your new packages a test run.</p>
+                            <p>chiri is programming language agnostic, operating system agnostic, and ISA agnostic, with support for a diverse array of <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html">package managers</a>. Go exploring.</p>
+                        </div>
+                        <footer class="p-4 text-center">
+                            <p>
+                                <a href="https://bsky.app/profile/n4j33m.bsky.social"  data-bs-toggle="tooltip" data-bs-placement="top" title="Bluesky"><i class="bi bi-bluesky fs-4 me-1"></i></a>
+                                <a href="https://www.qrzcq.com/call/N4JMA" data-bs-toggle="tooltip" data-bs-placement="top" title="Ham"><i class="bi bi-broadcast fs-4"></i></a>
+                            </p>
+                            <p class="fst-italic">
+                                Copyright (c) Andrew Pennebaker. All rights reserved.
+                            </p>
+                        </footer>
+                    </div>
                 </div>
-                <footer class="p-4 text-center">
-                    <p>
-                        <a href="https://bsky.app/profile/n4j33m.bsky.social"  data-bs-toggle="tooltip" data-bs-placement="top" title="Bluesky"><i class="bi bi-bluesky fs-4 me-1"></i></a>
-                        <a href="https://www.qrzcq.com/call/N4JMA" data-bs-toggle="tooltip" data-bs-placement="top" title="Ham"><i class="bi bi-broadcast fs-4"></i></a>
-                    </p>
-                    <p class="fst-italic">
-                        Copyright (c) Andrew Pennebaker. All rights reserved.
-                    </p>
-                </footer>
             </div>
         </div>
     </div>
