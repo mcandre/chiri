@@ -49,15 +49,25 @@
                         </blockquote>
                         <span>Preserve metadata in greater fidelity with UNIX-like build environments, such as BSD, macOS, Linux, or <a href="https://learn.microsoft.com/en-us/windows/wsl/">WSL</a>.</span>
                     </div>
-                    <h2 id="example"><a class="header-anchor" href="#example">Example</a></h2>
+                    <h1 id="example"><a class="header-anchor" href="#example">Example</a></h1>
                     <p>Let's begin with a small, <a href="https://go.dev/">Go</a> based project.</p>
-                    <pre>printf 'package main\n\nimport (\n\t"fmt"\n)\n\nfunc main() {\n\tfmt.Println("[Kaboom] Well, back to the old drawing board.")\n}\n' &gt;raygun.go</pre>
-                    <h3 id="byob"><a class="header-anchor" href="#byob">BYOB</a></h3>
+                    <h1 id="source"><a class="header-anchor" href="#source">Source</a></h1>
+                    <h2 id="raygun.go"><a class="header-anchor" href="#raygun.go">raygun.go</a></h2>
+                    <pre>package main
+
+import (
+        "fmt"
+)
+
+func main() {
+        fmt.Println("[Kaboom] Well, back to the old drawing board.")
+}</pre>
+                    <h1 id="compile"><a class="header-anchor" href="#compile">Compile</a></h1>
                     <p>chiri is a binary based metapackage manager. Meaning, you got the executables (compiled, interpreted, whatevah). We handle the rest.</p>
                     <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun raygun.go
 GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun raygun.go</pre>
-                    <p><em>BYOB</em> - Bring Your Own Binaries.</p>
-                    <h3 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h3>
+                    <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
+                    <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
                     <pre>[petal]
 name = "raygun"
 version = "0.0.1"
@@ -93,7 +103,7 @@ dest."usr/bin" = "bin/arm64"</pre>
                     <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
                     <p><tt>petal.dest.&lt;target&gt; = &lt;source&gt;</tt> maps assets into packge payloads.</p>
                     <p>Different <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html#implementations">package kinds</a> support different semantics for required vs. optional fields.</a>
-                    <h3 id="package"><a class="header-anchor" href="#package">Package</a></h3>
+                    <h1 id="package"><a class="header-anchor" href="#package">Package</a></h1>
                     <pre>chiri</pre>
                     <p>Packages write to a <tt>.chiri/artifacts/</tt> directory tree root.</p>
                     <pre>% ls .chiri/artifacts/deb
@@ -103,7 +113,7 @@ raygun_0.0.1_arm64.deb
 % ls .chiri/artifacts/rpm
 raygun-0.0.1.aarch64.rpm
 raygun-0.0.1.x86_64.rpm</pre>
-                    <h3 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h3>
+                    <h1 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h1>
                     <p>What have we accomplished so far?</p>
                     <ul>
                         <li>Write one unified code base for a portable application.</li>
@@ -113,10 +123,16 @@ raygun-0.0.1.x86_64.rpm</pre>
                     </ul>
                     <p>Grab your favorite Debian/RHEL family distros and give your new packages a test run.</p>
                     <p>chiri is programming language agnostic, operating system agnostic, and ISA agnostic, with support for a diverse array of <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html">package managers</a>. Go exploring.</p>
-                    <footer class="p-3 text-center">
-                        <span><em>Copyright (c) 2026, Andrew Pennebaker. All rights reserved. <span class="text-nowrap">🍑 End transmission.</span></em></span>
-                    </footer>
                 </div>
+                <footer class="p-4 text-center">
+                    <p>
+                        <a href="https://bsky.app/profile/n4j33m.bsky.social"  data-bs-toggle="tooltip" data-bs-placement="top" title="Bluesky"><i class="bi bi-bluesky fs-4 me-1"></i></a>
+                        <a href="https://www.qrzcq.com/call/N4JMA" data-bs-toggle="tooltip" data-bs-placement="top" title="Ham"><i class="bi bi-broadcast fs-4"></i></a>
+                    </p>
+                    <p class="fst-italic">
+                        Copyright (c) Andrew Pennebaker. All rights reserved.
+                    </p>
+                </footer>
             </div>
         </div>
     </div>
