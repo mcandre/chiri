@@ -43,7 +43,7 @@ body {
     border-right: var(--bs-border-width) solid #313244;
     bottom: 0;
     left: 0;
-    max-width: 20em;
+    max-width: 12em;
     position: fixed;
     top: 0;
     width: 20em;
@@ -56,6 +56,7 @@ body {
 
 .toc-sidebar-scrollbox {
     height: 100%;
+    overscroll-behavior: contain;
     overflow-y: auto;
     padding: 3.75rem 1.25rem 1.5rem 1.25rem;
 }
@@ -88,7 +89,6 @@ ul[data-toc] a {
 ul[data-toc] a:hover,
 ul[data-toc] a:focus-visible {
     color: #b4befe;
-    background-color: rgba(255, 255, 255, 0.04);
 }
 
 .page-main {
@@ -319,6 +319,20 @@ footer p:last-child {
         width: 20em;
     }
 
+    body:has(#toc-sidebar.show)::after {
+        background: rgba(0, 0, 0, 0.45);
+        content: "";
+        inset: 0;
+        position: fixed;
+        z-index: 1015;
+    }
+
+    body:has(#toc-sidebar.show) .sidebar-toggle {
+        background-color: rgba(255, 255, 255, 0.08);
+        border-radius: 4px;
+        color: var(--bs-body-color);
+    }
+
     .w-25,
     .w-50,
     .w-75 {
@@ -374,6 +388,6 @@ footer p:last-child {
 
 @media (min-width: 768px) {
     body:has(#toc-sidebar.show) .page-main {
-        margin-left: 20em;
+        margin-left: 12em;
     }
 }
