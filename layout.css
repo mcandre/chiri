@@ -43,7 +43,6 @@ body {
     border-right: var(--bs-border-width) solid #313244;
     bottom: 0;
     left: 0;
-    max-width: 12em;
     position: fixed;
     top: 0;
     width: 20em;
@@ -314,10 +313,9 @@ footer p:last-child {
         box-shadow: 0.5rem 0 1.5rem rgba(0, 0, 0, 0.6);
         flex: none;
         left: 0;
-        max-width: 85vw;
         position: fixed;
         top: 0;
-        width: 20em;
+        width: 75%;
     }
 
     .toc-sidebar-scrollbox {
@@ -394,6 +392,6 @@ footer p:last-child {
 
 @media (min-width: 768px) {
     body:has(#toc-sidebar.show) .page-main {
-        margin-left: 12em;
+        margin-left: 20em;
     }
 }
