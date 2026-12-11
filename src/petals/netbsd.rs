@@ -453,16 +453,11 @@ impl Petal {
         tgz_archive.end_entry()?;
 
         let attributes = Attributes {
-            uid: None,
-            gid: None,
-            uname: None,
-            gname: None,
-            atime: None,
             mtime: Some(now),
-            nlink: None,
-            trailing_dir_slash: None,
             skip_explicit_dirs: Some(true),
+            ..Default::default()
         };
+
         add_dir_with_root(&mut tgz_archive, appdir_pth, "", &attributes)?;
         tgz_archive.finish()?;
 

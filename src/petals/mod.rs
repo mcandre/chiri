@@ -7,5 +7,6 @@ pub mod freebsd;
 pub mod macos;
 pub mod msi;
 pub mod netbsd;
+pub mod openbsd;
 pub mod rpm;
 pub mod tarball;

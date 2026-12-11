@@ -67,6 +67,7 @@ vendor = [
 # Skip bare metal
 # Skip mobile SDKs
 # Skip fringe platforms
+# Skip missing rustup targets
 os = [
     "",
     # "android",
@@ -82,6 +83,7 @@ os = [
     # "ios",
     "linux",
     "netbsd",
+    # "openbsd",
     # "none",
     # "redox",
     # "solaris",

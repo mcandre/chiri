@@ -202,6 +202,60 @@ petal.license="0bsd OR mit"
 dest."bin" = "bin/netbsd/arm64"
 
 [[pkg]]
+kind = "openbsd"
+petal.pkgpath = """
+    astro/raygun
+    misc/raygun
+"""
+petal.opsys = "OpenBSD"
+petal.os_version = "8.0"
+# petal.opsys = "SecBSD"
+# petal.os_version = "2.0"
+petal.permit_package = "yes"
+petal.chipset = "amd64"
+# petal.wantlib = """
+#     devel/pcre2
+# """
+# petal.dependencies = """
+#     devel/pcre2:pcre2->=pcre2-10.48
+#     shells/bash:bash->=5:bash-5.3.20
+#     net/curl:curl->=8:curl-8.22.0
+# """
+# petal.pkg_localbase = "/usr/local"
+petal.pkg_removable_dirs = """
+    share/raygun
+"""
+dest."bin" = "bin/openbsd/amd64"
+dest."share/raygun/raygun.png" = "raygun.png"
+
+[[pkg]]
+kind = "openbsd"
+petal.pkgpath = """
+    astro/raygun
+    misc/raygun
+"""
+petal.opsys = "OpenBSD"
+petal.os_version = "8.0"
+# petal.opsys = "SecBSD"
+# petal.os_version = "2.0"
+petal.permit_package = "yes"
+petal.chipset = "aarch64"
+# petal.wantlib = """
+#     devel/pcre2
+# """
+# petal.dependencies = """
+#     devel/pcre2:pcre2->=pcre2-10.48
+#     shells/bash:bash->=5:bash-5.3.20
+#     net/curl:curl->=8:curl-8.22.0
+# """
+# petal.pkg_localbase = "/usr/local"
+petal.pkg_removable_dirs = """
+    share/raygun
+"""
+dest."bin" = "bin/openbsd/arm64"
+dest."share/raygun/raygun.png" = "raygun.png"
+
+[[pkg]]
 kind = "rpm"
 # petal.dist = "fc40"
 petal.chipset = "x86_64"

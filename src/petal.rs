@@ -34,6 +34,9 @@ pub enum Petal {
     /// NetBSD builds NetBSD family packages.
     NetBSD,
 
+    /// OpenBSD builds OpenBSD family packages.
+    OpenBSD,
+
     /// Rpm builds RHEL family packages.
     Rpm,
 
@@ -64,6 +67,7 @@ impl Petal {
             Petal::MacOS => self.emit_macos(pkg, chiri),
             Petal::Msi => self.emit_msi(pkg, chiri),
             Petal::NetBSD => self.emit_netbsd(pkg, chiri),
+            Petal::OpenBSD => self.emit_openbsd(pkg, chiri),
             Petal::Rpm => self.emit_rpm(pkg, chiri),
             Petal::Tarball => self.emit_tarball(pkg, chiri),
         }

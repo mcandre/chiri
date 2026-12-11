@@ -61,6 +61,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * FreeBSD
 * macOS
 * NetBSD
+* OpenBSD
 * RHEL
 * TAR
 * Windows

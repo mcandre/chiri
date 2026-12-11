@@ -2,7 +2,7 @@
 
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::EntryKind;
-use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
+use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata, Owner};
 use serde::{Deserialize, Serialize};
 
 use std::collections::BTreeMap;
@@ -236,6 +236,12 @@ pub struct Attributes {
     /// gname denotes a group name.
     pub gname: Option<String>,
 
+    /// symlink_uname overrides uname for symlinks.
+    pub symlink_uname: Option<String>,
+
+    /// symlink_gname overrides gname for symlinks.
+    pub symlink_gname: Option<String>,
+
     /// atime denotes an access timestamp.
     pub atime: Option<time::SystemTime>,
 
@@ -284,12 +290,127 @@ pub fn add_dir_header<W: Write, T: AsRef<path::Path>>(
     let metadata = EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(t))
         .size(Some(0))
         .mode(Some(0o755))
+        .owner(Owner {
+            uid: attributes.uid.map(|e| e as u64),
+            gid: attributes.gid.map(|e| e as u64),
+            user: attributes.uname.as_deref().map(Vec::from),
+            group: attributes.gname.as_deref().map(Vec::from),
+        })
         .build();
     archive.start_entry(&metadata)?;
     write_all_data(archive, &[])?;
     archive.end_entry()?;
 
     Ok(())
+}
+
+/// fs_metadata_to_libarchive_oxide_owner converts `fs::Metadata` to `libarchive_oxide_core::metadata::EntryMetadata`.
+pub fn fs_metadata_to_libarchive_oxide_metadata(
+    entry: &str,
+    metadata: fs::Metadata,
+    attributes: &Attributes,
+    link_target: Option<&str>,
+) -> Result<EntryMetadata, ChiriError> {
+    #[cfg(unix)]
+    let mode = Some(metadata.mode());
+    #[cfg(not(unix))]
+    let mode = Some(if metadata.is_dir() { 0o755 } else { 0o644 });
+
+    #[cfg(unix)]
+    let uid = Some(metadata.uid());
+    #[cfg(not(unix))]
+    let uid = Some(0);
+
+    #[cfg(unix)]
+    let gid = Some(metadata.gid());
+    #[cfg(not(unix))]
+    let gid = Some(0);
+
+    #[cfg(unix)]
+    let uname: Option<String> = None;
+    #[cfg(not(unix))]
+    let uname: Option<String> = Some("root");
+
+    #[cfg(unix)]
+    let gname: Option<String> = None;
+    #[cfg(not(unix))]
+    let gname: Option<String> = Some("wheel");
+
+    if metadata.is_dir() {
+        return Ok(
+            EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(entry))
+                .mode(mode)
+                .owner(Owner {
+                    uid: attributes.uid.or(uid).map(|e| e as u64),
+                    gid: attributes.gid.or(gid).map(|e| e as u64),
+                    user: attributes
+                        .uname
+                        .as_deref()
+                        .or(uname.as_deref())
+                        .map(Vec::from),
+                    group: attributes
+                        .gname
+                        .as_deref()
+                        .or(gname.as_deref())
+                        .map(Vec::from),
+                })
+                .size(Some(0))
+                .build(),
+        );
+    }
+
+    if metadata.is_symlink() {
+        return Ok(
+            EntryMetadata::builder(EntryKind::Symlink, ArchivePath::from_utf8(entry))
+                .mode(mode)
+                .link_target(Some(ArchivePath::from_utf8(link_target.ok_or(
+                    ChiriError::ValidationError(String::from("missing link_target")),
+                )?)))
+                .size(Some(0))
+                .owner(Owner {
+                    uid: attributes.uid.or(uid).map(|e| e as u64),
+                    gid: attributes.gid.or(gid).map(|e| e as u64),
+                    user: attributes
+                        .symlink_uname
+                        .as_deref()
+                        .or(attributes.uname.as_deref())
+                        .or(uname.as_deref())
+                        .map(Vec::from),
+                    group: attributes
+                        .symlink_gname
+                        .as_deref()
+                        .or(attributes.gname.as_deref())
+                        .or(gname.as_deref())
+                        .map(Vec::from),
+                })
+                .build(),
+        );
+    }
+
+    if !metadata.is_file() {
+        return Err(ChiriError::UnsupportedFileSystemFileTypeError(entry.into()));
+    }
+
+    Ok(
+        EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8(entry))
+            .mode(mode)
+            .size(Some(metadata.len()))
+            .owner(Owner {
+                uid: attributes.uid.or(uid).map(|e| e as u64),
+                gid: attributes.gid.or(gid).map(|e| e as u64),
+                user: attributes
+                    .uname
+                    .as_deref()
+                    .or(uname.as_deref())
+                    .map(Vec::from),
+                group: attributes
+                    .gname
+                    .as_deref()
+                    .or(gname.as_deref())
+                    .map(Vec::from),
+            })
+            .build(),
+    )
 }
 
 /// add_dir_with_root appends a directory recursively with a custom root directory.
@@ -328,11 +449,6 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
 
         let md = fs::symlink_metadata(orig_pathbuf).with_path(orig_pathbuf)?;
 
-        #[cfg(unix)]
-        let mode = Some(md.mode());
-        #[cfg(not(unix))]
-        let mode = Some(if md.is_dir() { 0o755 } else { 0o644 });
-
         if md.is_dir() {
             if let Some(true) = attributes.skip_explicit_dirs {
                 continue;
@@ -345,36 +461,28 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
             } else {
                 archive_path_str.to_string()
             };
-            let archive_path = ArchivePath::from_utf8(t);
-
-            let meta = EntryMetadata::builder(EntryKind::Dir, archive_path)
-                .mode(mode)
-                .size(Some(0))
-                .build();
+            let meta = fs_metadata_to_libarchive_oxide_metadata(&t, md, attributes, None)?;
             archive.start_entry(&meta)?;
             write_all_data(archive, &[])?;
             archive.end_entry()?;
         } else if md.is_symlink() {
-            let archive_path = ArchivePath::from_utf8(archive_path_str);
             let link_target = fs::read_link(orig_pathbuf).with_path(orig_pathbuf)?;
             let link_str = link_target
                 .to_str()
                 .ok_or_else(|| ChiriError::UnrenderablePathError(link_target.clone()))?;
-            let meta = EntryMetadata::builder(EntryKind::Symlink, archive_path)
-                .mode(mode)
-                .link_target(Some(ArchivePath::from_utf8(link_str)))
-                .size(Some(0))
-                .build();
+            let meta = fs_metadata_to_libarchive_oxide_metadata(
+                archive_path_str,
+                md,
+                attributes,
+                Some(link_str),
+            )?;
             archive.start_entry(&meta)?;
             write_all_data(archive, &[])?;
             archive.end_entry()?;
         } else if md.is_file() {
-            let archive_path = ArchivePath::from_utf8(archive_path_str);
             let data = fs::read(orig_pathbuf).with_path(orig_pathbuf)?;
-            let meta = EntryMetadata::builder(EntryKind::File, archive_path)
-                .mode(mode)
-                .size(Some(md.len()))
-                .build();
+            let meta =
+                fs_metadata_to_libarchive_oxide_metadata(archive_path_str, md, attributes, None)?;
             archive.start_entry(&meta)?;
             write_all_data(archive, &data)?;
             archive.end_entry()?;
@@ -388,58 +496,49 @@ pub fn add_dir_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
     Ok(())
 }
 
-/// add_file_with_root appends a file with a custom path.
+/// add_file_with_root appends a regular file or symlink with a custom path.
 pub fn add_file_with_root<W: Write, S: AsRef<path::Path>, T: AsRef<path::Path>>(
     archive: &mut ArchiveWriter<W>,
     source: S,
     target: T,
-    _attributes: &Attributes,
+    attributes: &Attributes,
 ) -> Result<(), ChiriError> {
     let source = source.as_ref();
     let target = target.as_ref();
     let metadata = fs::symlink_metadata(source).with_path(source)?;
-
-    #[cfg(unix)]
-    let mode = Some(metadata.mode());
-    #[cfg(not(unix))]
-    let mode = Some(if metadata.is_dir() { 0o755 } else { 0o644 });
-
     let target_str = target
         .to_str()
         .ok_or_else(|| ChiriError::UnrenderablePathError(target.to_path_buf()))?;
-    let archive_path = ArchivePath::from_utf8(target_str);
 
     if metadata.is_symlink() {
         let link_target = fs::read_link(source).with_path(source)?;
         let link_str = link_target
             .to_str()
             .ok_or_else(|| ChiriError::UnrenderablePathError(link_target.clone()))?;
-        let meta = EntryMetadata::builder(EntryKind::Symlink, archive_path)
-            .mode(mode)
-            .link_target(Some(ArchivePath::from_utf8(link_str)))
-            .size(Some(0))
-            .build();
+        let meta = fs_metadata_to_libarchive_oxide_metadata(
+            target_str,
+            metadata,
+            attributes,
+            Some(link_str),
+        )?;
         archive.start_entry(&meta)?;
         write_all_data(archive, &[])?;
         archive.end_entry()?;
-    } else if metadata.is_dir() {
-        let meta = EntryMetadata::builder(EntryKind::Dir, archive_path)
-            .mode(mode)
-            .size(Some(0))
-            .build();
-        archive.start_entry(&meta)?;
-        write_all_data(archive, &[])?;
-        archive.end_entry()?;
-    } else {
-        let data = fs::read(source).with_path(source)?;
-        let meta = EntryMetadata::builder(EntryKind::File, archive_path)
-            .mode(mode)
-            .size(Some(metadata.len()))
-            .build();
-        archive.start_entry(&meta)?;
-        write_all_data(archive, &data)?;
-        archive.end_entry()?;
+
+        return Ok(());
     }
+
+    if !metadata.is_file() {
+        return Err(ChiriError::UnsupportedFileSystemFileTypeError(
+            source.into(),
+        ));
+    }
+
+    let data = fs::read(source).with_path(source)?;
+    let meta = fs_metadata_to_libarchive_oxide_metadata(target_str, metadata, attributes, None)?;
+    archive.start_entry(&meta)?;
+    write_all_data(archive, &data)?;
+    archive.end_entry()?;
 
     Ok(())
 }

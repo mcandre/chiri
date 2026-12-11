@@ -176,15 +176,8 @@ impl Petal {
         )?;
 
         let attributes = Attributes {
-            uid: None,
-            gid: None,
-            uname: None,
-            gname: None,
-            atime: None,
-            mtime: None,
-            nlink: None,
             trailing_dir_slash: Some(true),
-            skip_explicit_dirs: None,
+            ..Default::default()
         };
 
         for (target, source) in dest {

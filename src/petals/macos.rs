@@ -292,11 +292,8 @@ impl Petal {
             gid,
             uname,
             gname,
-            atime: None,
             mtime: Some(now),
-            nlink: None,
-            trailing_dir_slash: None,
-            skip_explicit_dirs: None,
+            ..Default::default()
         };
 
         for entry in walkdir::WalkDir::new(&appdir_pth).sort_by_file_name() {
@@ -470,15 +467,12 @@ impl Petal {
         let artifact_filename = pkg_artifacts_root.join(filename);
 
         let spec_attributes = Attributes {
-            uid: Some(0u32),
-            gid: Some(0u32),
+            uid: Some(0),
+            gid: Some(0),
             uname: Some(String::from("root")),
             gname: Some(String::from("root")),
-            atime: None,
             mtime: Some(now),
-            nlink: None,
-            trailing_dir_slash: None,
-            skip_explicit_dirs: None,
+            ..Default::default()
         };
 
         let mut xar_writer = XarWriter::new();

@@ -339,15 +339,8 @@ impl Petal {
         )?;
 
         let attributes = Attributes {
-            uid: None,
-            gid: None,
-            uname: None,
-            gname: None,
-            atime: None,
-            mtime: None,
-            nlink: None,
             trailing_dir_slash: Some(true),
-            skip_explicit_dirs: None,
+            ..Default::default()
         };
 
         add_dir_with_root(&mut data_posix_archive, appdir_pth, "", &attributes)?;

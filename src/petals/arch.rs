@@ -366,16 +366,11 @@ impl Petal {
         pkg_archive.end_entry()?;
 
         let attributes = Attributes {
-            uid: None,
-            gid: None,
-            uname: None,
-            gname: None,
-            atime: None,
             mtime: Some(now),
-            nlink: None,
             trailing_dir_slash: Some(true),
-            skip_explicit_dirs: None,
+            ..Default::default()
         };
+
         add_dir_with_root(&mut pkg_archive, appdir_pth, "", &attributes)?;
         pkg_archive.finish()?;
 
