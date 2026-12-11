@@ -155,10 +155,7 @@ dest."bin" = "bin"
 
 [[pkg]]
 kind = "openbsd"
-petal.pkgpath = """
-    astro/raygun
-    misc/raygun
-"""
+petal.pkgpath = "astro/raygun misc/raygun"
 petal.opsys = "OpenBSD"
 petal.os_version = "8.0"
 # petal.opsys = "SecBSD"

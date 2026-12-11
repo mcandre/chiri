@@ -203,10 +203,7 @@ dest."bin" = "bin/netbsd/arm64"
 
 [[pkg]]
 kind = "openbsd"
-petal.pkgpath = """
-    astro/raygun
-    misc/raygun
-"""
+petal.pkgpath = "astro/raygun misc/raygun"
 petal.opsys = "OpenBSD"
 petal.os_version = "8.0"
 # petal.opsys = "SecBSD"
@@ -230,10 +227,7 @@ dest."share/raygun/raygun.png" = "raygun.png"
 
 [[pkg]]
 kind = "openbsd"
-petal.pkgpath = """
-    astro/raygun
-    misc/raygun
-"""
+petal.pkgpath = "astro/raygun misc/raygun"
 petal.opsys = "OpenBSD"
 petal.os_version = "8.0"
 # petal.opsys = "SecBSD"
