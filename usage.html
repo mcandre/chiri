@@ -61,7 +61,7 @@ func main() {
         fmt.Println("[Kaboom] Well, back to the old drawing board.")
 }</pre>
                             <h1 id="compile"><a class="header-anchor" href="#compile">Compile</a></h1>
-                            <p>chiri is a binary based metapackage manager. Meaning, you got the executables (compiled, interpreted, whatevah). We handle the rest.</p>
+                            <p>chiri packages are binary based.</p>
                             <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun raygun.go
 GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun raygun.go</pre>
                             <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
