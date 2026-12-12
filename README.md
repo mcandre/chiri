@@ -63,6 +63,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * NetBSD
 * OpenBSD
 * RHEL
+* Slackware
 * TAR
 * Windows
 

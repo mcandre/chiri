@@ -46,7 +46,7 @@ impl Petal {
     /// * pkg.petal.url (default `""`)
     /// * pkg.petal.version (required, nonblank)
     pub fn emit_arch(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = time::SystemTime::now();
+        let now = chiri.now.unwrap();
         let blank = String::new();
         let arch = String::from("arch");
         let zstd = String::from("zstd");

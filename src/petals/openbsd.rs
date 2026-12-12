@@ -48,7 +48,7 @@ impl Petal {
     /// * pkg.petal.version (required, nonblank)
     /// * pkg.petal.wantlib (whitespace separated, default `""`)
     pub fn emit_openbsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = time::SystemTime::now();
+        let now = chiri.now.unwrap();
         let now_epoch = now.duration_since(time::UNIX_EPOCH)?.as_secs();
         let blank = String::new();
         let no = String::from("no");

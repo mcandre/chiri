@@ -163,7 +163,7 @@ impl Petal {
     /// * pkg.petal.uname (optional)
     /// * pkg.petal.version (required, nonblank)
     pub fn emit_macos(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = time::SystemTime::now();
+        let now = chiri.now.unwrap();
         let blank = String::new();
         let macos = String::from("macos");
         let petal = pkg.petal.clone().unwrap_or_default();

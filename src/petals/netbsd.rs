@@ -6,7 +6,6 @@ use md5::Digest;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path;
-use std::time;
 
 use crate::{
     Attributes, Chiri, Pkg, add_dir_with_root,
@@ -50,7 +49,7 @@ impl Petal {
     /// * pkg.petal.url (default `""`)
     /// * pkg.petal.version (required, nonblank)
     pub fn emit_netbsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = time::SystemTime::now();
+        let now = chiri.now.unwrap();
         let blank = String::new();
         let gzip = String::from("gzip");
         let usr_pkg = String::from("/usr/pkg");

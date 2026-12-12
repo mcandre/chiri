@@ -187,7 +187,7 @@ impl Petal {
     /// * pkg.petal.url (default `""`)
     /// * pkg.petal.version (required, nonblank)
     pub fn emit_alpine(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = time::SystemTime::now();
+        let now = chiri.now.unwrap();
         let blank = String::new();
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = petal.get("name").unwrap_or(&blank);

@@ -103,9 +103,13 @@ pub struct Chiri {
     /// pkg collects the packages to be built.
     pub pkg: Option<Vec<Pkg>>,
 
-    #[serde(skip)]
     /// artifacts caches the artifacts directory root.
+    #[serde(skip)]
     artifacts: Option<path::PathBuf>,
+
+    /// now caches the packaging timestamp.
+    #[serde(skip)]
+    now: Option<time::SystemTime>,
 }
 
 #[test]
@@ -170,11 +174,18 @@ impl Chiri {
             )));
         }
 
+        if self.now.is_none() {
+            return Err(ChiriError::ValidationError(String::from(
+                "now packaging timestamp missing",
+            )));
+        }
+
         Ok(())
     }
 
     /// bloom generates install media.
     pub fn bloom(self: &mut Chiri) -> Result<(), ChiriError> {
+        self.now = Some(time::SystemTime::now());
         self.validate()?;
 
         #[cfg(not(unix))]

@@ -194,3 +194,10 @@ petal.dist = "oc00"
 petal.chipset = "noarch"
 # petal.dependencies = "bash@5,curl@8"
 dest."usr/bin" = "bin-win"
+
+[[pkg]]
+kind = "slackware"
+# petal.chipset = "x86_64"
+petal.chipset = "noarch"
+# petal.dependencies = "bash@5,curl@8"
+dest."usr/bin" = "bin"
