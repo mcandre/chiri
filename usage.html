@@ -51,9 +51,10 @@
                                 <span>Package applications more reliably, from UNIX-like build environments. Such as BSD, macOS, Linux, or <a href="https://learn.microsoft.com/en-us/windows/wsl/">WSL</a>.</span>
                             </div>
                             <h1 id="example"><a class="header-anchor" href="#example">Example</a></h1>
-                            <p>Let's begin with a small, <a href="https://go.dev/">Go</a> based project.</p>
+                            <p>Learn to build your own software packages.</p>
                             <h1 id="source"><a class="header-anchor" href="#source">Source</a></h1>
-                            <h2 id="raygun.go"><a class="header-anchor" href="#raygun.go">raygun.go</a></h2>
+                            <p>Let's begin with a small, <a href="https://go.dev/">Go</a> based project.</p>
+                            <h2 id="main.go"><a class="header-anchor" href="#main.go">main.go</a></h2>
                             <pre>package main
 
 import (
@@ -65,9 +66,10 @@ func main() {
 }</pre>
                             <h1 id="compile"><a class="header-anchor" href="#compile">Compile</a></h1>
                             <p>chiri packages are binary based.</p>
-                            <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun raygun.go
-GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun raygun.go</pre>
+                            <pre>GOOS=linux GOARCH=amd64 go build -o bin/amd64/raygun main.go
+GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun main.go</pre>
                             <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
+                            <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
                             <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
                             <pre>[petal]
 name = "raygun"
@@ -98,7 +100,6 @@ kind = "rpm"
 petal.chipset = "aarch64"
 dest."usr/bin" = "bin/arm64"</pre>
                             <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>Chipset syntax varies by <a href="https://mcandre.github.io/platforms/">platform</a>.</div>
-                            <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
                             <p>Common fields include <tt>[petal].name</tt> and <tt>[petal].version</tt>, reflecting respectively the name and release version of your application.</p>
                             <p>Options can be overridden per-package with individual <tt>[[pkg]].petal.&lt;field&gt;</tt> configurations.</p>
                             <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
