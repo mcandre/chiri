@@ -84,6 +84,20 @@ petal.chipset = "aarch64"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
+kind = "crux"
+# petal.opsys = "toybox"
+# petal.os_version = "0.8"
+petal.chipset = "x86_64"
+dest."usr/bin" = "bin/linux/amd64"
+
+[[pkg]]
+kind = "crux"
+# petal.opsys = "toybox"
+# petal.os_version = "0.8"
+petal.chipset = "aarch64"
+dest."usr/bin" = "bin/linux/arm64"
+
+[[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"

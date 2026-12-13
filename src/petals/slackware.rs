@@ -21,7 +21,7 @@ impl Petal {
     /// * pkg.petal.chipset (required, nonblank)
     /// * pkg.petal.compression_format (default `"xz"`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (unautomated, comma separated, default `""`)
+    /// * pkg.petal.dependencies (unautomated, comma delimited, default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (default `""`)

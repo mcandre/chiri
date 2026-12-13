@@ -27,7 +27,7 @@ impl Petal {
     /// * pkg.petal.dependencies (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.filename (optional)
-    /// * pkg.petal.license (comma separated, default `""`)
+    /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.maintainer (required, nonblank)
     /// * pkg.petal.name (required, nonblank)
@@ -260,13 +260,13 @@ impl Petal {
             }
         }
 
-        let directories_comma_separated: String = directories_set
+        let directories_comma_delimited: String = directories_set
             .iter()
             .map(|e| format!("\"{e}\": y"))
             .join(",");
 
         manifest.push_str("\ndirectories: { ");
-        manifest.push_str(&directories_comma_separated);
+        manifest.push_str(&directories_comma_delimited);
         manifest.push_str(" }");
 
         let mut checksums_list = Vec::<String>::new();
@@ -326,10 +326,10 @@ impl Petal {
             checksums_list.push(checksum);
         }
 
-        let checksums_comma_separated = checksums_list.join(",");
+        let checksums_comma_delimited = checksums_list.join(",");
 
         manifest.push_str("\nfiles: { ");
-        manifest.push_str(&checksums_comma_separated);
+        manifest.push_str(&checksums_comma_delimited);
         manifest.push_str(" }");
 
         if !url.is_empty() {

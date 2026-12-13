@@ -57,6 +57,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * Alpine Linux
 * AppImage
 * Arch Linux
+* CRUX
 * Debian
 * FreeBSD
 * macOS

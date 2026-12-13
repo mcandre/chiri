@@ -85,6 +85,20 @@ petal.chipset = "aarch64"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
+kind = "crux"
+# petal.opsys = "toybox"
+# petal.os_version = "0.8"
+petal.chipset = "x86_64"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "crux"
+# petal.opsys = "toybox"
+# petal.os_version = "0.8"
+petal.chipset = "aarch64"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
 kind = "deb"
 # petal.base_dir = "debian-12"
 petal.chipset = "amd64"

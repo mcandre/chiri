@@ -47,7 +47,7 @@ impl Petal {
         let maintainer = petal.get("maintainer").unwrap_or(&blank);
         let manufacturer = petal.get("manufacturer").unwrap_or(&blank);
         let url = petal.get("url").unwrap_or(&blank);
-        let dependencies_comma_separated = petal.get("dependencies").unwrap_or(&blank);
+        let dependencies_comma_delimited = petal.get("dependencies").unwrap_or(&blank);
         let dest = pkg.dest.clone().unwrap_or_default();
 
         if chipset.is_empty() {
@@ -82,18 +82,18 @@ impl Petal {
             rpm_pkg.description(description);
         }
 
-        if !dependencies_comma_separated.is_empty() {
-            let dependencies_at_separated: Vec<&str> = dependencies_comma_separated
+        if !dependencies_comma_delimited.is_empty() {
+            let dependencies_at_delimited: Vec<&str> = dependencies_comma_delimited
                 .split(',')
                 .filter(|e| !e.is_empty())
                 .collect();
 
-            for dependency_at_separated in dependencies_at_separated {
-                let parts: Vec<&str> = dependency_at_separated.split('@').collect();
+            for dependency_at_delimited in dependencies_at_delimited {
+                let parts: Vec<&str> = dependency_at_delimited.split('@').collect();
 
                 if parts.len() != 2 {
                     return Err(ChiriError::ValidationError(format!(
-                        "invalid rpm dependencies: {dependencies_comma_separated}"
+                        "invalid rpm dependencies: {dependencies_comma_delimited}"
                     )));
                 }
 
@@ -101,7 +101,7 @@ impl Petal {
 
                 if name.is_empty() {
                     return Err(ChiriError::ValidationError(format!(
-                        "blank package name in rpm dependencies: {dependencies_comma_separated}"
+                        "blank package name in rpm dependencies: {dependencies_comma_delimited}"
                     )));
                 }
 

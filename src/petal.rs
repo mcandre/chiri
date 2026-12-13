@@ -22,6 +22,9 @@ pub enum Petal {
     /// Arch builds Arch Linux packages.
     Arch,
 
+    /// Crux builds generic UNIX tarballs.
+    Crux,
+
     /// Deb builds Debian family packages.
     Deb,
 
@@ -65,6 +68,7 @@ impl Petal {
             Petal::Alpine => self.emit_alpine(pkg, chiri),
             Petal::AppImage => self.emit_appimage(pkg, chiri),
             Petal::Arch => self.emit_arch(pkg, chiri),
+            Petal::Crux => self.emit_crux(pkg, chiri),
             Petal::Deb => self.emit_deb(pkg, chiri),
             Petal::FreeBSD => self.emit_freebsd(pkg, chiri),
             Petal::MacOS => self.emit_macos(pkg, chiri),

@@ -172,7 +172,7 @@ impl Petal {
     /// * pkg.petal.chipset (required, nonblank)
     /// * pkg.petal.commit (default `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (whitespace separated, default `""`)
+    /// * pkg.petal.dependencies (whitespace delimited, default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)

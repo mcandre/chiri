@@ -25,9 +25,9 @@ impl Petal {
     /// * pkg.petal.base_dir (optional)
     /// * pkg.petal.binary_url (default `""`)
     /// * pkg.petal.chipset (required, nonblank)
-    /// * pkg.petal.conflicts (whitespace separated, `""`)
+    /// * pkg.petal.conflicts (whitespace delimited, `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (whitespace separated, `""`)
+    /// * pkg.petal.dependencies (whitespace delimited, `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.filename (optional)
@@ -40,13 +40,13 @@ impl Petal {
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.permit_package (default `"no"`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
-    /// * pkg.petal.pkg_removable_dirs (whitespace separated, default `""`)
-    /// * pkg.petal.pkgpath (whitespace separated, required, nonempty)
+    /// * pkg.petal.pkg_removable_dirs (whitespace delimited, default `""`)
+    /// * pkg.petal.pkgpath (whitespace delimited, required, nonempty)
     /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.petal.version (required, nonblank)
-    /// * pkg.petal.wantlib (whitespace separated, default `""`)
+    /// * pkg.petal.wantlib (whitespace delimited, default `""`)
     pub fn emit_openbsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let now = chiri.now.unwrap();
         let now_epoch = now.duration_since(time::UNIX_EPOCH)?.as_secs();
