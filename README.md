@@ -88,6 +88,7 @@ Prior art, personal plugs, and tools for developing portable applications (inclu
 * [mcandre/curlgen](https://mcandre.github.io/curlgen/) - a curl install command generator
 * [mcandre/tuco](https://github.com/mcandre/tuco) - an automated Go multiplatform compiler
 * [msitools](https://gitlab.gnome.org/GNOME/msitools) - a Linux framework for generating Windows MSI packages
+* [pkgs.org](https://pkgs.org/) - crossplatform package repository
 * [tree](https://en.wikipedia.org/wiki/Tree_(command)) - recursive directory browser
 * [UTM](https://mac.getutm.app/) - a macOS emulator with support for NetBSD and other operating systems
 * [xgo](https://github.com/techknowlogick/xgo) - an automated cGo multiplatform compiler
