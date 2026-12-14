@@ -109,11 +109,11 @@ rev = "1"
 
 ## `petal`
 
-Required fields vary by distribution.
+For fields varying by distribution.
 
 Package attribute table.
 
-Format: Table of string to string.
+Format: String table.
 
 Example:
 
@@ -167,8 +167,9 @@ A concise description of the package.
 Example:
 
 ```toml
-[petal]
 name = "raygun"
+
+[petal]
 summary = "Space modulator"
 ```
 
@@ -181,8 +182,9 @@ A brief description of the package.
 Example:
 
 ```toml
-[petal]
 name = "raygun"
+
+[petal]
 description = "Illudium Q-36 explosive space modulator"
 ```
 
@@ -195,8 +197,9 @@ A Copyright identifier.
 Example:
 
 ```toml
-[petal]
 name = "raygun"
+
+[petal]
 copyright = "Copyright (C) 1948 Marvin the Martian"
 ```
 
@@ -211,8 +214,9 @@ Format: [SPDX](https://spdx.org/licenses/).
 Example:
 
 ```toml
-[petal]
 name = "raygun"
+
+[petal]
 license = "0BSD"
 ```
 
@@ -439,5 +443,6 @@ chipset = "amd64"
 dependencies = [
     "bash",
 ]
+
 # ...
 ```
