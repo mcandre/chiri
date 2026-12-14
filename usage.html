@@ -71,10 +71,11 @@ GOOS=linux GOARCH=arm64 go build -o bin/arm64/raygun main.go</pre>
                             <h1 id="configure"><a class="header-anchor" href="#configure">Configure</a></h1>
                             <p>chiri uses <a href="https://toml.io/en/">TOML</a> configuration syntax.</p>
                             <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
-                            <pre>[petal]
-name = "raygun"
+                            <pre>name = "raygun"
 version = "0.0.1"
-maintainer = "Marvin the Martian &lt;marvin@mars.test&gt;"
+
+[petal]
+maintainer = "Marvin the Martian <marvin@mars.test>"
 summary = "Space modulator"
 description = "Illudium Q-36 explosive space modulator"
 copyright = "Copyright (C) 1948 Marvin the Martian"
@@ -82,27 +83,26 @@ license = "0BSD"
 
 [[pkg]]
 kind = "deb"
-petal.chipset = "amd64"
+chipset = "amd64"
 dest."usr/bin" = "bin/amd64"
 
 [[pkg]]
 kind = "deb"
-petal.chipset = "arm64"
+chipset = "arm64"
 dest."usr/bin" = "bin/arm64"
 
 [[pkg]]
 kind = "rpm"
-petal.chipset = "x86_64"
+chipset = "x86_64"
 dest."usr/bin" = "bin/amd64"
 
 [[pkg]]
 kind = "rpm"
-petal.chipset = "aarch64"
+chipset = "aarch64"
 dest."usr/bin" = "bin/arm64"</pre>
                             <div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>Chipset syntax varies by <a href="https://mcandre.github.io/platforms/">platform</a>.</div>
-                            <p>Common fields include <tt>[petal].name</tt> and <tt>[petal].version</tt>, reflecting respectively the name and release version of your application.</p>
-                            <p>Options can be overridden per-package with individual <tt>[[pkg]].petal.&lt;field&gt;</tt> configurations.</p>
-                            <p>Many kinds of package managers support <tt>[[pkg]].petal.dependencies</tt> for registering prerequisites.</p>
+                            <p>Common fields include <tt>name</tt> and <tt>version</tt>, reflecting respectively the name and release version of your application.</p>
+                            <p>Options can be overridden per-package with individual <tt>[[pkg]]</tt> configurations, such as <tt>[[pkg]].dependencies = [ ... ]</tt> for registering prerequisites.</p>
                             <p><tt>petal.dest.&lt;target&gt; = &lt;source&gt;</tt> maps assets into packge payloads.</p>
                             <p>Different <a href="https://docs.rs/chiri/0.0.23/chiri/petal/enum.Petal.html#implementations">package kinds</a> support different semantics for required vs. optional fields.</a>
                             <h1 id="package"><a class="header-anchor" href="#package">Package</a></h1>
