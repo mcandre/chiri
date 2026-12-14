@@ -52,7 +52,7 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 
 # Package Managers
 
-[Petals](https://docs.rs/chiri/latest/chiri/petal/enum.Petal.html)
+[Petals](https://docs.rs/chiri/latest/chiri/petal/trait.Petal.html)
 
 * Alpine Linux
 * AppImage

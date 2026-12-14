@@ -325,7 +325,7 @@ Required, nonblank.
 
 Package type.
 
-Format: [Petal](https://docs.rs/chiri/latest/chiri/petal/enum.Petal.html) variant (lowercase).
+Format: [Petal](https://docs.rs/chiri/latest/chiri/petal/trait.Petal.html) variant (lowercase).
 
 Example:
 
