@@ -1,95 +1,158 @@
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::{FilterId, FormatId};
+use serde::{self, Deserialize, Serialize};
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
 };
 
-impl Petal {
-    /// emit_crux generates generic UNIX tarballs.
-    ///
+/// Crux generates CRUX / generic UNIX packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct Crux {
+    base_dir: path::PathBuf,
+    chipset: String,
+    compressor: String,
+    dest: BTreeMap<String, String>,
+    filename: String,
+    name: String,
+    opsys: String,
+    os_version: String,
+    rev: String,
+    version: String,
+}
+
+impl Petal for Crux {
     /// Options:
     ///
+    /// * pkg.base_dir (optional)
+    /// * pkg.chipset (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (optional)
-    /// * pkg.petal.chipset (default `""`)
-    /// * pkg.petal.compression_format (default `"gzip"`)
-    /// * pkg.petal.filename (optional)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
+    /// * pkg.petal.compressor (default `"gzip"`)
     /// * pkg.petal.maintainer (default `""`)
-    /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.opsys (default `"crux"`)
     /// * pkg.petal.os_version (default `""`)
-    /// * pkg.petal.rev (required, nonblank)
     /// * pkg.petal.summary (default `""`)
     /// * pkg.petal.url (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_crux(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let blank = String::new();
-        let crux = String::from("crux");
-        let gzip = String::from("gzip");
+    /// * pkg.rev (required, nonblank)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let opsys = petal.get("opsys").unwrap_or(&crux);
-        let os_version = petal.get("os_version").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let dest = pkg.dest.clone().unwrap_or_default();
-        let cf = petal.get("compression_format").unwrap_or(&gzip).as_str();
-        let suffix = match cf {
+        let name = pkg.name.clone().unwrap_or_default();
+
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
+        }
+        self.version = version;
+
+        let rev = pkg.rev.clone().unwrap_or_default();
+
+        if rev.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "rev blank/missing",
+            )));
+        }
+
+        self.rev = rev;
+
+        let compressor = petal
+            .get("compressor")
+            .unwrap_or(&String::from("gzip"))
+            .to_string();
+
+        if compressor.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.compressor blank",
+            )));
+        }
+
+        let suffix = match compressor.as_str() {
             "gzip" => ".gz",
             "none" => "",
             "xz" => ".xz",
             "zstd" => ".zst",
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}"
                 )));
             }
         };
-        let filter: Option<FilterId> = match cf {
+
+        self.compressor = compressor;
+        self.chipset = pkg.chipset.clone().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.opsys = petal.get("opsys").cloned().unwrap_or(String::from("crux"));
+        self.os_version = petal.get("os_version").cloned().unwrap_or_default();
+        let mut opsys_chipset_os_version = self.opsys.clone();
+
+        if !self.chipset.is_empty() {
+            opsys_chipset_os_version.push_str(&format!("/{}", self.chipset));
+        }
+
+        if !self.os_version.is_empty() {
+            opsys_chipset_os_version.push_str(&format!("/{}", self.os_version));
+        }
+
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(opsys_chipset_os_version));
+        self.filename = pkg.filename.clone().unwrap_or(format!(
+            "{}#{}-{}.pkg.tar{}",
+            self.name, self.version, self.rev, suffix
+        ));
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let compressor = self.compressor.clone();
+        let dest = self.dest.clone();
+
+        let filter: Option<FilterId> = match self.compressor.as_str() {
             "gzip" => Some(FilterId::Gzip),
             "none" => None,
             "xz" => Some(FilterId::Xz),
             "zstd" => Some(FilterId::Zstd),
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}",
                 )));
             }
         };
 
-        if rev.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.rev blank/missing",
-            )));
-        }
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
 
-        let mut opsys_chipset_os_version = String::from(opsys);
-
-        if !chipset.is_empty() {
-            opsys_chipset_os_version.push_str(&format!("/{chipset}"));
-        }
-
-        if !os_version.is_empty() {
-            opsys_chipset_os_version.push_str(&format!("/{os_version}"));
-        }
-
-        let base_dir = petal.get("base_dir").unwrap_or(&opsys_chipset_os_version);
-        let basename = format!("{name}#{version}-{rev}.pkg.tar{suffix}");
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let tarball_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&tarball_artifacts_root).with_path(&tarball_artifacts_root)?;
-        let artifact_filename = tarball_artifacts_root.join(filename);
-        let archive_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
-
-        let mut archive =
-            ArchiveWriter::with_filter(archive_file, FormatId::Tar, filter, Default::default())?;
+        let mut archive = ArchiveWriter::with_filter(f, FormatId::Tar, filter, Default::default())?;
 
         let attributes = Attributes {
             skip_explicit_dirs: Some(true),

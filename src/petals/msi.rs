@@ -1,5 +1,6 @@
 use cab;
 use msi::{self, CodePage, Column, Insert, LanguageId, Value};
+use serde::{self, Deserialize, Serialize};
 use tempfile;
 use uuid;
 
@@ -9,127 +10,83 @@ use std::io::{self, Write};
 use std::path;
 
 use crate::{
-    Chiri, Pkg,
+    Chiri, Petal, Pkg,
     dos::generate_8_3_map,
     error::{ChiriError, ResultExt},
-    petal::Petal,
 };
 
-impl Petal {
-    /// emit_msi generates Windows (MSI) packages.
-    ///
+/// Msi generates Windows (MSI) packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct Msi {
+    base_dir: path::PathBuf,
+    chipset: String,
+    codepage: i32,
+    copyright: String,
+    dest: BTreeMap<String, String>,
+    dist: String,
+    filename: String,
+    languages: Vec<String>,
+    license: String,
+    maintainer: String,
+    manufacturer: String,
+    name: String,
+    product_code: String,
+    product_language: String,
+    rev: String,
+    summary: String,
+    targetdir: String,
+    title: String,
+    upgrade_code: String,
+    version: String,
+}
+
+impl Petal for Msi {
     /// Options:
     ///
+    /// * pkg.base_dir (default `"windows"`)
+    /// * pkg.chipset (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (default `"windows"`)
-    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.filename (optional)
+    /// * pkg.languages (nonempty, default `["en-US"]`)
+    /// * pkg.name (required, nonblank)
     /// * pkg.petal.codepage (default `"1252"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.filename (optional)
-    /// * pkg.petal.langauges (comma delimited, default `"en-US"`)
     /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.maintainer (required, nonblank)
     /// * pkg.petal.manufacturer (required, nonblank)
-    /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.product_code (required, nonblank)
     /// * pkg.petal.product_language (default `"1033"`)
-    /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.summary ( default `""`)
     /// * pkg.petal.targetdir (default `"SourceDir"`)
     /// * pkg.petal.title (optional)
     /// * pkg.petal.upgrade_code (required, nonblank)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_msi(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let blank = String::new();
-        let windows = String::from("windows");
-        let code_page_windows1252 = CodePage::Windows1252;
-        let en_us = String::from("en-US");
-        let lcid1033 = String::from("1033");
-        let source_dir = String::from("SourceDir");
+    /// * pkg.rev (default `""`)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let name_title = format!("{name} Installer");
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let base_dir = petal.get("base_dir").unwrap_or(&windows);
-        let dist = petal.get("dist").unwrap_or(&blank);
-        let product_language = petal.get("product_language").unwrap_or(&lcid1033);
-        let product_code = petal.get("product_code").unwrap_or(&blank);
-        let upgrade_code = petal.get("upgrade_code").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let codepage = match petal.get("codepage") {
-            Some(e) => CodePage::from_id(
-                e.parse::<i32>()
-                    .map_err(|_| ChiriError::ValidationError(format!("invalid i32: {e}")))?,
-            )
-            .ok_or(ChiriError::ValidationError(format!(
-                "invalid codepage: {e}"
-            )))?,
-            _ => code_page_windows1252,
-        };
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let languages = petal
-            .get("languages")
-            .unwrap_or(&en_us)
-            .split(',')
-            .map(LanguageId::from_tag)
-            .collect::<Vec<LanguageId>>();
-        let license = petal.get("license").unwrap_or(&blank);
-        let maintainer = petal.get("maintainer").unwrap_or(&blank);
-        let manufacturer = petal.get("manufacturer").unwrap_or(&blank);
-        let summary = petal.get("summary").unwrap_or(&blank);
-        let targetdir = petal.get("targetdir").unwrap_or(&source_dir);
-        let title = petal.get("title").unwrap_or(&name_title);
-        let dest = pkg.dest.clone().unwrap_or_default();
+        let name = pkg.name.clone().unwrap_or_default();
 
-        if chipset.is_empty() {
+        if name.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.chipset blank/missing",
+                "name blank/missing",
             )));
         }
 
-        if languages.is_empty() {
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.languages blank",
+                "version blank/missing",
             )));
         }
 
-        if maintainer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank/missing",
-            )));
-        }
+        self.version = version;
 
-        if product_language.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.product_language blank",
-            )));
-        }
-
-        if product_code.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.product_code blank/missing",
-            )));
-        }
-
-        if upgrade_code.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.upgrade_code blank/missing",
-            )));
-        }
-
-        if manufacturer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.manufacturer blank/missing",
-            )));
-        }
-
-        if targetdir.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.targetdir blank",
-            )));
-        }
+        let name_title = format!("{} Installer", self.name);
+        let title = petal.get("title").cloned().unwrap_or(name_title);
 
         if title.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -137,36 +94,167 @@ impl Petal {
             )));
         }
 
-        let msi_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&msi_artifacts_root).with_path(&msi_artifacts_root)?;
+        self.title = title;
 
-        let mut basename = format!("{name}-{version}");
+        let chipset = pkg.chipset.clone().unwrap_or_default();
 
-        if !rev.is_empty() {
-            basename.push('.');
-            basename.push_str(rev);
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset blank/missing",
+            )));
         }
 
-        if !dist.is_empty() {
-            basename.push('-');
-            basename.push_str(dist);
+        self.chipset = chipset;
+
+        let languages = pkg.languages.clone().unwrap_or(vec![String::from("en-US")]);
+
+        if languages.is_empty() {
+            return Err(ChiriError::ValidationError(String::from("languages empty")));
         }
 
-        basename.push('-');
-        basename.push_str(chipset);
-        basename.push_str(".msi");
+        self.languages = languages;
 
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let artifact_filename = msi_artifacts_root.join(filename);
+        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.maintainer blank/missing",
+            )));
+        }
+
+        self.maintainer = maintainer;
+
+        let manufacturer = petal.get("manufacturer").cloned().unwrap_or_default();
+
+        if manufacturer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.manufacturer blank/missing",
+            )));
+        }
+
+        self.manufacturer = manufacturer;
+
+        let targetdir = petal
+            .get("targetdir")
+            .cloned()
+            .unwrap_or(String::from("SourceDir"));
+
+        if targetdir.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.targetdir blank",
+            )));
+        }
+
+        self.targetdir = targetdir;
+
+        let product_code = petal.get("product_code").cloned().unwrap_or_default();
+
+        if product_code.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.product_code blank/missing",
+            )));
+        }
+
+        self.product_code = product_code;
+
+        let upgrade_code = petal.get("upgrade_code").cloned().unwrap_or_default();
+
+        if upgrade_code.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.upgrade_code blank/missing",
+            )));
+        }
+
+        self.upgrade_code = upgrade_code;
+
+        let product_language = petal
+            .get("product_language")
+            .cloned()
+            .unwrap_or(String::from("1033"));
+
+        if product_language.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.product_language blank",
+            )));
+        }
+
+        self.product_language = product_language;
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(String::from("windows")));
+        self.codepage = petal
+            .get("codepage")
+            .cloned()
+            .unwrap_or(String::from("1252"))
+            .parse::<i32>()?;
+        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        self.summary = petal.get("summary").cloned().unwrap_or_default();
+
+        let mut basename = format!("{}-{}", self.name, self.version);
+
+        if !self.rev.is_empty() {
+            basename.push_str(&format!(".{}", self.rev));
+        }
+
+        if !self.dist.is_empty() {
+            basename.push_str(&format!("-{}", self.dist));
+        }
+
+        basename.push_str(&format!("-{}.msi", self.chipset));
+        self.filename = pkg.filename.clone().unwrap_or(basename);
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let chipset = self.chipset.clone();
+        let dest = self.dest.clone();
+        let maintainer = self.maintainer.clone();
+        let manufacturer = self.manufacturer.clone();
+        let name = self.name.clone();
+        let product_code = self.product_code.clone();
+        let product_language = self.product_language.clone();
+        let summary = self.summary.clone();
+        let title = self.title.clone();
+        let upgrade_code = self.upgrade_code.clone();
+        let version = self.version.clone();
+
+        let codepage = CodePage::from_id(self.codepage).ok_or(ChiriError::ValidationError(
+            format!("invalid codepage: {}", self.codepage,),
+        ))?;
+
+        let languages: Vec<LanguageId> = self
+            .languages
+            .iter()
+            .map(|e| LanguageId::from_tag(e.as_str()))
+            .collect();
+
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
         let f = fs::OpenOptions::new()
             .read(true)
             .write(true)
             .truncate(true)
             .create(true)
-            .open(&artifact_filename)
-            .with_path(&artifact_filename)?;
+            .open(&artifact_pth)
+            .with_path(&artifact_pth)?;
         let mut package =
-            msi::Package::create(msi::PackageType::Installer, f).with_path(&artifact_filename)?;
+            msi::Package::create(msi::PackageType::Installer, f).with_path(&artifact_pth)?;
 
         //
         // Generate top level metadata
@@ -180,7 +268,7 @@ impl Petal {
         let info = package.summary_info_mut();
         info.set_arch(chipset);
         info.set_title(title);
-        info.set_subject(name);
+        info.set_subject(&name);
         info.set_author(maintainer);
         info.set_creating_application("chiri");
         info.set_codepage(codepage);
@@ -189,7 +277,7 @@ impl Petal {
         info.set_page_count(page_count);
         info.set_word_count(data_from_cab_word_count);
 
-        if !summary.is_empty() {
+        if !self.summary.is_empty() {
             info.set_comments(summary);
         }
 
@@ -205,7 +293,7 @@ impl Petal {
                     Column::build("Value").localizable().text_string(0),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "Directory",
@@ -217,7 +305,7 @@ impl Petal {
                     Column::build("DefaultDir").formatted_string(255),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "Component",
@@ -230,7 +318,7 @@ impl Petal {
                     Column::build("KeyPath").nullable().id_string(72),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "File",
@@ -245,7 +333,7 @@ impl Petal {
                     Column::build("Sequence").int32(),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "Media",
@@ -258,7 +346,7 @@ impl Petal {
                     Column::build("Source").nullable().id_string(72),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "Feature",
@@ -275,7 +363,7 @@ impl Petal {
                     Column::build("Attributes").int32(),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "FeatureComponents",
@@ -284,7 +372,7 @@ impl Petal {
                     Column::build("Component_").primary_key().id_string(72),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         package
             .create_table(
                 "InstallExecuteSequence",
@@ -294,18 +382,18 @@ impl Petal {
                     Column::build("Sequence").nullable().int16(),
                 ],
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
         let info_fields: BTreeMap<String, String> = [
-            ("ProductName", name),
-            ("ProductVersion", version),
-            ("ProductLanguage", product_language),
-            ("ProductCode", &format!("{{{}}}", product_code)),
-            ("UpgradeCode", &format!("{{{}}}", upgrade_code)),
-            ("Manufacturer", manufacturer),
+            ("ProductName", name.clone()),
+            ("ProductVersion", version.clone()),
+            ("ProductLanguage", product_language.clone()),
+            ("ProductCode", format!("{{{}}}", product_code)),
+            ("UpgradeCode", format!("{{{}}}", upgrade_code)),
+            ("Manufacturer", manufacturer.clone()),
         ]
         .into_iter()
-        .map(|(k, v)| (k.into(), v.into()))
+        .map(|(k, v)| (k.into(), v))
         .collect();
 
         let mut properties = Insert::into("Property");
@@ -314,9 +402,7 @@ impl Petal {
             properties = properties.row(vec![Value::Str(k.to_string()), Value::Str(v.to_string())]);
         }
 
-        package
-            .insert_rows(properties)
-            .with_path(&artifact_filename)?;
+        package.insert_rows(properties).with_path(&artifact_pth)?;
 
         //
         // Generate InstallExecuteSequence
@@ -435,7 +521,7 @@ impl Petal {
                     Value::Int(6600),
                 ],
             ]))
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
         //
         // Generate name dir
@@ -443,7 +529,7 @@ impl Petal {
 
         let t = tempfile::tempdir().with_path("<tmp>")?;
         let t_pth = t.path();
-        let name_dir = t_pth.join(name);
+        let name_dir = t_pth.join(&name);
         let name_dir_string = name_dir
             .to_str()
             .ok_or(ChiriError::UnrenderablePathError(name_dir.clone()))?;
@@ -453,24 +539,22 @@ impl Petal {
         // Generate LICENSE.txt
         //
 
-        if !copyright.is_empty() || !license.is_empty() {
+        if !self.copyright.is_empty() || !self.license.is_empty() {
             let mut eula = String::new();
 
-            if !copyright.is_empty() {
-                eula.push_str(copyright);
-                eula.push('\n');
+            if !self.copyright.is_empty() {
+                eula.push_str(&format!("{}\n", self.copyright));
             }
 
-            if !license.is_empty() {
-                eula.push_str(license);
-                eula.push('\n');
+            if !self.license.is_empty() {
+                eula.push_str(&format!("{}\n", self.license));
             }
 
             let license_pth = name_dir.join("LICENSE.txt");
             fs::write(&license_pth, eula).with_path(&license_pth)?;
         }
 
-        for (target, source) in &dest {
+        for (target, source) in dest {
             let target = name_dir.join(path::Path::new(&target));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
@@ -540,13 +624,13 @@ impl Petal {
                     .row(vec![
                         Value::Str(dir0.to_string()),
                         Value::Str(String::from("ProgramFiles64Folder")),
-                        Value::Str(format!("{name_dir_short}|{name}")),
+                        Value::Str(format!("{}|{}", name_dir_short, self.name)),
                     ]),
             )
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
         let mut target_dir_to_id: BTreeMap<String, String> =
-            [(name.into(), dir0.into())].into_iter().collect();
+            [(name, dir0.into())].into_iter().collect();
         let mut dir_id = 1u64;
 
         //
@@ -565,7 +649,7 @@ impl Petal {
                 Value::Str(dir0.to_string()),
                 Value::Int(0i32),
             ]))
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
         let attribute_file_compressed = 0i32;
         let attribute_64_bit = 256i32;
@@ -618,7 +702,7 @@ impl Petal {
                         Value::Str(d_parent_id.to_string()),
                         Value::Str(format!("{name_short}|{basename_str}")),
                     ]))
-                    .with_path(&artifact_filename)?;
+                    .with_path(&artifact_pth)?;
 
                 continue;
             }
@@ -648,7 +732,7 @@ impl Petal {
                     Value::Int(attribute_file_compressed),
                     Value::Int(sequence_id),
                 ]))
-                .with_path(&artifact_filename)?;
+                .with_path(&artifact_pth)?;
 
             sequence_id += 1;
 
@@ -667,7 +751,7 @@ impl Petal {
                     Value::Null,
                     Value::Str(f_id),
                 ]))
-                .with_path(&artifact_filename)?;
+                .with_path(&artifact_pth)?;
 
             //
             // Generate FeatureComponent
@@ -678,7 +762,7 @@ impl Petal {
                     Insert::into("FeatureComponents")
                         .row(vec![Value::Str(main_feature.clone()), Value::Str(c_id)]),
                 )
-                .with_path(&artifact_filename)?;
+                .with_path(&artifact_pth)?;
         }
 
         //
@@ -720,11 +804,11 @@ impl Petal {
         let cab_filename = "cab1.cab";
         let mut stream = package
             .write_stream(cab_filename)
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
         stream
             .write_all(&cab_buffer.into_inner())
-            .with_path(&artifact_filename)?;
-        stream.flush().with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
+        stream.flush().with_path(&artifact_pth)?;
 
         //
         // Generate Media
@@ -740,9 +824,9 @@ impl Petal {
                 Value::Null,
                 Value::Null,
             ]))
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
-        package.flush().with_path(artifact_filename)?;
+        package.flush().with_path(artifact_pth)?;
 
         Ok(())
     }

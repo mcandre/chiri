@@ -1,60 +1,98 @@
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::{FilterId, FormatId};
+use serde::{self, Deserialize, Serialize};
 use tempfile;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path;
+use std::time;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
 };
 
-impl Petal {
-    /// emit_slackware generates Slackware packages.
-    ///
+/// Slackware generates Slackware family packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct Slackware {
+    base_dir: path::PathBuf,
+    chipset: String,
+    compressor: String,
+    copyright: String,
+    dependencies: Vec<String>,
+    dest: BTreeMap<String, String>,
+    dist: String,
+    filename: String,
+    license: String,
+    name: String,
+    rev: String,
+    summary: String,
+    ts: Option<time::SystemTime>,
+    url: String,
+    version: String,
+}
+
+impl Petal for Slackware {
     /// Options:
     ///
+    /// * pkg.base_dir (default `"slackware"`)
+    /// * pkg.chipset (required, nonblank)
+    /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (default `"slackware"`)
-    /// * pkg.petal.chipset (required, nonblank)
-    /// * pkg.petal.compression_format (default `"xz"`)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
+    /// * pkg.petal.compressor (default `"xz"`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (unautomated, comma delimited, default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.name (required, nonblank)
-    /// * pkg.petal.rev (required, nonblank)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_slackware(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = chiri.now.unwrap();
-        let blank = String::new();
-        let slackware = String::from("slackware");
-        let xz = String::from("xz");
+    /// * pkg.rev (required, nonblank)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let base_dir = petal.get("base_dir").unwrap_or(&slackware);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let cf = petal.get("compression_format").unwrap_or(&xz).as_str();
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let dist = petal.get("dist").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
-        let dependencies = petal.get("dependencies").unwrap_or(&blank);
-        let summary = petal.get("summary").unwrap_or(&blank);
-        let url = petal.get("url").unwrap_or(&blank);
-        let dest = pkg.dest.clone().unwrap_or_default();
+        let name = pkg.name.clone().unwrap_or_default();
+
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
+        }
+
+        self.version = version;
+
+        let rev = pkg.rev.clone().unwrap_or_default();
+
+        if rev.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "rev blank/missing",
+            )));
+        }
+
+        self.rev = rev;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
 
         if chipset.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.chipset blank/missing",
+                "chipset blank/missing",
             )));
         }
+
+        self.chipset = chipset;
+
+        let summary = petal.get("summary").cloned().unwrap_or_default();
 
         if summary.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -62,30 +100,79 @@ impl Petal {
             )));
         }
 
-        if cf.is_empty() {
+        self.summary = summary;
+
+        let compressor = petal
+            .get("compressor")
+            .cloned()
+            .unwrap_or(String::from("xz"));
+
+        if compressor.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.compression_format blank",
+                "petal.compressor blank",
             )));
         }
 
-        let suffix = match cf {
+        let suffix = match compressor.as_str() {
             "bzip2" => "tbz",
             "gzip" => "tgz",
             "lzma" => "tlz",
             "xz" => "txz",
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}",
                 )));
             }
         };
 
-        let filter: Option<FilterId> = match cf {
+        self.compressor = compressor;
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(String::from("slackware")));
+        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.dependencies = pkg.dependencies.clone().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.ts = chiri.now;
+        self.url = petal.get("url").cloned().unwrap_or_default();
+
+        let mut basename = format!(
+            "{}-{}-{}-{}",
+            self.name, self.version, self.chipset, self.rev
+        );
+
+        if !self.dist.is_empty() {
+            basename.push_str(&format!("_{}", self.dist));
+        }
+
+        basename.push_str(&format!(".{suffix}"));
+        self.filename = pkg.filename.clone().unwrap_or(basename);
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let compressor = self.compressor.clone();
+        let dest = self.dest.clone();
+
+        let filter: Option<FilterId> = match self.compressor.as_str() {
             "gzip" => Some(FilterId::Gzip),
             "xz" => Some(FilterId::Xz),
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}",
                 )));
             }
         };
@@ -110,17 +197,21 @@ impl Petal {
         // Generate slack-desc
         //
 
-        let mut slack_desc = format!("{name}: {name}\n");
-        slack_desc.push_str(&format!("{name}: {summary}\n"));
-        slack_desc.push_str(&format!("{name}: {url}\n"));
-        slack_desc.push_str(&format!("{name}:\n"));
-        slack_desc.push_str(&format!("{name}: Dependencies {dependencies}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
-        slack_desc.push_str(&format!("{name}\n"));
+        let mut slack_desc = format!("{}: {}\n", self.name, self.name);
+        slack_desc.push_str(&format!("{}: {}\n", self.name, self.summary));
+        slack_desc.push_str(&format!("{}: {}\n", self.name, self.url));
+        slack_desc.push_str(&format!("{}:\n", self.name));
+        slack_desc.push_str(&format!(
+            "{}: Dependencies {}\n",
+            self.name,
+            self.dependencies.join(" ")
+        ));
+        slack_desc.push_str(&format!("{}\n", self.name));
+        slack_desc.push_str(&format!("{}\n", self.name));
+        slack_desc.push_str(&format!("{}\n", self.name));
+        slack_desc.push_str(&format!("{}\n", self.name));
+        slack_desc.push_str(&format!("{}\n", self.name));
+        slack_desc.push_str(&format!("{}\n", self.name));
 
         let slack_desc_file_pth = install_pth.join("slack-desc");
         fs::write(&slack_desc_file_pth, slack_desc).with_path(slack_desc_file_pth)?;
@@ -129,27 +220,27 @@ impl Petal {
         // Generate LICENSE
         //
 
-        if !copyright.is_empty() || !license.is_empty() {
+        if !self.copyright.is_empty() || !self.license.is_empty() {
             let mut eula = String::new();
 
-            if !copyright.is_empty() {
-                eula.push_str(&format!("Copyright: {copyright}\n"));
+            if !self.copyright.is_empty() {
+                eula.push_str(&format!("Copyright: {}\n", self.copyright));
             }
 
-            if !license.is_empty() {
-                eula.push_str(&format!("License: {license}\n"));
+            if !self.license.is_empty() {
+                eula.push_str(&format!("License: {}\n", self.license));
             }
 
             let license_name = appdir_pth
                 .join("usr")
                 .join("doc")
-                .join(format!("{name}-{version}"));
+                .join(format!("{}-{}", self.name, self.version));
             fs::create_dir_all(&license_name).with_path(&license_name)?;
             let license_file_pth = license_name.join("LICENSE");
             fs::write(&license_file_pth, eula).with_path(license_file_pth)?;
         }
 
-        for (target, source) in &dest {
+        for (target, source) in dest {
             let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
@@ -198,29 +289,19 @@ impl Petal {
         // Generate tarball
         //
 
-        let mut basename = format!("{name}-{version}-{chipset}-{rev}");
-
-        if !dist.is_empty() {
-            basename.push_str(&format!("_{dist}"));
-        }
-
-        basename.push_str(&format!(".{suffix}"));
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let tarball_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&tarball_artifacts_root).with_path(&tarball_artifacts_root)?;
-        let artifact_filename = tarball_artifacts_root.join(filename);
-        let tarball_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
-        let mut tarball_archive =
-            ArchiveWriter::with_filter(tarball_file, FormatId::Tar, filter, Default::default())?;
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
+        let mut archive = ArchiveWriter::with_filter(f, FormatId::Tar, filter, Default::default())?;
 
         let attributes = Attributes {
-            mtime: Some(now),
+            mtime: Some(self.ts.unwrap()),
             trailing_dir_slash: Some(true),
             ..Default::default()
         };
 
-        add_dir_with_root(&mut tarball_archive, appdir_pth, "", &attributes)?;
-        tarball_archive.finish()?;
+        add_dir_with_root(&mut archive, appdir_pth, "", &attributes)?;
+        archive.finish()?;
 
         Ok(())
     }

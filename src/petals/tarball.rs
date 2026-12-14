@@ -1,120 +1,171 @@
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
 use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
+use serde::{self, Deserialize, Serialize};
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
     write_all_data,
 };
 
-impl Petal {
-    /// emit_tarball generates generic UNIX tarballs.
-    ///
+/// Tarball generates generic UNIX tape archives.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct Tarball {
+    base_dir: path::PathBuf,
+    chipset: String,
+    compressor: String,
+    copyright: String,
+    dest: BTreeMap<String, String>,
+    dist: String,
+    filename: String,
+    license: String,
+    name: String,
+    rev: String,
+    version: String,
+}
+
+impl Petal for Tarball {
     /// Options:
     ///
+    /// * pkg.base_dir (default `"tarball"`)
+    /// * pkg.chipset (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (default `"tarball"`)
-    /// * pkg.petal.chipset (default `""`)
-    /// * pkg.petal.compression_format (default `"xz"`)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
+    /// * pkg.petal.compressor (default `"xz"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (SPDX license expression, default `""`)
-    /// * pkg.petal.name (required, nonblank)
-    /// * pkg.petal.rev (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_tarball(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let blank = String::new();
-        let tarball = String::from("tarball");
-        let xz = String::from("xz");
+    /// * pkg.rev (default `""`)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let base_dir = petal.get("base_dir").unwrap_or(&tarball);
-        let dist = petal.get("dist").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let dest = pkg.dest.clone().unwrap_or_default();
-        let cf = petal.get("compression_format").unwrap_or(&xz).as_str();
-        let file_extension = match cf {
+        let name = pkg.name.clone().unwrap_or_default();
+
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
+        }
+
+        self.version = version;
+
+        let compressor = petal
+            .get("compressor")
+            .cloned()
+            .unwrap_or(String::from("xz"));
+
+        if compressor.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.compressor blank",
+            )));
+        }
+
+        let file_extension = match compressor.as_str() {
             "gzip" => "tgz",
             "none" => "tar",
             "xz" => "txz",
             "zstd" => "tzst",
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}"
                 )));
             }
         };
-        let filter: Option<FilterId> = match cf {
+
+        self.compressor = compressor;
+        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(String::from("tarball")));
+        self.chipset = pkg.chipset.clone().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        let mut basename = format!("{}-{}", self.name, self.version);
+
+        if !self.rev.is_empty() {
+            basename.push_str(&format!("-{}", self.rev));
+        }
+
+        if !self.dist.is_empty() {
+            basename.push_str(&format!(".{}", self.dist));
+        }
+
+        if !self.chipset.is_empty() {
+            basename.push_str(&format!(".{}", self.chipset));
+        }
+
+        basename.push_str(&format!(".{}", file_extension));
+        self.filename = pkg.filename.clone().unwrap_or(basename);
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let compressor = self.compressor.clone();
+        let dest = self.dest.clone();
+
+        let filter: Option<FilterId> = match compressor.as_str() {
             "gzip" => Some(FilterId::Gzip),
             "none" => None,
             "xz" => Some(FilterId::Xz),
             "zstd" => Some(FilterId::Zstd),
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown compression format: {cf}"
+                    "unknown compression format: {compressor}",
                 )));
             }
         };
 
-        let mut basename = format!("{name}-{version}");
-
-        if !rev.is_empty() {
-            basename.push('-');
-            basename.push_str(rev);
-        }
-
-        if !dist.is_empty() {
-            basename.push('.');
-            basename.push_str(dist);
-        }
-
-        if !chipset.is_empty() {
-            basename.push('.');
-            basename.push_str(chipset);
-        }
-
-        basename.push('.');
-        basename.push_str(file_extension);
-
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let tarball_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&tarball_artifacts_root).with_path(&tarball_artifacts_root)?;
-        let artifact_filename = tarball_artifacts_root.join(filename);
-        let archive_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
-
-        let mut archive =
-            ArchiveWriter::with_filter(archive_file, FormatId::Tar, filter, Default::default())?;
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
+        let mut archive = ArchiveWriter::with_filter(f, FormatId::Tar, filter, Default::default())?;
 
         //
         // Generate EULA
         //
 
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
         let mut eula = String::new();
 
-        if !copyright.is_empty() {
-            eula.push_str("Copyright: ");
-            eula.push_str(copyright);
-            eula.push('\n');
+        if !self.copyright.is_empty() {
+            eula.push_str(&format!("Copyright: {}\n", self.copyright));
         }
 
-        if !license.is_empty() {
-            eula.push_str("License: ");
-            eula.push_str(license);
-            eula.push('\n');
+        if !self.license.is_empty() {
+            eula.push_str(&format!("License: {}\n", self.license));
         }
 
         if !eula.is_empty() {
-            let eula_target = format!("usr/share/doc/{name}/LICENSE");
+            let eula_target = format!("usr/share/doc/{}/LICENSE", self.name);
             let eula_bytes = eula.as_bytes();
             let eula_meta =
                 EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8(eula_target))
@@ -126,7 +177,10 @@ impl Petal {
             archive.end_entry()?;
         }
 
-        let attributes = Attributes::default();
+        let attributes = Attributes {
+            skip_explicit_dirs: Some(true),
+            ..Default::default()
+        };
 
         for (target, source) in dest {
             let target_pth = path::Path::new(&target);

@@ -2,19 +2,20 @@ use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
 use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
+use serde::{self, Deserialize, Serialize};
 use sha1::Digest;
 use tar::{Archive, Builder, EntryType, Header};
 use tempfile;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Write};
 use std::path;
 use std::time;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
     recursive_file_size_bytes, write_all_data,
 };
 
@@ -162,81 +163,99 @@ fn abuild_tar_cut(control_tgz_bytes: &[u8], level: Compression) -> Result<Vec<u8
     encoder.finish()
 }
 
-impl Petal {
-    /// emit_alpine generates apk (Alpine Linux family) v2 packages.
-    ///
+/// Alpine generates apk (Alpine Linux family) v2 packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct Alpine {
+    base_dir: path::PathBuf,
+    chipset: String,
+    commit: String,
+    conflicts: Vec<String>,
+    copyright: String,
+    dependencies: Vec<String>,
+    dest: BTreeMap<String, String>,
+    epoch: String,
+    filename: String,
+    license: String,
+    maintainer: String,
+    name: String,
+    origin: String,
+    packager: String,
+    provides: Vec<String>,
+    replaces: Vec<String>,
+    rev: String,
+    summary: String,
+    ts: Option<time::SystemTime>,
+    url: String,
+    version: String,
+}
+
+impl Petal for Alpine {
     /// Options:
     ///
+    /// * pkg.base_dir (optional)
+    /// * pkg.chipset (required, nonblank)
+    /// * pkg.conflicts (default `[]`)
+    /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (optional)
-    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
     /// * pkg.petal.commit (default `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (whitespace delimited, default `""`)
     /// * pkg.petal.epoch (default `""`)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.maintainer (default `""`)
-    /// * pkg.petal.name (required, nonblank)
+    /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)
-    /// * pkg.petal.provides (default `""`)
-    /// * pkg.petal.replaces (default `""`)
-    /// * pkg.petal.rev (required, nonblank)
     /// * pkg.petal.summary (default `""`)
     /// * pkg.petal.url (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_alpine(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = chiri.now.unwrap();
-        let blank = String::new();
+    /// * pkg.provides (default `[]`)
+    /// * pkg.replaces (default `[]`)
+    /// * pkg.rev (required, nonblank)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let epoch = petal.get("epoch").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let conflict: Vec<&str> = petal
-            .get("conflict")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
-        let commit = petal.get("commit").unwrap_or(&blank);
-        let maintainer = petal.get("maintainer").unwrap_or(&blank);
-        let origin = petal.get("origin").unwrap_or(&blank);
-        let packager = petal.get("packager").unwrap_or(&blank);
-        let provides: Vec<&str> = petal
-            .get("provides")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let summary = petal.get("summary").unwrap_or(&blank);
-        let replaces: Vec<&str> = petal
-            .get("replaces")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let url = petal.get("url").unwrap_or(&blank);
-        let dependencies: Vec<&str> = petal
-            .get("dependencies")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let dest = pkg.dest.clone().unwrap_or_default();
+        let name = pkg.name.clone().unwrap_or_default();
 
-        if chipset.is_empty() {
+        if name.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.chipset blank/missing",
+                "name blank/missing",
             )));
         }
 
-        let alpine_chipset = format!("alpine/{chipset}");
-        let base_dir = petal.get("base_dir").unwrap_or(&alpine_chipset);
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
+        }
+
+        self.version = version;
+
+        let rev = pkg.rev.clone().unwrap_or_default();
+
+        if rev.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "rev blank/missing",
+            )));
+        }
+
+        self.rev = rev;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
+
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset blank/missing",
+            )));
+        }
+
+        self.chipset = chipset;
+
+        let license = petal.get("license").cloned().unwrap_or_default();
 
         if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -244,11 +263,67 @@ impl Petal {
             )));
         }
 
-        if rev.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.rev blank/missing",
-            )));
-        }
+        self.license = license.to_string();
+        let opsys = petal
+            .get("opsys")
+            .cloned()
+            .unwrap_or(String::from("alpine"));
+        let opsys_chipset = format!("{}/{}", opsys, self.chipset);
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(opsys_chipset));
+        self.conflicts = pkg.conflicts.clone().unwrap_or_default();
+        self.commit = petal.get("commit").cloned().unwrap_or_default().to_string();
+        self.copyright = petal
+            .get("copyright")
+            .cloned()
+            .unwrap_or_default()
+            .to_string();
+        self.dependencies = pkg.dependencies.clone().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.epoch = petal.get("epoch").cloned().unwrap_or_default().to_string();
+        self.filename = pkg
+            .filename
+            .clone()
+            .unwrap_or(format!("{}-{}-r{}.apk", self.name, self.version, self.rev));
+        self.maintainer = petal
+            .get("maintainer")
+            .cloned()
+            .unwrap_or_default()
+            .to_string();
+        self.origin = petal.get("origin").cloned().unwrap_or_default().to_string();
+        self.packager = petal
+            .get("packager")
+            .cloned()
+            .unwrap_or_default()
+            .to_string();
+        self.provides = pkg.provides.clone().unwrap_or_default();
+        self.replaces = pkg.replaces.clone().unwrap_or_default();
+        self.summary = petal
+            .get("summary")
+            .cloned()
+            .unwrap_or_default()
+            .to_string();
+        self.ts = chiri.now;
+        self.url = petal.get("url").cloned().unwrap_or_default().to_string();
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let dest = self.dest.clone();
+        let name = self.name.clone();
 
         //
         // Generate AppDir
@@ -263,21 +338,21 @@ impl Petal {
         // Generate COPYING
         //
 
-        if !copyright.is_empty() {
+        if !self.copyright.is_empty() {
             let license_name = appdir_pth
                 .join("usr")
                 .join("share")
                 .join("licenses")
-                .join(name);
+                .join(&name);
             fs::create_dir_all(&license_name).with_path(&license_name)?;
             let license_file_pth = license_name.join("COPYING");
-            let copying_string = format!("Copyright: {copyright}\n");
+            let copying_string = format!("Copyright: {}\n", self.copyright);
             fs::write(&license_file_pth, copying_string).with_path(license_file_pth)?;
         }
 
         let level = Compression::new(9);
 
-        for (target, source) in &dest {
+        for (target, source) in dest {
             let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
@@ -361,61 +436,62 @@ impl Petal {
         // Generate .PKGINFO
         //
 
-        let chiri_version = env!("CARGO_PKG_VERSION");
-        let mut pkginfo = format!("# Generated by chiri {chiri_version}\n");
-        pkginfo.push_str(&format!("pkgname = {name}\n"));
+        let mut pkginfo = format!("# Generated by chiri {}\n", env!("CARGO_PKG_VERSION"));
+        pkginfo.push_str(&format!("pkgname = {}\n", name));
         pkginfo.push_str("pkgver = ");
 
-        if !epoch.is_empty() {
-            pkginfo.push_str(&format!("{epoch}:"));
+        if !self.epoch.is_empty() {
+            pkginfo.push_str(&format!("{}:", self.epoch));
         }
 
-        pkginfo.push_str(&format!("{version}-r{rev}\n"));
+        pkginfo.push_str(&format!("{}-r{}\n", self.version, self.rev));
 
-        if !summary.is_empty() {
-            pkginfo.push_str(&format!("pkgdesc = {summary}\n"));
+        if !self.summary.is_empty() {
+            pkginfo.push_str(&format!("pkgdesc = {}\n", self.summary));
         }
 
-        if !url.is_empty() {
-            pkginfo.push_str(&format!("url = {url}\n"));
+        if !self.url.is_empty() {
+            pkginfo.push_str(&format!("url = {}\n", self.url));
         }
 
-        let now_epoch = now.duration_since(time::UNIX_EPOCH)?.as_secs();
-        pkginfo.push_str(&format!("builddate = {now_epoch}\n"));
+        pkginfo.push_str(&format!(
+            "builddate = {}\n",
+            self.ts.unwrap().duration_since(time::UNIX_EPOCH)?.as_secs()
+        ));
 
-        if !packager.is_empty() {
-            pkginfo.push_str(&format!("packager = {packager}\n"));
+        if !self.packager.is_empty() {
+            pkginfo.push_str(&format!("packager = {}\n", self.packager));
         }
         pkginfo.push_str(&format!("size = {size_b}\n"));
-        pkginfo.push_str(&format!("arch = {chipset}\n"));
+        pkginfo.push_str(&format!("arch = {}\n", self.chipset));
 
-        if !origin.is_empty() {
-            pkginfo.push_str(&format!("origin = {origin}\n"));
+        if !self.origin.is_empty() {
+            pkginfo.push_str(&format!("origin = {}\n", self.origin));
         }
 
-        if !commit.is_empty() {
-            pkginfo.push_str(&format!("commit = {commit}\n"));
+        if !self.commit.is_empty() {
+            pkginfo.push_str(&format!("commit = {}\n", self.commit));
         }
 
-        if !maintainer.is_empty() {
-            pkginfo.push_str(&format!("maintainer = {maintainer}\n"));
+        if !self.maintainer.is_empty() {
+            pkginfo.push_str(&format!("maintainer = {}\n", self.maintainer));
         }
 
-        pkginfo.push_str(&format!("license = {license}\n"));
+        pkginfo.push_str(&format!("license = {}\n", self.license));
 
-        for replacement in replaces {
+        for replacement in self.replaces.clone() {
             pkginfo.push_str(&format!("replaces = {replacement}\n"));
         }
 
-        for c in conflict {
-            pkginfo.push_str(&format!("conflict = {c}\n"));
+        for conflict in self.conflicts.clone() {
+            pkginfo.push_str(&format!("conflict = {conflict}\n"));
         }
 
-        for provision in provides {
+        for provision in self.provides.clone() {
             pkginfo.push_str(&format!("provides = {provision}\n"));
         }
 
-        for dependency in dependencies {
+        for dependency in self.dependencies.clone() {
             pkginfo.push_str(&format!("depend = {dependency}\n"));
         }
 
@@ -454,22 +530,18 @@ impl Petal {
         // Generate APK
         //
 
-        let basename = format!("{name}-{version}-r{rev}.apk");
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let apk_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&apk_artifacts_root).with_path(&apk_artifacts_root)?;
-        let apk_artifact_pth = apk_artifacts_root.join(filename);
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
         let mut f = fs::OpenOptions::new()
             .write(true)
             .create(true)
             .truncate(true)
-            .open(&apk_artifact_pth)
-            .with_path(&apk_artifact_pth)?;
-        f.write_all(&control_tgz_bytes)
-            .with_path(&apk_artifact_pth)?;
+            .open(&artifact_pth)
+            .with_path(&artifact_pth)?;
+        f.write_all(&control_tgz_bytes).with_path(&artifact_pth)?;
         f.write_all(&data_headerless_pax_tgz_bytes)
-            .with_path(&apk_artifact_pth)?;
-        f.flush().with_path(apk_artifact_pth)?;
+            .with_path(&artifact_pth)?;
+        f.flush().with_path(artifact_pth)?;
 
         Ok(())
     }

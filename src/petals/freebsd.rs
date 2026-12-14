@@ -3,6 +3,7 @@ use itertools::Itertools;
 use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata};
 use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
+use serde::{self, Deserialize, Serialize};
 use sha2::Digest;
 
 use std::collections::{BTreeMap, HashSet};
@@ -10,83 +11,77 @@ use std::fs;
 use std::path;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root, add_file_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root, add_file_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
     recursive_file_size_bytes, write_all_data,
 };
 
-impl Petal {
-    /// emit_freebsd generates FreeBSD family packages.
-    ///
+/// FreeBSD generates FreeBSD family packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct FreeBSD {
+    base_dir: path::PathBuf,
+    chipset: String,
+    chipset_abi: String,
+    chipset_distro: String,
+    chipset_version: String,
+    dependencies: Vec<String>,
+    description: String,
+    dest: BTreeMap<String, String>,
+    filename: String,
+    license_logic: String,
+    licenses: Vec<String>,
+    maintainer: String,
+    name: String,
+    origin: String,
+    prefix: String,
+    rev: String,
+    summary: String,
+    url: String,
+    version: String,
+}
+
+impl Petal for FreeBSD {
     /// Options:
     ///
+    /// * pkg.base_dir (optional)
+    /// * pkg.chipset (required, nonblank)
+    /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (optional)
-    /// * pkg.petal.chipset (required, nonblank)
-    /// * pkg.petal.dependencies (default `""`)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
     /// * pkg.petal.description (required, nonblank)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.maintainer (required, nonblank)
-    /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
-    /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_freebsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let blank = String::new();
-        let prefix = String::from("/usr/local");
+    /// * pkg.rev (default `""`)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let chipset_colon_delimited = petal.get("chipset").unwrap_or(&blank);
-        let maintainer = petal.get("maintainer").unwrap_or(&blank);
-        let origin = petal.get("origin").unwrap_or(&blank);
-        let prefix = petal.get("prefix").unwrap_or(&prefix);
-        let summary = petal.get("summary").unwrap_or(&blank);
-        let description = petal.get("description").unwrap_or(&blank);
-        let dependencies = petal.get("dependencies").unwrap_or(&blank);
-        let url = petal.get("url").unwrap_or(&blank);
-        let dest = pkg
-            .dest
-            .clone()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(target, source)| (format!("/{}", target.trim_start_matches('/')), source))
-            .collect::<BTreeMap<String, String>>();
+        let name = pkg.name.clone().unwrap_or_default();
 
-        if chipset_colon_delimited.is_empty() {
+        if name.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.chipset blank/missing",
+                "name blank/missing",
             )));
         }
 
-        let chipset_parts = chipset_colon_delimited.split(':').collect::<Vec<&str>>();
+        self.name = name;
 
-        if chipset_parts.len() < 2 {
-            return Err(ChiriError::ValidationError(format!(
-                "invalid freebsd chipset: {chipset_colon_delimited}"
-            )));
-        }
+        let version = pkg.version.clone().unwrap_or_default();
 
-        let chipset_distro = chipset_parts[0];
-        let chipset_version = chipset_parts[1];
-        let chipset_abi = if chipset_parts.len() >= 3 {
-            chipset_parts[2]
-        } else {
-            ""
-        };
-
-        if maintainer.is_empty() {
+        if version.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank/missing",
+                "version blank/missing",
             )));
         }
+
+        self.version = version;
+
+        let summary = petal.get("summary").cloned().unwrap_or_default();
 
         if summary.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -94,11 +89,54 @@ impl Petal {
             )));
         }
 
+        self.summary = summary;
+
+        let description = petal.get("description").cloned().unwrap_or_default();
+
         if description.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal.description blank/missing",
             )));
         }
+
+        self.description = description;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
+
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset blank/missing",
+            )));
+        }
+
+        let chipset_parts = chipset.split(':').collect::<Vec<&str>>();
+
+        if chipset_parts.len() < 2 {
+            return Err(ChiriError::ValidationError(format!(
+                "invalid freebsd chipset: {chipset}"
+            )));
+        }
+
+        self.chipset_distro = chipset_parts[0].to_string();
+        self.chipset_version = chipset_parts[1].to_string();
+        self.chipset_abi = if chipset_parts.len() >= 3 {
+            chipset_parts[2].to_string()
+        } else {
+            String::from("")
+        };
+        self.chipset = chipset;
+
+        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.maintainer blank/missing",
+            )));
+        }
+
+        self.maintainer = maintainer;
+
+        let origin = petal.get("origin").cloned().unwrap_or_default();
 
         if origin.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
@@ -106,19 +144,30 @@ impl Petal {
             )));
         }
 
+        self.origin = origin;
+
+        let prefix = petal
+            .get("prefix")
+            .cloned()
+            .unwrap_or(String::from("/usr/local"));
+
         if prefix.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal.prefix blank",
             )));
         }
 
-        let licenses: Vec<&str> = petal
+        self.prefix = prefix;
+
+        let licenses: Vec<String> = petal
             .get("license")
-            .unwrap_or(&blank)
+            .cloned()
+            .unwrap_or_default()
             .split(',')
             .filter(|e| !e.is_empty())
+            .map(|e| e.to_string())
             .collect();
-        let license_logic = petal.get("license_logic").unwrap_or(&blank);
+        let license_logic = petal.get("license_logic").cloned().unwrap_or_default();
 
         if licenses.len() > 1 && (license_logic.is_empty() || license_logic == "single") {
             return Err(ChiriError::ValidationError(String::from(
@@ -126,112 +175,120 @@ impl Petal {
             )));
         }
 
-        //
-        // Generate PKG
-        //
+        self.licenses = licenses;
+        self.license_logic = license_logic;
+        self.dependencies = pkg.dependencies.clone().unwrap_or_default();
+        self.dest = pkg
+            .dest
+            .clone()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(target, source)| (format!("/{}", target.trim_start_matches('/')), source))
+            .collect::<BTreeMap<String, String>>();
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        self.url = petal.get("url").cloned().unwrap_or_default();
+        let mut artifacts_root = self.chipset_distro.clone();
 
-        let mut artifacts_root_basename = String::from(chipset_distro);
-
-        if chipset_version != "*" {
-            artifacts_root_basename.push('-');
-            artifacts_root_basename.push_str(chipset_version);
+        if self.chipset_version != "*" {
+            artifacts_root.push_str(&format!("-{}", self.chipset_version));
         }
 
-        if !chipset_abi.is_empty() {
-            artifacts_root_basename.push('-');
-            artifacts_root_basename.push_str(chipset_abi);
+        if !self.chipset_abi.is_empty() {
+            artifacts_root.push_str(&format!("-{}", self.chipset_abi));
         }
 
-        let base_dir = petal.get("base_dir").unwrap_or(&artifacts_root_basename);
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(artifacts_root));
 
-        let freebsd_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
+        let mut basename = format!("{}-{}", self.name, self.version);
 
-        fs::create_dir_all(&freebsd_artifacts_root).with_path(&freebsd_artifacts_root)?;
-
-        let mut basename = format!("{name}-{version}");
-
-        if !rev.is_empty() {
-            basename.push('_');
-            basename.push_str(rev);
+        if !self.rev.is_empty() {
+            basename.push_str(&format!("_{}", self.rev));
         }
 
         basename.push_str(".pkg");
+        self.filename = pkg.filename.clone().unwrap_or(basename);
 
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let artifact_filename = freebsd_artifacts_root.join(filename);
-        let pkg_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
-        let mut pkg_archive = ArchiveWriter::with_filter(
-            pkg_file,
-            FormatId::Tar,
-            Some(FilterId::Zstd),
-            Default::default(),
-        )?;
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let dependencies = self.dependencies.clone();
+        let dest = self.dest.clone();
 
         //
         // Generate +MANIFEST
         //
 
-        let mut manifest = format!("name: {name}");
-        manifest.push_str("\nversion: ");
-        manifest.push_str(version);
+        let mut manifest = format!("name: {}\n", self.name);
+        manifest.push_str(&format!("version: {}\n", self.version));
 
-        if !rev.is_empty() {
-            manifest.push_str("\nrevision: ");
-            manifest.push_str(rev);
-            manifest.push('\n');
+        if !self.rev.is_empty() {
+            manifest.push_str(&format!("revision: {}\n", self.rev));
         }
 
-        manifest.push_str("\nmaintainer: ");
-        manifest.push_str(maintainer);
-        manifest.push_str("\norigin: ");
-        manifest.push_str(origin);
-        manifest.push_str("\ncomment: ");
-        manifest.push_str(summary);
-        manifest.push_str("\ndesc: ");
-        manifest.push_str(description);
-        manifest.push_str("\narch: ");
-        manifest.push_str(chipset_colon_delimited);
-        manifest.push_str("\nprefix: ");
-        manifest.push_str(prefix);
+        manifest.push_str(&format!("maintainer: {}\n", self.maintainer));
+        manifest.push_str(&format!("origin: {}\n", self.origin));
+        manifest.push_str(&format!("comment: {}\n", self.summary));
+        manifest.push_str(&format!("desc: {}\n", self.description));
+        manifest.push_str(&format!("arch: {}\n", self.chipset));
+        manifest.push_str(&format!("prefix: {}\n", self.prefix));
 
-        if chipset_abi.is_empty() {
-            manifest.push_str("\nNO_ARCH: yes");
+        if self.chipset_abi.is_empty() {
+            manifest.push_str("NO_ARCH: yes\n");
         }
 
         if !dependencies.is_empty() {
-            manifest.push_str("\ndeps: { ");
-            manifest.push_str(dependencies);
-            manifest.push_str(" }");
+            manifest.push_str("deps: {\n");
+
+            for dependency in dependencies {
+                manifest.push_str(&format!("    {}\n", dependency));
+            }
+
+            manifest.push_str("}\n");
         }
 
-        if !license_logic.is_empty() && license_logic != "single" {
-            manifest.push_str("\nlicenselogic: ");
-            manifest.push_str(license_logic);
+        if !self.license_logic.is_empty() && self.license_logic != "single" {
+            manifest.push_str(&format!("licenselogic: {}\n", self.license_logic));
         }
 
-        if !licenses.is_empty() {
-            manifest.push_str("\nlicenses: [");
+        if !self.licenses.is_empty() {
+            manifest.push_str("licenses: [\n");
 
-            let licenses_multiline = licenses.into_iter().map(|e| format!("\n\"{e}\"")).join(",");
+            let licenses_multiline = self
+                .licenses
+                .iter()
+                .map(|e| format!("    \"{e}\""))
+                .join(",\n");
 
-            manifest.push_str(&licenses_multiline);
-
-            manifest.push_str("\n]");
+            manifest.push_str(&format!("{}\n", licenses_multiline));
+            manifest.push_str("]\n");
         }
 
         let mut total_size_b = 0u64;
 
-        for source in dest.values() {
+        for source in self.dest.values() {
             total_size_b += recursive_file_size_bytes(source)?;
         }
 
-        manifest.push_str("\nflatsize: ");
-        manifest.push_str(&total_size_b.to_string());
+        manifest.push_str(&format!("flatsize: {}\n", total_size_b));
         let mut directories_set = HashSet::<String>::new();
 
         for (target, source) in &dest {
-            let target = path::Path::new(target);
-            let source = path::Path::new(source);
+            let target = path::Path::new(&target);
+            let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
             if !metadata.is_dir() {
@@ -260,20 +317,20 @@ impl Petal {
             }
         }
 
-        let directories_comma_delimited: String = directories_set
+        let directories_multiline: String = directories_set
             .iter()
-            .map(|e| format!("\"{e}\": y"))
-            .join(",");
+            .map(|e| format!("    \"{e}\": y"))
+            .join(",\n");
 
-        manifest.push_str("\ndirectories: { ");
-        manifest.push_str(&directories_comma_delimited);
-        manifest.push_str(" }");
+        manifest.push_str("directories: {\n");
+        manifest.push_str(&format!("{}\n", directories_multiline));
+        manifest.push_str("}\n");
 
         let mut checksums_list = Vec::<String>::new();
 
         for (target, source) in &dest {
-            let target = path::Path::new(target);
-            let source = path::Path::new(source);
+            let target = path::Path::new(&target);
+            let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
 
             if metadata.is_dir() {
@@ -322,32 +379,40 @@ impl Petal {
             let target_str = target
                 .to_str()
                 .ok_or(ChiriError::UnrenderablePathError(target.into()))?;
-            let checksum = format!("\"{target_str}\": \"{sha256_hex}\"");
+            let checksum = format!("    \"{target_str}\": \"{sha256_hex}\"");
             checksums_list.push(checksum);
         }
 
-        let checksums_comma_delimited = checksums_list.join(",");
+        let checksums_multiline = checksums_list.join(",\n");
 
-        manifest.push_str("\nfiles: { ");
-        manifest.push_str(&checksums_comma_delimited);
-        manifest.push_str(" }");
+        manifest.push_str("files: {\n");
+        manifest.push_str(&format!("{}\n", checksums_multiline));
+        manifest.push_str("}\n");
 
-        if !url.is_empty() {
-            manifest.push_str("\nwww: ");
-            manifest.push_str(url);
+        if !self.url.is_empty() {
+            manifest.push_str(&format!("www: {}\n", self.url));
         }
 
-        manifest.push('\n');
-
         let manifest_bytes = manifest.as_bytes();
+
+        //
+        // Generate PKG
+        //
+
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
+        let mut archive =
+            ArchiveWriter::with_filter(f, FormatId::Tar, Some(FilterId::Zstd), Default::default())?;
+
         let manifest_meta =
             EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("+MANIFEST"))
                 .mode(Some(0o644))
                 .size(Some(manifest_bytes.len() as u64))
                 .build();
-        pkg_archive.start_entry(&manifest_meta)?;
-        write_all_data(&mut pkg_archive, manifest_bytes)?;
-        pkg_archive.end_entry()?;
+        archive.start_entry(&manifest_meta)?;
+        write_all_data(&mut archive, manifest_bytes)?;
+        archive.end_entry()?;
 
         let attributes = Attributes::default();
 
@@ -357,13 +422,13 @@ impl Petal {
             let metadata = fs::metadata(&source).with_path(&source)?;
 
             if metadata.is_dir() {
-                add_dir_with_root(&mut pkg_archive, source_pth, target_pth, &attributes)?;
+                add_dir_with_root(&mut archive, source_pth, target_pth, &attributes)?;
             } else {
-                add_file_with_root(&mut pkg_archive, source_pth, target_pth, &attributes)?;
+                add_file_with_root(&mut archive, source_pth, target_pth, &attributes)?;
             }
         }
 
-        pkg_archive.finish()?;
+        archive.finish()?;
 
         Ok(())
     }

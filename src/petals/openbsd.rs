@@ -3,6 +3,7 @@ use libarchive_oxide::stream::ArchiveWriter;
 use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata, Owner};
 use libarchive_oxide_core::{EntryKind, FilterId, FormatId};
 use md5::Digest;
+use serde::{self, Deserialize, Serialize};
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -10,77 +11,195 @@ use std::path;
 use std::time;
 
 use crate::{
-    Attributes, Chiri, Pkg, add_dir_with_root,
+    Attributes, Chiri, Petal, Pkg, add_dir_with_root,
     error::{ChiriError, ResultExt},
-    petal::Petal,
     write_all_data,
 };
 
-impl Petal {
-    /// emit_openbsd generates OpenBSD family packages.
-    ///
+/// OpenBSD generates OpenBSD family packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct OpenBSD {
+    base_dir: path::PathBuf,
+    binary_url: String,
+    chipset: String,
+    conflicts: Vec<String>,
+    copyright: String,
+    dependencies: Vec<String>,
+    description: String,
+    dest: BTreeMap<String, String>,
+    epoch: String,
+    filename: String,
+    flavors: String,
+    global_version: String,
+    license: String,
+    maintainer: String,
+    name: String,
+    opsys: String,
+    os_version: String,
+    permit_package: bool,
+    pkg_localbase: String,
+    pkgpaths: Vec<String>,
+    removable_dirs: Vec<String>,
+    rev: String,
+    stem: String,
+    summary: String,
+    ts: Option<time::SystemTime>,
+    url: String,
+    version: String,
+    wantlibs: Vec<String>,
+}
+
+impl Petal for OpenBSD {
     /// Options:
     ///
+    /// * pkg.base_dir (optional)
+    /// * pkg.chipset (required, nonblank)
+    /// * pkg.conflicts (default `[]`)
+    /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (optional)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
+    /// * pkg.permit_package (default `false`)
     /// * pkg.petal.binary_url (default `""`)
-    /// * pkg.petal.chipset (required, nonblank)
-    /// * pkg.petal.conflicts (whitespace delimited, `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.dependencies (whitespace delimited, `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.epoch (default `""`)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.flavors (default `""`)
     /// * pkg.petal.global_version (default `"0"`)
     /// * pkg.petal.license (default `""`)
     /// * pkg.petal.maintainer (default `""`)
-    /// * pkg.petal.name (required, nonblank)
     /// * pkg.petal.opsys (nonblank, default `"OpenBSD"`)
     /// * pkg.petal.os_version (default `""`)
-    /// * pkg.petal.permit_package (default `"no"`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
-    /// * pkg.petal.pkg_removable_dirs (whitespace delimited, default `""`)
-    /// * pkg.petal.pkgpath (whitespace delimited, required, nonempty)
-    /// * pkg.petal.rev (default `""`)
+    /// * pkg.petal.pkgpath (required, nonempty)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
-    /// * pkg.petal.version (required, nonblank)
-    /// * pkg.petal.wantlib (whitespace delimited, default `""`)
-    pub fn emit_openbsd(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = chiri.now.unwrap();
-        let now_epoch = now.duration_since(time::UNIX_EPOCH)?.as_secs();
-        let blank = String::new();
-        let no = String::from("no");
-        let openbsd = String::from("OpenBSD");
-        let usr_local = String::from("/usr/local");
-        let zero = String::from("0");
+    /// * pkg.removable_dirs (default `[]`)
+    /// * pkg.rev (default `""`)
+    /// * pkg.version (required, nonblank)
+    /// * pkg.wantlibs (default `[]`)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let global_version = petal.get("global_version").unwrap_or(&zero);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let epoch = petal.get("epoch").unwrap_or(&blank);
-        let flavors = petal.get("flavors").unwrap_or(&blank);
-        let permit_package = petal.get("permit_package").unwrap_or(&no);
-        let conflicts: Vec<&str> = petal
-            .get("conflicts")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let opsys = petal.get("opsys").unwrap_or(&openbsd);
-        let os_version = petal.get("os_version").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
-        let maintainer = petal.get("maintainer").unwrap_or(&blank);
-        let pkg_localbase = petal.get("pkg_localbase").unwrap_or(&usr_local);
-        let pkg_removable_dirs: Vec<String> = petal
-            .get("pkg_removable_dirs")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
+        let name = pkg.name.clone().unwrap_or_default();
+
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+
+        self.name = name;
+
+        let global_version = petal
+            .get("global_version")
+            .cloned()
+            .unwrap_or(String::from("0"));
+
+        if global_version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.global_version blank",
+            )));
+        }
+
+        self.global_version = global_version;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+
+        self.version = version;
+
+        let summary = petal.get("summary").cloned().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
+
+        let description = petal.get("description").cloned().unwrap_or_default();
+
+        if description.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.description blank/missing",
+            )));
+        }
+
+        self.description = description;
+
+        let opsys = petal
+            .get("opsys")
+            .cloned()
+            .unwrap_or(String::from("OpenBSD"));
+
+        if opsys.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.opsys blank",
+            )));
+        }
+
+        self.opsys = opsys;
+
+        let pkg_localbase = petal
+            .get("pkg_localbase")
+            .cloned()
+            .unwrap_or(String::from("/usr/local"));
+
+        if pkg_localbase.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.pkg_localbase blank",
+            )));
+        }
+
+        self.pkg_localbase = pkg_localbase;
+
+        let pkgpaths: Vec<String> = pkg.pkgpaths.clone().unwrap_or_default();
+
+        if pkgpaths.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "pkgpaths empty/missing",
+            )));
+        }
+
+        self.pkgpaths = pkgpaths;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
+
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset blank/missing",
+            )));
+        }
+
+        self.chipset = chipset;
+        self.binary_url = petal.get("binary_url").cloned().unwrap_or_default();
+        self.conflicts = pkg.conflicts.clone().unwrap_or_default();
+        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.dependencies = pkg.dependencies.clone().unwrap_or_default();
+        self.dest = pkg
+            .dest
+            .clone()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(target, source)| (target.trim_start_matches('/').to_string(), source))
+            .collect::<BTreeMap<String, String>>();
+        self.epoch = petal.get("epoch").cloned().unwrap_or_default();
+        self.flavors = petal.get("flavors").cloned().unwrap_or_default();
+        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.maintainer = petal.get("maintainer").cloned().unwrap_or_default();
+        self.os_version = petal.get("os_version").cloned().unwrap_or_default();
+        self.permit_package = pkg.permit_package.unwrap_or_default();
+        self.removable_dirs = pkg
+            .removable_dirs
+            .clone()
+            .unwrap_or_default()
+            .iter()
             .map(|e| {
                 if e.ends_with('/') {
                     e.to_string()
@@ -89,71 +208,70 @@ impl Petal {
                 }
             })
             .collect();
-        let pkgpaths: Vec<&str> = petal
-            .get("pkgpath")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let summary = petal.get("summary").unwrap_or(&blank);
-        let description = petal.get("description").unwrap_or(&blank);
-        let dependencies: Vec<&str> = petal
-            .get("dependencies")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let wantlibs: Vec<&str> = petal
-            .get("wantlib")
-            .unwrap_or(&blank)
-            .split_whitespace()
-            .filter(|e| !e.is_empty())
-            .collect();
-        let url = petal.get("url").unwrap_or(&blank);
-        let binary_url = petal.get("binary_url").unwrap_or(&blank);
-        let dest = pkg
-            .dest
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        self.ts = chiri.now;
+        self.url = petal.get("url").cloned().unwrap_or_default();
+        self.wantlibs = pkg.wantlibs.clone().unwrap_or_default();
+        let opsys_lower = self.opsys.to_lowercase();
+        let mut artifacts_root = opsys_lower;
+
+        if !self.os_version.is_empty() {
+            artifacts_root.push_str(&format!("/{}", self.os_version));
+        }
+
+        artifacts_root.push_str("/packages");
+
+        if !self.chipset.contains(',') {
+            artifacts_root.push('/');
+
+            if self.chipset == "*" {
+                artifacts_root.push_str("noarch");
+            } else {
+                artifacts_root.push_str(&self.chipset);
+            }
+        }
+
+        self.base_dir = chiri
+            .artifacts
             .clone()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(target, source)| (target.trim_start_matches('/').to_string(), source))
-            .collect::<BTreeMap<String, String>>();
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(artifacts_root));
+        let mut stem = format!("{}-{}", self.name, self.version);
 
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
+        if !self.rev.is_empty() {
+            stem.push_str(&format!("p{}", self.rev));
         }
 
-        if description.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.description blank/missing",
-            )));
+        if !self.epoch.is_empty() {
+            stem.push_str(&format!("v{}", self.epoch));
         }
 
-        if opsys.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.opsys blank",
-            )));
+        if !self.flavors.is_empty() {
+            stem.push_str(&format!("-{}", self.flavors));
         }
 
-        if pkg_localbase.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.pkg_localbase blank",
-            )));
-        }
+        self.stem = stem;
+        self.filename = pkg.filename.clone().unwrap_or(format!("{}.tgz", self.stem));
 
-        if pkgpaths.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.pkgpath empty/missing",
-            )));
-        }
+        Ok(())
+    }
 
-        if global_version.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.global_version blank",
-            )));
-        }
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let conflicts = self.conflicts.clone();
+        let dependencies = self.dependencies.clone();
+        let dest = self.dest.clone();
+        let removable_dirs = self.removable_dirs.clone();
+        let ts = self.ts.unwrap();
+        let wantlibs = self.wantlibs.clone();
 
         //
         // Generate AppDir
@@ -164,7 +282,7 @@ impl Petal {
         let appdir_pth = t_pth.join("AppDir");
         fs::create_dir_all(&appdir_pth).with_path(&appdir_pth)?;
 
-        for (target, source) in &dest {
+        for (target, source) in dest {
             let target = appdir_pth.join(path::Path::new(&target));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
@@ -213,23 +331,23 @@ impl Petal {
         // Generate +DESC
         //
 
-        let mut desc = format!("{summary}\n");
-        desc.push_str(&format!("{description}\n"));
+        let mut desc = format!("{}\n", self.summary);
+        desc.push_str(&format!("{}\n", self.description));
 
-        if !maintainer.is_empty() {
-            desc.push_str(&format!("Maintainer: {maintainer}\n"));
+        if !self.maintainer.is_empty() {
+            desc.push_str(&format!("Maintainer: {}\n", self.maintainer));
         }
 
-        if !url.is_empty() {
-            desc.push_str(&format!("WWW: {url}\n"));
+        if !self.url.is_empty() {
+            desc.push_str(&format!("WWW: {}\n", self.url));
         }
 
-        if !copyright.is_empty() {
-            desc.push_str(&format!("Copyright: {copyright}\n"));
+        if !self.copyright.is_empty() {
+            desc.push_str(&format!("Copyright: {}\n", self.copyright));
         }
 
-        if !license.is_empty() {
-            desc.push_str(&format!("License: {license}\n"));
+        if !self.license.is_empty() {
+            desc.push_str(&format!("License: {}\n", self.license));
         }
 
         let desc_bytes = desc.as_bytes();
@@ -238,38 +356,21 @@ impl Petal {
         // Generate +CONTENTS
         //
 
-        let mut stem = format!("{name}-{version}");
+        let mut contents = format!("@name {}\n", self.stem);
 
-        if !rev.is_empty() {
-            stem.push_str(&format!("p{rev}"));
+        if self.global_version != "0" {
+            contents.push_str(&format!("@version {}\n", self.global_version));
         }
 
-        if !epoch.is_empty() {
-            stem.push_str(&format!("v{epoch}"));
-        }
+        let (pkgpath_head, pkgpath_tail) = self.pkgpaths.split_first().unwrap();
+        contents.push_str(&format!(
+            "@comment pkgpath={} ftp={}\n",
+            pkgpath_head, self.permit_package
+        ));
+        contents.push_str(&format!("@arch {}\n", self.chipset));
 
-        if !flavors.is_empty() {
-            stem.push_str(&format!("-{flavors}"));
-        }
-
-        let mut contents = format!("@name {stem}\n");
-
-        if global_version != "0" {
-            contents.push_str(&format!("@version {global_version}\n"));
-        }
-
-        let (pkgpath_head, pkgpath_tail) = pkgpaths.split_first().unwrap();
-        contents.push_str(&format!("@comment pkgpath={pkgpath_head}"));
-
-        if !permit_package.is_empty() {
-            contents.push_str(&format!(" ftp={permit_package}"));
-        }
-
-        contents.push('\n');
-        contents.push_str(&format!("@arch {chipset}\n"));
-
-        if !binary_url.is_empty() {
-            contents.push_str(&format!("@url {binary_url}\n"));
+        if !self.binary_url.is_empty() {
+            contents.push_str(&format!("@url {}\n", self.binary_url));
         }
 
         for conflict in conflicts {
@@ -295,10 +396,10 @@ impl Petal {
         contents.push_str(&format!("@sha {desc_sha256_base64}\n"));
         contents.push_str(&format!("@size {desc_b}\n"));
 
-        contents.push_str(&format!("@cwd {pkg_localbase}\n"));
+        contents.push_str(&format!("@cwd {}\n", self.pkg_localbase));
 
-        for pkg_removable_dir in pkg_removable_dirs {
-            contents.push_str(&format!("{pkg_removable_dir}\n"));
+        for removable_dir in removable_dirs {
+            contents.push_str(&format!("{removable_dir}\n"));
         }
 
         for entry in walkdir::WalkDir::new(&appdir_pth)
@@ -340,7 +441,10 @@ impl Petal {
             contents.push_str(&format!("{target_str}\n"));
             contents.push_str(&format!("@sha {sha256_base64}\n"));
             contents.push_str(&format!("@size {b}\n"));
-            contents.push_str(&format!("@ts {now_epoch}\n"));
+            contents.push_str(&format!(
+                "@ts {}\n",
+                ts.duration_since(time::UNIX_EPOCH)?.as_secs()
+            ));
         }
 
         let contents_bytes = contents.as_bytes();
@@ -349,39 +453,11 @@ impl Petal {
         // Generate TGZ
         //
 
-        let opsys_lower = opsys.to_lowercase();
-        let mut artifacts_root_basename = opsys_lower;
-
-        if !os_version.is_empty() {
-            artifacts_root_basename.push_str(&format!("/{os_version}"));
-        }
-
-        artifacts_root_basename.push_str("/packages");
-
-        if !chipset.contains(',') {
-            artifacts_root_basename.push('/');
-
-            if chipset == "*" {
-                artifacts_root_basename.push_str("noarch");
-            } else {
-                artifacts_root_basename.push_str(chipset);
-            }
-        }
-
-        let base_dir = petal.get("base_dir").unwrap_or(&artifacts_root_basename);
-        let netbsd_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&netbsd_artifacts_root).with_path(&netbsd_artifacts_root)?;
-
-        let basename = format!("{stem}.tgz");
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let artifact_filename = netbsd_artifacts_root.join(filename);
-        let tgz_file = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
-        let mut tgz_archive = ArchiveWriter::with_filter(
-            tgz_file,
-            FormatId::Tar,
-            Some(FilterId::Gzip),
-            Default::default(),
-        )?;
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
+        let mut archive =
+            ArchiveWriter::with_filter(f, FormatId::Tar, Some(FilterId::Gzip), Default::default())?;
 
         let contents_meta =
             EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("+CONTENTS"))
@@ -394,9 +470,9 @@ impl Petal {
                 })
                 .size(Some(contents_bytes.len() as u64))
                 .build();
-        tgz_archive.start_entry(&contents_meta)?;
-        write_all_data(&mut tgz_archive, contents_bytes)?;
-        tgz_archive.end_entry()?;
+        archive.start_entry(&contents_meta)?;
+        write_all_data(&mut archive, contents_bytes)?;
+        archive.end_entry()?;
 
         let desc_meta = EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8("+DESC"))
             .mode(Some(0o644))
@@ -408,22 +484,22 @@ impl Petal {
             })
             .size(Some(desc_bytes.len() as u64))
             .build();
-        tgz_archive.start_entry(&desc_meta)?;
-        write_all_data(&mut tgz_archive, desc_bytes)?;
-        tgz_archive.end_entry()?;
+        archive.start_entry(&desc_meta)?;
+        write_all_data(&mut archive, desc_bytes)?;
+        archive.end_entry()?;
 
         let attributes = Attributes {
             uname: Some(String::from("root")),
             gname: Some(String::from("bin")),
             symlink_uname: Some(String::from("root")),
             symlink_gname: Some(String::from("wheel")),
-            mtime: Some(now),
+            mtime: Some(ts),
             skip_explicit_dirs: Some(true),
             ..Default::default()
         };
 
-        add_dir_with_root(&mut tgz_archive, appdir_pth, "", &attributes)?;
-        tgz_archive.finish()?;
+        add_dir_with_root(&mut archive, appdir_pth, "", &attributes)?;
+        archive.finish()?;
 
         Ok(())
     }

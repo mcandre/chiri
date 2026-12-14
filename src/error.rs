@@ -40,7 +40,13 @@ pub enum ChiriError {
     SystemTimeError(#[from] std::time::SystemTimeError),
 
     #[error(transparent)]
+    JiffError(#[from] jiff::Error),
+
+    #[error(transparent)]
     ParseBoolError(#[from] std::str::ParseBoolError),
+
+    #[error(transparent)]
+    ParseIntError(#[from] std::num::ParseIntError),
 
     #[error("unable to lookup basename of path: {0}")]
     BasenameLookupError(path::PathBuf),

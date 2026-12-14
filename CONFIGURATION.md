@@ -34,6 +34,79 @@ Example:
 debug = "true"
 ```
 
+## `base_dir`
+
+Override artifact base directory.
+
+Examples:
+
+```toml
+base_dir = "debian" # Package targets Debian
+```
+
+```toml
+base_dir = "debian-12" # Package targets Debian 12
+```
+
+```toml
+base_dir = "ubuntu" # Package targest Ubuntu
+```
+
+```toml
+base_dir = "pop-os" # Package targets Pop!_OS
+```
+
+Some package managers, such as RPM, may also encourage marking the artifact filename with product distribution variation identifiers. See the `dist` option.
+
+## `filename`
+
+Override artifact filename.
+
+Example:
+
+```toml
+filename = "raygun1.tar"
+```
+
+## `name`
+
+Nonblank.
+
+Commonly required across package managers.
+
+Example:
+
+```toml
+name = "raygun"
+```
+
+## `version`
+
+Commonly required across package managers.
+
+Example:
+
+```toml
+name = "raygun"
+version = "0.0.1"
+```
+
+Recommend [SemVer](https://semver.org/).
+
+## `rev`
+
+Often required by package managers.
+
+Release increment, relative to an upstream `version`.
+
+Example:
+
+```toml
+name = "raygun"
+version = "0.0.1"
+rev = "1"
+```
+
 ## `petal`
 
 Required fields vary by distribution.
@@ -46,79 +119,8 @@ Example:
 
 ```toml
 [petal]
-name = "raygun"
-version = "0.0.1"
+dist = "linux"
 ```
-
-### `name`
-
-Nonblank.
-
-Commonly required across package managers.
-
-Example:
-
-```toml
-[petal]
-name = "raygun"
-```
-
-### `version`
-
-Commonly required across package managers.
-
-Example:
-
-```toml
-[petal]
-name = "raygun"
-version = "0.0.1"
-```
-
-Recommend [SemVer](https://semver.org/).
-
-### `rev`
-
-Often required by package managers.
-
-Release increment, relative to an upstream `version`.
-
-Example:
-
-```toml
-[petal]
-name = "raygun"
-version = "0.0.1"
-rev = "1"
-```
-
-### `base_dir`
-
-Override artifact base directory.
-
-Examples:
-
-```toml
-[petal]
-base_dir = "debian" # Package targets Debian
-```
-
-```toml
-[petal]
-base_dir = "debian-12" # Package targets Debian 12
-```
-
-```toml
-[petal]
-base_dir = "ubuntu" # Package targest Ubuntu
-```
-
-```toml
-[petal]
-base_dir = "popos" # Package targets Pop!_OS
-```
-
-Some package managers, such as RPM, may also encourage marking the artifact filename with product distribution variation identifiers. See the `dist` option.
 
 ### `dist`
 
@@ -139,17 +141,6 @@ petal.dist = "musl" # Tarball targets musl
 ```
 
 Some package managers, such as DEB, may lack support for inserting product distribution variant identifers in package filenames. See the `base_dir` option.
-
-### `filename`
-
-Override artifact filename.
-
-Example:
-
-```toml
-[petal]
-filename = "raygun1.tar"
-```
 
 ### `maintainer`
 
@@ -244,30 +235,6 @@ url = "https://mars.test/"
 
 A distro may have additional optional and/or required fields.
 
-## `base_dir`
-
-Override artifact base directory.
-
-Examples:
-
-```toml
-petal.base_dir = "debian" # Package targets Debian
-```
-
-```toml
-petal.base_dir = "debian-12" # Package targets Debian 12
-```
-
-```toml
-petal.base_dir = "ubuntu" # Package targest Ubuntu
-```
-
-```toml
-petal.base_dir = "popos" # Package targets Pop!_OS
-```
-
-Some package managers, such as RPM, may also encourage marking the artifact filename with product distribution variation identifiers. See the `dist` option.
-
 ## `dist`
 
 Specify a particular product variant in artifact filenames.
@@ -307,16 +274,6 @@ petal.dist = "musl" # Tarball targets musl
 ```
 
 Some package managers, such as DEB, may lack support for inserting product distribution variant identifers in package filenames. See the `base_dir` option.
-
-## `filename`
-
-Override artifact filename.
-
-Example:
-
-```toml
-petal.filename = "raygun1.tar"
-```
 
 ## `dest`
 
@@ -372,41 +329,46 @@ Example:
 kind = "tarball"
 ```
 
-### `petal`
+### `base_dir`
 
-Default: (empty)
+Override artifact base directory.
 
-Per-package attribute table.
+Examples:
 
-Overrides the global petal attribute table.
+```toml
+[[pkg]]
+base_dir = "debian" # Package targets Debian
+```
+
+```toml
+[[pkg]]
+base_dir = "debian-12" # Package targets Debian 12
+```
+
+```toml
+[[pkg]]
+base_dir = "ubuntu" # Package targest Ubuntu
+```
+
+```toml
+[[pkg]]
+base_dir = "pop-os" # Package targets Pop!_OS
+```
+
+Some package managers, such as RPM, may also encourage marking the artifact filename with product distribution variation identifiers. See the `dist` option.
+
+### `filename`
+
+Override artifact filename.
 
 Example:
 
 ```toml
 [[pkg]]
-kind = "deb"
-petal.chipset = "amd64"
-petal.dependencies = "bash"
-# ...
+filename = "raygun1.tar"
 ```
 
-#### `chipset`
-
-Nonblank.
-
-OS target architecture identifier. Syntax relative to package manager.
-
-Example:
-
-```toml
-[[pkg]]
-kind = "deb"
-petal.chipset = "amd64"
-```
-
-For more detail on architecture notation, see [ISA Index](https://mcandre.github.io/platforms/).
-
-#### `dependencies`
+### `dependencies`
 
 Default: (empty)
 
@@ -419,7 +381,9 @@ Example:
 ```toml
 [[pkg]]
 kind = "deb"
-petal.dependencies = "bash"
+dependencies = [
+    "bash",
+]
 ```
 
 ### `dest`
@@ -435,8 +399,45 @@ Example:
 ```toml
 [[pkg]]
 kind = "deb"
-petal.chipset = "amd64"
+chipset = "amd64"
 dest."usr/bin" = "bin/x86_64-unknown-linux-musl"
 ```
 
 Recommended for binary applications.
+
+### `chipset`
+
+Nonblank.
+
+OS target architecture identifier. Syntax relative to package manager.
+
+Example:
+
+```toml
+[[pkg]]
+kind = "deb"
+chipset = "amd64"
+```
+
+For more detail on architecture notation, see [ISA Index](https://mcandre.github.io/platforms/).
+
+
+### `petal`
+
+Default: (empty)
+
+Per-package attribute table.
+
+Overrides the global petal attribute table.
+
+Example:
+
+```toml
+[[pkg]]
+kind = "deb"
+chipset = "amd64"
+dependencies = [
+    "bash",
+]
+# ...
+```

@@ -1,10 +1,11 @@
 # debug = true
 
-[petal]
 name = "raygun"
-identifier = "test.mars.raygun"
 version = "0.0.1"
 rev = "1"
+
+[petal]
+identifier = "test.mars.raygun"
 maintainer = "Marvin the Martian <marvin@mars.test>"
 manufacturer = "Mars Corp"
 summary = "Space modulator"
@@ -17,33 +18,34 @@ url = "https://mars.test/"
 
 [[pkg]]
 kind = "alpine"
-# petal.base_dir = "openwrt-25/x86_64"
-petal.chipset = "x86_64"
-# petal.dependencies = """
-#     bash~=5
-#     curl~=8
-# """
+# base_dir = "openwrt-25/x86_64"
+chipset = "x86_64"
+# dependencies = [
+#     "bash~=5",
+#     "curl~=8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "alpine"
-# petal.base_dir = "openwrt-25/aarch64"
-petal.chipset = "aarch64"
-# petal.dependencies = """
-#     bash~=5
-#     curl~=8
-# """
+# base_dir = "openwrt-25/aarch64"
+chipset = "aarch64"
+# dependencies = [
+#     "bash~=5",
+#     "curl~=8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
-
 
 [[pkg]]
 kind = "appimage"
+terminal = true
+categories = [
+    "Science",
+    "Utility",
+]
+filename = "raygun-x86_64.AppImage"
+chipset = "x86_64"
 petal.runtime = ".runtimes/runtime-x86_64"
-petal.filename = "raygun-x86_64.AppImage"
-petal.categories = "Science;Utility"
-# petal.terminal = "false"
-petal.terminal = "true"
-petal.chipset = "x86_64"
 # petal.dist = "musl"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
@@ -53,12 +55,14 @@ dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "appimage"
+terminal = true
+categories = [
+    "Science",
+    "Utility",
+]
+filename = "raygun-aarch64.AppImage"
+chipset = "aarch64"
 petal.runtime = ".runtimes/runtime-aarch64"
-petal.filename = "raygun-aarch64.AppImage"
-petal.categories = "Science;Utility"
-# petal.terminal = "false"
-petal.terminal = "true"
-petal.chipset = "aarch64"
 # petal.dist = "musl"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
@@ -68,82 +72,86 @@ dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "arch"
-petal.chipset = "x86_64"
-# petal.dependencies = """
-#     bash>=5
-#     curl>=8
-# """
+chipset = "x86_64"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "arch"
-petal.chipset = "aarch64"
-# petal.dependencies = """
-#     bash>=5
-#     curl>=8
-# """
+chipset = "aarch64"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "crux"
+chipset = "x86_64"
 # petal.opsys = "toybox"
 # petal.os_version = "0.8"
-petal.chipset = "x86_64"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "crux"
+chipset = "aarch64"
 # petal.opsys = "toybox"
 # petal.os_version = "0.8"
-petal.chipset = "aarch64"
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
-# petal.base_dir = "debian-12"
-petal.chipset = "amd64"
-# petal.dependencies = """
-#     bash (>= 5),
-#     curl (>= 8),
-# """
+# base_dir = "debian-12"
+chipset = "amd64"
+# dependencies = [
+#     "bash (>= 5)",
+#     "curl (>= 8)",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "deb"
-# petal.base_dir = "debian-12"
-petal.chipset = "arm64"
-# petal.dependencies = """
-#     bash (>= 5),
-#     curl (>= 8),
-# """
+# base_dir = "debian-12"
+chipset = "arm64"
+# dependencies = [
+#     "bash (>= 5)",
+#     "curl (>= 8)",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "freebsd"
+# base_dir = "freebsd"
+chipset = "freebsd:*:amd64"
 petal.origin = "local/raygun"
-# petal.base_dir = "freebsd"
-petal.chipset = "freebsd:*:amd64"
 petal.license = "0BSD,MIT"
 petal.license_logic = "or"
-# petal.dependencies = "bash: { origin: \"shells/bash\" }"
 # petal.prefix = "/usr/local"
+# dependencies = [
+#     "bash: { origin: \"shells/bash\" }",
+# ]
 dest."usr/local/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-freebsd"
 
 [[pkg]]
 kind = "freebsd"
+# base_dir = "freebsd"
+chipset = "freebsd:*:aarch64"
 petal.origin = "local/raygun"
-# petal.base_dir = "freebsd"
-petal.chipset = "freebsd:*:aarch64"
 petal.license = "0BSD,MIT"
 petal.license_logic = "or"
-# petal.dependencies = "bash: { origin: \"shells/bash\" }"
 # petal.prefix = "/usr/local"
+# dependencies = [
+#     "bash: { origin: \"shells/bash\" }",
+# ]
 dest."usr/local/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-freebsd"
 
 [[pkg]]
 kind = "macos"
+chipset = "x86_64"
 # petal.dist = "macos26"
-petal.chipset = "x86_64"
 #
 # petal.uid = "501"
 # petal.gid = "20"
@@ -158,8 +166,8 @@ dest."usr/local/bin" = ".crit/bin/raygun-0.0.1/x86_64-apple-darwin"
 
 [[pkg]]
 kind = "macos"
+chipset = "arm64"
 # petal.dist = "macos26"
-petal.chipset = "arm64"
 #
 # petal.uid = "501"
 # petal.gid = "20"
@@ -174,55 +182,70 @@ dest."usr/local/bin" = ".crit/bin/raygun-0.0.1/aarch64-apple-darwin"
 
 [[pkg]]
 kind = "msi"
+chipset = "x64"
 # petal.dist = "win11"
-petal.chipset = "x64"
 dest."bin" = ".crit/bin/raygun-0.0.1/x86_64-pc-windows-msvc"
 
 [[pkg]]
 kind = "msi"
+chipset = "Arm64"
 # petal.dist = "win11"
-petal.chipset = "Arm64"
 dest."bin" = ".crit/bin/raygun-0.0.1/aarch64-pc-windows-msvc"
 
 [[pkg]]
 kind = "netbsd"
-petal.pkgpath = "science/raygun"
-petal.categories = "misc science"
+pkgpaths = ["science/raygun"]
+categories = [
+    "misc",
+    "science",
+]
+chipset = "x86_64"
 petal.opsys = "NetBSD"
 petal.os_version = "11.0"
 # petal.opsys = "Minix"
 # petal.os_version = "3.0.0"
-petal.chipset = "x86_64"
 petal.license="0bsd OR mit"
-# petal.dependencies = """
-#     bash>=5
-#     curl>=8
-# """
 # petal.pkg_localbase = "/usr/pkg"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
 dest."bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-netbsd"
 
 [[pkg]]
 kind = "rpm"
+chipset = "x86_64"
 # petal.dist = "fc40"
-petal.chipset = "x86_64"
-# petal.dependencies = "bash@5,curl@8"
+# dependencies = [
+#     "bash@5",
+#     "curl@8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "rpm"
+chipset = "aarch64"
 # petal.dist = "fc40"
-petal.chipset = "aarch64"
-# petal.dependencies = "bash@5,curl@8"
+# dependencies = [
+#     "bash@5",
+#     "curl@8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
 kind = "slackware"
-petal.chipset = "x86_64"
-# petal.dependencies = "bash@5,curl@8"
+chipset = "x86_64"
+# dependencies = [
+#     "bash@5",
+#     "curl@8",
+# ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
 
 [[pkg]]
 kind = "slackware"
-petal.chipset = "aarch64"
-# petal.dependencies = "bash@5,curl@8"
+chipset = "aarch64"
+dependencies = [
+    "bash@5",
+    "curl@8",
+]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"

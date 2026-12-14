@@ -1,86 +1,116 @@
-use serde::{self, Deserialize, Serialize};
+use enum_dispatch::enum_dispatch;
+use serde::{self, Deserialize, Deserializer, Serialize, Serializer};
 
-use std::collections::BTreeMap;
 use std::fmt::Debug;
+use std::path;
 
-use crate::{Chiri, Pkg, error::ChiriError};
+use crate::{Chiri, Pkg, error::ChiriError, petals};
 
 /// Petal generates software packages for various package managers.
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Petal {
-    /// Tarball builds generic UNIX tape archives.
-    #[default]
-    Tarball,
+#[enum_dispatch]
+pub trait Petal {
+    /// build validates and caches intermediate package configuration.
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError>;
 
-    /// Alpine builds apk (Alpine Linux family) v2 packages.
-    Alpine,
+    /// base_dir generates package artifact base directories.
+    fn base_dir(&self) -> path::PathBuf;
 
-    /// AppImage builds AppImage packages.
-    AppImage,
+    /// artifact_path generates package artifact file paths.
+    fn artifact_path(&self) -> path::PathBuf;
 
-    /// Arch builds Arch Linux packages.
-    Arch,
-
-    /// Crux builds generic UNIX tarballs.
-    Crux,
-
-    /// Deb builds Debian family packages.
-    Deb,
-
-    /// FreeBSD builds FreeBSD family packages.
-    FreeBSD,
-
-    /// MacOS builds macOS packages.
-    MacOS,
-
-    /// Msi builds Windows (MSI) packages.
-    Msi,
-
-    /// NetBSD builds NetBSD family packages.
-    NetBSD,
-
-    /// OpenBSD builds OpenBSD family packages.
-    OpenBSD,
-
-    /// Rpm builds RHEL family packages.
-    Rpm,
-
-    /// Slackware builds Slackware packages.
-    Slackware,
-}
-
-impl Petal {
     /// bloom generates an installer.
     ///
     /// Common Options:
     ///
-    /// * dest (hashmap of target path -> source path , default `{}`)
-    /// * petal (`Petal`, required)
+    /// * dest (hashmap of target path -> source path, default `{}`)
+    /// * petal (`PetalKind`, required)
     /// * petal.base_dir (optional)
     /// * petal.copyright (requirements vary)
+    /// * petal.dependencies (default `[]`)
     /// * petal.filename (optional)
     /// * petal.license (syntax and requirements vary)
     /// * petal.name (required, nonblank)
     /// * petal.version (required, nonblank)
-    pub fn bloom(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        match self {
-            Petal::Alpine => self.emit_alpine(pkg, chiri),
-            Petal::AppImage => self.emit_appimage(pkg, chiri),
-            Petal::Arch => self.emit_arch(pkg, chiri),
-            Petal::Crux => self.emit_crux(pkg, chiri),
-            Petal::Deb => self.emit_deb(pkg, chiri),
-            Petal::FreeBSD => self.emit_freebsd(pkg, chiri),
-            Petal::MacOS => self.emit_macos(pkg, chiri),
-            Petal::Msi => self.emit_msi(pkg, chiri),
-            Petal::NetBSD => self.emit_netbsd(pkg, chiri),
-            Petal::OpenBSD => self.emit_openbsd(pkg, chiri),
-            Petal::Rpm => self.emit_rpm(pkg, chiri),
-            Petal::Slackware => self.emit_slackware(pkg, chiri),
-            Petal::Tarball => self.emit_tarball(pkg, chiri),
-        }
-    }
+    fn bloom(&self) -> Result<(), ChiriError>;
 }
 
-/// Dest maps destination file paths to source media file paths.
-pub type Dest = BTreeMap<String, String>;
+macro_rules! petal_kinds {
+    ($($(#[$attr:meta])* $variant:ident($ty:ty)),* $(,)?) => {
+        /// PetalKind identifies a target package manager format.
+        #[enum_dispatch(Petal)]
+        #[derive(Clone, Debug, PartialEq)]
+        pub enum PetalKind {
+            $($(#[$attr])* $variant($ty),)*
+        }
+
+        #[derive(Serialize, Deserialize)]
+        #[serde(rename_all = "lowercase")]
+        enum PetalKindTag {
+            $($variant,)*
+        }
+
+        impl Serialize for PetalKind {
+            fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+                let tag = match self {
+                    $(Self::$variant(_) => PetalKindTag::$variant,)*
+                };
+                tag.serialize(s)
+            }
+        }
+
+        impl<'de> Deserialize<'de> for PetalKind {
+            fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+                match PetalKindTag::deserialize(d)? {
+                    $(PetalKindTag::$variant => Ok(Self::$variant(<$ty>::default())),)*
+                }
+            }
+        }
+    };
+}
+
+petal_kinds! {
+    /// Tarball builds generic UNIX tape archives.
+    Tarball(petals::tarball::Tarball),
+
+    /// Alpine builds apk (Alpine Linux family) v2 packages.
+    Alpine(petals::alpine::Alpine),
+
+    /// AppImage builds AppImage packages.
+    AppImage(petals::appimage::AppImage),
+
+    /// Arch builds Arch Linux packages.
+    Arch(petals::arch::Arch),
+
+    /// Crux builds generic UNIX tarballs.
+    Crux(petals::crux::Crux),
+
+    /// Deb builds Debian family packages.
+    Deb(petals::deb::Deb),
+
+    /// FreeBSD builds FreeBSD family packages.
+    FreeBSD(petals::freebsd::FreeBSD),
+
+    /// MacOS builds macOS packages.
+    MacOS(petals::macos::MacOS),
+
+    /// Msi builds Windows (MSI) packages.
+    Msi(petals::msi::Msi),
+
+    /// NetBSD builds NetBSD family packages.
+    NetBSD(petals::netbsd::NetBSD),
+
+    /// OpenBSD builds OpenBSD family packages.
+    OpenBSD(petals::openbsd::OpenBSD),
+
+    /// Rpm builds RHEL family packages.
+    Rpm(petals::rpm::Rpm),
+
+    /// Slackware builds Slackware packages.
+    Slackware(petals::slackware::Slackware),
+}
+
+impl Default for PetalKind {
+    fn default() -> Self {
+        PetalKind::Tarball(petals::tarball::Tarball::default())
+    }
+}

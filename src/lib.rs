@@ -5,7 +5,7 @@ use libarchive_oxide_core::EntryKind;
 use libarchive_oxide_core::metadata::{ArchivePath, EntryMetadata, Owner};
 use serde::{Deserialize, Serialize};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use std::fs;
 use std::io::Write;
@@ -47,13 +47,76 @@ pub fn artifacts_dir() -> path::PathBuf {
 #[serde(deny_unknown_fields)]
 pub struct Pkg {
     /// kind denotes a package type.
-    pub kind: petal::Petal,
+    pub kind: petal::PetalKind,
+
+    /// base_dir overrides global base_dir entries.
+    pub base_dir: Option<String>,
+
+    /// filename overrides global filename entries.
+    pub filename: Option<String>,
+
+    /// name overrides global name entries.
+    pub name: Option<String>,
+
+    /// version overrides global version entries.
+    pub version: Option<String>,
+
+    /// rev overrides global rev entries.
+    pub rev: Option<String>,
+
+    /// pkgpaths overrides global pkgpaths entries.
+    pub pkgpaths: Option<Vec<String>>,
+
+    /// chipset overrides global chipset entries.
+    pub chipset: Option<String>,
 
     /// petal overrides global petal entries.
     pub petal: Option<BTreeMap<String, String>>,
 
+    /// permit_package overrides global permit_package entries.
+    pub permit_package: Option<bool>,
+
+    /// languages overrides global languages entries.
+    pub languages: Option<Vec<String>>,
+
+    /// terminal overrides global terminal entries.
+    pub terminal: Option<bool>,
+
+    /// categories overrides global categories entries.
+    pub categories: Option<Vec<String>>,
+
+    /// build_dependencies overrides global build_dependencies entries.
+    pub build_dependencies: Option<Vec<String>>,
+
+    /// pkg_options overrides global pkg_options entries.
+    pub pkg_options: Option<Vec<String>>,
+
+    /// dependencies overrides global dependencies entries.
+    pub dependencies: Option<Vec<String>>,
+
+    /// conflicts overrides global conflicts entries.
+    pub conflicts: Option<Vec<String>>,
+
+    /// provides overrides global provides entries.
+    pub provides: Option<Vec<String>>,
+
+    /// replaces overrides global replaces entries.
+    pub replaces: Option<Vec<String>>,
+
+    /// requires overrides global requires entries.
+    pub requires: Option<Vec<String>>,
+
+    /// supersedes overrides global supersedes entries.
+    pub supersedes: Option<Vec<String>>,
+
+    /// wantlibs overrides global wantlibs entries.
+    pub wantlibs: Option<Vec<String>>,
+
+    /// removable_dirs overrides global removable_dirs entries.
+    pub removable_dirs: Option<Vec<String>>,
+
     /// dest overrides global dest entries.
-    pub dest: Option<petal::Dest>,
+    pub dest: Option<BTreeMap<String, String>>,
 }
 
 impl fmt::Display for Pkg {
@@ -82,8 +145,10 @@ impl Pkg {
     }
 
     /// bloom generates an installer.
-    pub fn bloom(self, chiri: &Chiri) -> Result<(), ChiriError> {
-        self.kind.bloom(&self, chiri)
+    pub fn bloom(mut self, chiri: &Chiri) -> Result<(), ChiriError> {
+        let pkg = self.clone();
+        self.kind.build(&pkg, chiri)?;
+        self.kind.bloom()
     }
 }
 
@@ -94,11 +159,74 @@ pub struct Chiri {
     /// debug enables additional logs.
     pub debug: Option<bool>,
 
+    /// base_dir customizes base directories.
+    pub base_dir: Option<String>,
+
+    /// filename customizes filenames.
+    pub filename: Option<String>,
+
+    /// name labels packages.
+    pub name: Option<String>,
+
+    /// version labels upstream release editions.
+    pub version: Option<String>,
+
+    /// rev labels package editions.
+    pub rev: Option<String>,
+
+    /// pkgpaths identifies OpenBSD packages.
+    pub pkgpaths: Option<Vec<String>>,
+
+    /// chipset specifies ISA compatibility.
+    pub chipset: Option<String>,
+
     /// petal supplies additional build configuration to Petals (requirements vary by distro).
     pub petal: Option<BTreeMap<String, String>>,
 
+    /// permit_package denotes whether a package may be redistributed by other parties.
+    pub permit_package: Option<bool>,
+
+    /// languages collects languages.
+    pub languages: Option<Vec<String>>,
+
+    /// terminal denotes whether the application is a console program.
+    pub terminal: Option<bool>,
+
+    /// categories collects categories.
+    pub categories: Option<Vec<String>>,
+
+    /// build_dependencies collects build_dependencies.
+    pub build_dependencies: Option<Vec<String>>,
+
+    /// pkg_options collects pkg_options.
+    pub pkg_options: Option<Vec<String>>,
+
+    /// dependencies collects dependencies.
+    pub dependencies: Option<Vec<String>>,
+
+    /// conflicts collects conflicts.
+    pub conflicts: Option<Vec<String>>,
+
+    /// provides collects provides.
+    pub provides: Option<Vec<String>>,
+
+    /// replaces collects replaces.
+    pub replaces: Option<Vec<String>>,
+
+    /// requires collects requires.
+    pub requires: Option<Vec<String>>,
+
+    /// supersedes collects supersedes.
+    pub supersedes: Option<Vec<String>>,
+
+    /// wantlibs collects wantlibs.
+    pub wantlibs: Option<Vec<String>>,
+
+    /// removable_dirs collects OpenBSD directories to remove on uninstall.
+    pub removable_dirs: Option<Vec<String>>,
+
     /// dest maps destination file paths to source file paths.
-    pub dest: Option<petal::Dest>,
+    pub dest: Option<BTreeMap<String, String>>,
 
     /// pkg collects the packages to be built.
     pub pkg: Option<Vec<Pkg>>,
@@ -140,37 +268,21 @@ impl Chiri {
     ///
     /// Common Options:
     ///
+    /// * base_dir (optional)
     /// * dest (hashmap of target path -> source path , default `{}`)
+    /// * filename (optional)
+    /// * name (required, nonblank)
     /// * petal (`Petal`, required)
-    /// * petal.base_dir (optional)
     /// * petal.copyright (requirements vary)
-    /// * petal.filename (optional)
     /// * petal.license (syntax and requirements vary)
-    /// * petal.name (required, nonblank)
-    /// * petal.version (required, nonblank)
+    /// * rev (syntax and requirements vary)
+    /// * version (required, nonblank)
     pub fn validate(self: &Chiri) -> Result<(), ChiriError> {
         let petal = self.petal.clone().unwrap_or_default();
 
         if petal.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal table missing",
-            )));
-        }
-
-        let blank = String::new();
-        let name = petal.get("name").unwrap_or(&blank);
-
-        if name.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.name blank/missing",
-            )));
-        }
-
-        let version = petal.get("version").unwrap_or(&blank);
-
-        if version.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.version blank/missing",
             )));
         }
 
@@ -192,9 +304,12 @@ impl Chiri {
         eprintln!("warning: lossy source media file system metadata in non-unix environments");
 
         let pkgs = self.pkg.clone().unwrap_or_default();
-        let artifacts = artifacts_dir();
-        self.artifacts = Some(artifacts.clone());
-        fs::create_dir_all(&artifacts).with_path(&artifacts)?;
+        let artifact_root = artifacts_dir();
+        self.artifacts = Some(artifact_root.clone());
+        fs::create_dir_all(&artifact_root).with_path(&artifact_root)?;
+
+        let mut pkgs2 = Vec::<Pkg>::new();
+        let mut artifacts = HashSet::<path::PathBuf>::new();
 
         for pkg in pkgs {
             let mut petal2 = self.petal.clone().unwrap_or_default();
@@ -205,19 +320,80 @@ impl Chiri {
             let pkg_dest = pkg.dest.clone().unwrap_or_default();
             dest2.extend(pkg_dest);
 
+            let base_dir2 = pkg.base_dir.clone().or(self.base_dir.clone());
+            let build_dependencies2 = pkg
+                .build_dependencies
+                .clone()
+                .or(self.build_dependencies.clone());
+            let categories2 = pkg.categories.clone().or(self.categories.clone());
+            let chipset2 = pkg.chipset.clone().or(self.chipset.clone());
+            let conflicts2 = pkg.conflicts.clone().or(self.conflicts.clone());
+            let dependencies2 = pkg.dependencies.clone().or(self.dependencies.clone());
+            let filename2 = pkg.filename.clone().or(self.filename.clone());
+            let languages2 = pkg.languages.clone().or(self.languages.clone());
+            let name2 = pkg.name.clone().or(self.name.clone());
+            let permit_package2 = pkg.permit_package.or(self.permit_package);
+            let pkg_options2 = pkg.pkg_options.clone().or(self.pkg_options.clone());
+            let pkgpaths2 = pkg.pkgpaths.clone().or(self.pkgpaths.clone());
+            let provides2 = pkg.provides.clone().or(self.provides.clone());
+            let removable_dirs2 = pkg.removable_dirs.clone().or(self.removable_dirs.clone());
+            let replaces2 = pkg.replaces.clone().or(self.replaces.clone());
+            let requires2 = pkg.requires.clone().or(self.requires.clone());
+            let rev2 = pkg.rev.clone().or(self.rev.clone());
+            let supersedes2 = pkg.supersedes.clone().or(self.supersedes.clone());
+            let terminal2 = pkg.terminal.or(self.terminal);
+            let version2 = pkg.version.clone().or(self.version.clone());
+            let wantlibs2 = pkg.wantlibs.clone().or(self.wantlibs.clone());
+
             let mut pkg2 = pkg.clone();
-            pkg2.petal = Some(petal2);
+            pkg2.base_dir = base_dir2;
+            pkg2.build_dependencies = build_dependencies2;
+            pkg2.categories = categories2;
+            pkg2.chipset = chipset2;
+            pkg2.conflicts = conflicts2;
+            pkg2.dependencies = dependencies2;
             pkg2.dest = Some(dest2);
+            pkg2.filename = filename2;
+            pkg2.languages = languages2;
+            pkg2.name = name2;
+            pkg2.permit_package = permit_package2;
+            pkg2.petal = Some(petal2);
+            pkg2.pkg_options = pkg_options2;
+            pkg2.pkgpaths = pkgpaths2;
+            pkg2.provides = provides2;
+            pkg2.removable_dirs = removable_dirs2;
+            pkg2.replaces = replaces2;
+            pkg2.requires = requires2;
+            pkg2.rev = rev2;
+            pkg2.supersedes = supersedes2;
+            pkg2.terminal = terminal2;
+            pkg2.version = version2;
+            pkg2.wantlibs = wantlibs2;
 
             if let Some(true) = self.debug {
                 eprintln!("pkg: {:?}", pkg2);
             }
 
             pkg2.clone().validate()?;
+            let pkg_snapshot = pkg2.clone();
+            pkg2.kind.build(&pkg_snapshot, self)?;
+            let artifact = pkg2.kind.artifact_path();
+
+            if artifacts.contains(&artifact) {
+                return Err(ChiriError::ValidationError(format!(
+                    "duplicate artifact file paths: {:?}",
+                    artifact,
+                )));
+            }
+            artifacts.insert(artifact);
+            pkgs2.push(pkg2);
+        }
+
+        for pkg2 in pkgs2 {
             pkg2.bloom(self)?;
         }
 
-        eprintln!("info: packages written to {:?}", artifacts);
+        eprintln!("info: packages written to {:?}", artifact_root);
 
         Ok(())
     }

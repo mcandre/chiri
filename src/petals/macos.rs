@@ -2,8 +2,10 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 use libarchive_oxide::CpioDialect;
 use libarchive_oxide::stream::ArchiveWriter;
+use serde::{self, Deserialize, Serialize};
 use tempfile;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::MetadataExt;
@@ -11,10 +13,9 @@ use std::path;
 use std::time;
 
 use crate::{
-    ArchiveEntry, Attributes, Chiri, EntryType, FileMetadata, Pkg, XarWriter, add_dir_header,
-    add_file_with_root, bom,
+    ArchiveEntry, Attributes, Chiri, EntryType, FileMetadata, Petal, Pkg, XarWriter,
+    add_dir_header, add_file_with_root, bom,
     error::{ChiriError, ResultExt},
-    petal::Petal,
     recursive_file_size_bytes,
 };
 
@@ -142,65 +143,137 @@ fn add_dir_tree_to_xar(
     Ok(())
 }
 
-impl Petal {
-    /// emit_macos generates macOS packages.
-    ///
+/// MacOS generates MacOS packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct MacOS {
+    base_dir: path::PathBuf,
+    chipset: String,
+    copyright: String,
+    dest: BTreeMap<String, String>,
+    dist: String,
+    filename: String,
+    gid: Option<u32>,
+    gname: Option<String>,
+    identifier: String,
+    license: String,
+    name: String,
+    rev: String,
+    ts: Option<time::SystemTime>,
+    uid: Option<u32>,
+    uname: Option<String>,
+    version: String,
+}
+
+impl Petal for MacOS {
     /// Options:
     ///
+    /// * pkg.base_dir (default `"macos"`)
+    /// * pkg.chipset (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (default `"macos"`)
-    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.gid (optional)
     /// * pkg.petal.gname (optional)
     /// * pkg.petal.identifier (required, nonblank)
     /// * pkg.petal.license (SPDX license expression, default `""`)
-    /// * pkg.petal.name (required, nonblank)
-    /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.uid (optional)
     /// * pkg.petal.uname (optional)
-    /// * pkg.petal.version (required, nonblank)
-    pub fn emit_macos(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        let now = chiri.now.unwrap();
-        let blank = String::new();
-        let macos = String::from("macos");
+    /// * pkg.rev (default `""`)
+    /// * pkg.version (required, nonblank)
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let base_dir = petal.get("base_dir").unwrap_or(&macos);
-        let dist = petal.get("dist").unwrap_or(&blank);
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let identifier = petal.get("identifier").unwrap_or(&blank);
-        let copyright = petal.get("copyright").unwrap_or(&blank);
-        let license = petal.get("license").unwrap_or(&blank);
-        let mut uid = Some(0u32);
+        let name = pkg.name.clone().unwrap_or_default();
 
-        if let Some(uid_string) = petal.get("uid") {
-            uid = Some(uid_string.parse::<u32>().map_err(|_| {
-                ChiriError::ValidationError(format!("invalid u32: uid: {uid_string}"))
-            })?);
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
         }
 
-        let mut gid = Some(0u32);
+        self.name = name;
 
-        if let Some(gid_string) = petal.get("gid") {
-            gid = Some(gid_string.parse::<u32>().map_err(|_| {
-                ChiriError::ValidationError(format!("invalid u32: gid: {gid_string}"))
-            })?);
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
         }
 
-        let uname = petal.get("uname").cloned();
-        let gname = petal.get("gname").cloned();
-        let dest = pkg.dest.clone().unwrap_or_default();
+        self.version = version;
+
+        let identifier = petal.get("identifier").cloned().unwrap_or_default();
 
         if identifier.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
                 "petal.identifier blank/missing",
             )));
         }
+
+        self.identifier = identifier;
+
+        if let Some(e) = petal.get("uid") {
+            self.uid = Some(e.parse()?);
+        }
+
+        if let Some(e) = petal.get("uid") {
+            self.gid = Some(e.parse()?);
+        }
+
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(String::from("macos")));
+        self.chipset = pkg.chipset.clone().unwrap_or_default();
+        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.dest = pkg.dest.clone().unwrap_or_default();
+        self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.gname = petal.get("gname").cloned();
+        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        self.ts = chiri.now;
+        self.uname = petal.get("uname").cloned();
+        let mut basename = self.name.clone();
+
+        if !self.chipset.is_empty() {
+            basename.push_str(&format!("-{}", self.chipset));
+        }
+
+        basename.push_str(&format!("-{}", self.version));
+
+        if !self.rev.is_empty() {
+            basename.push_str(&format!("-{}", self.rev));
+        }
+
+        if !self.dist.is_empty() {
+            basename.push_str(&format!("-{}", self.dist));
+        }
+
+        basename.push_str(".pkg");
+        self.filename = pkg.filename.clone().unwrap_or(basename);
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let uid = self.uid;
+        let gid = self.gid;
+        let uname = self.uname.clone();
+        let gname = self.gname.clone();
+        let dest = self.dest.clone();
+        let ts = self.ts.unwrap();
 
         //
         // Generate base.pkg/
@@ -219,7 +292,7 @@ impl Petal {
         let appdir_pth = t_pth.join("AppDir");
         fs::create_dir_all(&appdir_pth).with_path(&appdir_pth)?;
 
-        for (target, source) in &dest {
+        for (target, source) in dest {
             let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
@@ -264,7 +337,7 @@ impl Petal {
             }
         }
 
-        let mtime = fs::FileTimes::new().set_modified(now);
+        let mtime = fs::FileTimes::new().set_modified(ts);
 
         for entry in walkdir::WalkDir::new(&appdir_pth) {
             let entry = entry?;
@@ -277,7 +350,7 @@ impl Petal {
         //
 
         let bom_filename = base_pkg_dir.join("Bom");
-        bom::create_bom(&appdir_pth, uid, gid)?.write(&bom_filename)?;
+        bom::create_bom(&appdir_pth, self.uid, self.gid)?.write(&bom_filename)?;
 
         //
         // Generate Payload (gzip-compressed CPIO odc archive)
@@ -292,7 +365,7 @@ impl Petal {
             gid,
             uname,
             gname,
-            mtime: Some(now),
+            mtime: Some(ts),
             ..Default::default()
         };
 
@@ -336,7 +409,7 @@ impl Petal {
 
         let mut total_size_b = 0u64;
 
-        for source in dest.values() {
+        for source in self.dest.values() {
             total_size_b += recursive_file_size_bytes(source)?;
         }
 
@@ -347,7 +420,7 @@ impl Petal {
             .len() as u64;
 
         let mut packageinfo_string = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
-        packageinfo_string.push_str(&format!("\n<pkg-info auth=\"root\" format-version=\"2\" identifier=\"{identifier}\" install-location=\"/\" version=\"{version}\">"));
+        packageinfo_string.push_str(&format!("\n<pkg-info auth=\"root\" format-version=\"2\" identifier=\"{}\" install-location=\"/\" version=\"{}\">", self.identifier, self.version));
         packageinfo_string.push_str(&format!(
             "\n    <payload installKBytes=\"{metrics_kib}\" numberOfFiles=\"{metrics_files}\" />"
         ));
@@ -359,7 +432,7 @@ impl Petal {
         fs::write(&packageinfo_filename, packageinfo_string).with_path(&packageinfo_filename)?;
 
         let resources_dir = pkg_dir.join("Resources");
-        let should_generate_eula = !copyright.is_empty() || !license.is_empty();
+        let should_generate_eula = !self.copyright.is_empty() || !self.license.is_empty();
 
         if should_generate_eula {
             //
@@ -372,27 +445,26 @@ impl Petal {
             // Generate license.html
             //
 
-            let mut license_string = String::from("<!doctype html>");
-            license_string.push_str("\n<html>");
-            license_string.push_str("\n<head>");
-            license_string.push_str("\n    <meta charset=\"utf-8\">");
+            let mut license_string = String::from("<!doctype html>\n");
+            license_string.push_str("<html>\n");
+            license_string.push_str("<head>\n");
+            license_string.push_str("    <meta charset=\"utf-8\">\n");
             license_string
-                .push_str("\n    <meta name=\"viewport\" content=\"width=device-width\">");
-            license_string.push_str("\n    <title>License</title>");
-            license_string.push_str("\n</head>");
-            license_string.push_str("\n<body>");
+                .push_str("    <meta name=\"viewport\" content=\"width=device-width\">\n");
+            license_string.push_str("    <title>License</title>\n");
+            license_string.push_str("</head>\n");
+            license_string.push_str("<body>\n");
 
-            if !copyright.is_empty() {
-                license_string.push_str(&format!("\n<p>{copyright}</p>"));
+            if !self.copyright.is_empty() {
+                license_string.push_str(&format!("<p>{}</p>\n", self.copyright));
             }
 
-            if !license.is_empty() {
-                license_string.push_str(&format!("\n<p>{license}</p>"));
+            if !self.license.is_empty() {
+                license_string.push_str(&format!("<p>{}</p>\n", self.license));
             }
 
-            license_string.push_str("\n</body>");
-            license_string.push_str("\n</html>");
-            license_string.push('\n');
+            license_string.push_str("</body>\n");
+            license_string.push_str("</html>\n");
 
             let license_filename = resources_dir.join("license.html");
             fs::write(&license_filename, license_string).with_path(license_filename)?;
@@ -406,72 +478,46 @@ impl Petal {
         let authoring_tool_version = env!("CARGO_PKG_VERSION");
         let authoring_tool_build = "1";
 
-        let mut distribution_string = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
-        distribution_string.push_str(&format!("\n<installer-script minSpecVersion=\"1.000000\" authoringTool=\"{authoring_tool}\" authoringToolVersion=\"{authoring_tool_version}\" authoringToolBuild=\"{authoring_tool_build}\">"));
-        distribution_string.push_str(&format!("\n    <title>{name}</title>"));
+        let mut distribution_string = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
+        distribution_string.push_str(&format!("<installer-script minSpecVersion=\"1.000000\" authoringTool=\"{}\" authoringToolVersion=\"{}\" authoringToolBuild=\"{}\">\n", authoring_tool, authoring_tool_version, authoring_tool_build));
+        distribution_string.push_str(&format!("    <title>{}</title>\n", self.name));
 
         if should_generate_eula {
             distribution_string
-                .push_str("\n    <license file=\"license.html\" mime-type=\"text/html\" />");
+                .push_str("    <license file=\"license.html\" mime-type=\"text/html\" />\n");
         }
 
         distribution_string
-            .push_str("\n    <options customize=\"never\" allow-external-scripts=\"no\" />");
-        distribution_string.push_str("\n    <domains enable_anywhere=\"true\" />");
-        distribution_string.push_str("\n    <domains enable_localSystem=\"true\" />");
-        distribution_string.push_str("\n    <choices-outline>");
-        distribution_string.push_str("\n        <line choice=\"choice1\" />");
-        distribution_string.push_str("\n    </choices-outline>");
-        distribution_string.push_str("\n    <choice id=\"choice1\" title=\"base\">");
+            .push_str("    <options customize=\"never\" allow-external-scripts=\"no\" />\n");
+        distribution_string.push_str("    <domains enable_anywhere=\"true\" />\n");
+        distribution_string.push_str("    <domains enable_localSystem=\"true\" />\n");
+        distribution_string.push_str("    <choices-outline>\n");
+        distribution_string.push_str("        <line choice=\"choice1\" />\n");
+        distribution_string.push_str("    </choices-outline>\n");
+        distribution_string.push_str("    <choice id=\"choice1\" title=\"base\">\n");
         distribution_string.push_str(&format!(
-            "\n        <pkg-ref id=\"{identifier}.base.pkg\" />"
+            "        <pkg-ref id=\"{}.base.pkg\" />\n",
+            self.identifier,
         ));
-        distribution_string.push_str("\n    </choice>");
-        distribution_string.push_str(&format!("\n    <pkg-ref id=\"{identifier}.base.pkg\" installKBytes=\"{metrics_kib}\" version=\"{version}\" auth=\"Root\">#base.pkg</pkg-ref>"));
-        distribution_string.push_str("\n</installer-script>");
-        distribution_string.push('\n');
+        distribution_string.push_str("    </choice>\n");
+        distribution_string.push_str(&format!("    <pkg-ref id=\"{}.base.pkg\" installKBytes=\"{}\" version=\"{}\" auth=\"Root\">#base.pkg</pkg-ref>\n", self.identifier, metrics_kib, self.version));
+        distribution_string.push_str("</installer-script>\n");
 
         let distribution_filename = pkg_dir.join("Distribution");
         fs::write(&distribution_filename, distribution_string).with_path(&distribution_filename)?;
 
         //
-        // Generate PKG (XAR)
+        // Generate PKG
         //
 
-        let pkg_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&pkg_artifacts_root).with_path(&pkg_artifacts_root)?;
-
-        let mut basename = String::from(name);
-
-        if !chipset.is_empty() {
-            basename.push('-');
-            basename.push_str(chipset);
-        }
-
-        basename.push('-');
-        basename.push_str(version);
-
-        if !rev.is_empty() {
-            basename.push('-');
-            basename.push_str(rev);
-        }
-
-        if !dist.is_empty() {
-            basename.push('-');
-            basename.push_str(dist);
-        }
-
-        basename.push_str(".pkg");
-
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let artifact_filename = pkg_artifacts_root.join(filename);
-
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
         let spec_attributes = Attributes {
             uid: Some(0),
             gid: Some(0),
             uname: Some(String::from("root")),
             gname: Some(String::from("root")),
-            mtime: Some(now),
+            mtime: Some(ts),
             ..Default::default()
         };
 
@@ -512,8 +558,8 @@ impl Petal {
             &spec_attributes,
         )?;
 
-        let xar_bytes = xar_writer.to_bytes().with_path(&artifact_filename)?;
-        fs::write(&artifact_filename, xar_bytes).with_path(&artifact_filename)?;
+        let xar_bytes = xar_writer.to_bytes().with_path(&artifact_pth)?;
+        fs::write(&artifact_pth, xar_bytes).with_path(&artifact_pth)?;
 
         Ok(())
     }

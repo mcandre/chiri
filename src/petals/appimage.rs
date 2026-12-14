@@ -1,10 +1,11 @@
 use backhand;
 use clean_path;
+use serde::{self, Deserialize, Serialize};
 
 #[cfg(unix)]
 use walkdir::os::unix::MetadataExt;
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::{self, Write};
 use std::path;
@@ -12,12 +13,9 @@ use std::path;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
-use std::str::FromStr;
-
 use crate::{
-    Chiri, Pkg,
+    Chiri, Petal, Pkg,
     error::{ChiriError, ResultExt},
-    petal::Petal,
 };
 
 /// firejail_dir_header generates default, firejail compatible directory headers.
@@ -64,25 +62,42 @@ pub fn firejail_symlink_header() -> backhand::NodeHeader {
     }
 }
 
-impl Petal {
-    /// emit_appimage generates AppImage packages.
-    ///
+/// AppImage generates AppImage packages.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct AppImage {
+    base_dir: path::PathBuf,
+    categories: Vec<String>,
+    chipset: String,
+    compressor: String,
+    dest: BTreeMap<String, String>,
+    dist: String,
+    executable: String,
+    filename: String,
+    icon: String,
+    name: String,
+    rev: String,
+    runtime: String,
+    terminal: bool,
+    version: String,
+}
+
+impl Petal for AppImage {
     /// Options:
     ///
+    /// * pkg.base_dir (default `"appimage"`)
+    /// * pkg.categories (required, nonempty)
+    /// * pkg.chipset (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
-    /// * pkg.petal.base_dir (default `"appimage"`)
-    /// * pkg.petal.categories (required, nonblank)
-    /// * pkg.petal.chipset (required, nonblank)
+    /// * pkg.filename (optional)
+    /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"zstd"`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.executable (required, nonblank)
-    /// * pkg.petal.filename (optional)
     /// * pkg.petal.icon (required, nonblank)
-    /// * pkg.petal.name (required, nonblank)
-    /// * pkg.petal.rev (default `""`)
     /// * pkg.petal.runtime (required, nonblank)
-    /// * pkg.petal.term (default `false`)
-    /// * pkg.petal.version (required, nonblank)
+    /// * pkg.rev (default `""`)
+    /// * pkg.terminal (default `false`)
+    /// * pkg.version (required, nonblank)
     ///
     /// Copyright, license, and other metadata may be specified in:
     ///
@@ -92,30 +107,133 @@ impl Petal {
     ///
     /// * <https://github.com/AppImage/type2-runtime>
     /// * <https://github.com/VHSgunzo/uruntime>
-    pub fn emit_appimage(self: &Petal, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
-        #[cfg(not(unix))]
-        eprintln!("warning: lossy source media file system metadata in non-unix environments");
-
-        let blank = String::new();
-        let appimage = String::from("appimage");
-        let zstd = String::from("zstd");
-        let terminal = String::from("false");
+    fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
-        let name = petal.get("name").unwrap_or(&blank);
-        let version = petal.get("version").unwrap_or(&blank);
-        let rev = petal.get("rev").unwrap_or(&blank);
-        let runtime = petal.get("runtime").unwrap_or(&blank);
-        let base_dir = petal.get("base_dir").unwrap_or(&appimage);
-        let dist = petal.get("dist").unwrap_or(&blank);
-        let categories = petal.get("categories").unwrap_or(&blank);
-        let compressor = petal.get("compressor").unwrap_or(&zstd);
-        let term = <bool as FromStr>::from_str(petal.get("terminal").unwrap_or(&terminal))?;
-        let chipset = petal.get("chipset").unwrap_or(&blank);
-        let executable = petal.get("executable").unwrap_or(&blank);
-        let icon = petal.get("icon").unwrap_or(&blank);
+        let name = pkg.name.clone().unwrap_or_default();
+
+        if name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "name blank/missing",
+            )));
+        }
+
+        self.name = name;
+
+        let version = pkg.version.clone().unwrap_or_default();
+
+        if version.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "version blank/missing",
+            )));
+        }
+
+        self.version = version;
+
+        let categories = pkg.categories.clone().unwrap_or_default();
+
+        if categories.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "categories empty/missing",
+            )));
+        }
+
+        self.categories = categories;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
+
+        if chipset.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset blank/missing",
+            )));
+        }
+
+        self.chipset = chipset;
+
+        let executable = petal.get("executable").cloned().unwrap_or_default();
+
+        if executable.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.executable blank/missing",
+            )));
+        }
+
+        self.executable = executable;
+
+        let runtime = petal.get("runtime").cloned().unwrap_or_default();
+
+        if runtime.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.runtime blank/missing",
+            )));
+        }
+
+        self.runtime = runtime;
+
+        let icon = petal.get("icon").cloned().unwrap_or_default();
+
+        if icon.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.icon blank/missing",
+            )));
+        }
+
+        self.icon = icon;
+
         let dest = pkg.dest.clone().unwrap_or_default();
 
-        let compressor = match compressor.as_str() {
+        if !dest.contains_key("AppRun") {
+            eprintln!("warning: missing dest.AppRun");
+        }
+
+        self.dest = dest;
+        self.base_dir = chiri
+            .artifacts
+            .clone()
+            .unwrap()
+            .join(pkg.base_dir.clone().unwrap_or(String::from("appimage")));
+        self.compressor = petal
+            .get("compressor")
+            .cloned()
+            .unwrap_or(String::from("zstd"));
+        self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.rev = pkg.rev.clone().unwrap_or_default();
+        self.terminal = pkg.terminal.unwrap_or_default();
+
+        let mut basename = format!("{}-{}", self.name, self.version);
+
+        if !self.rev.is_empty() {
+            basename.push_str(&format!("-{}", self.rev));
+        }
+
+        basename.push_str(&format!("-{}", self.chipset));
+
+        if !self.dist.is_empty() {
+            basename.push_str(&format!(".{}", self.dist));
+        }
+
+        basename.push_str(".AppImage");
+        self.filename = pkg.filename.clone().unwrap_or(basename);
+
+        Ok(())
+    }
+
+    fn base_dir(&self) -> path::PathBuf {
+        self.base_dir.clone()
+    }
+
+    fn artifact_path(&self) -> path::PathBuf {
+        self.base_dir().join(self.filename.clone())
+    }
+
+    fn bloom(&self) -> Result<(), ChiriError> {
+        let base_dir = self.base_dir();
+        let dest = self.dest.clone();
+        let executable = self.executable.clone();
+        let icon = self.icon.clone();
+        let name = self.name.clone();
+        let runtime = self.runtime.clone();
+
+        let compressor = match self.compressor.as_str() {
             "gzip" => backhand::compression::Compressor::Gzip,
             "lz4" => backhand::compression::Compressor::Lz4,
             "lzma" => backhand::compression::Compressor::Lzma,
@@ -125,71 +243,39 @@ impl Petal {
             "zstd" => backhand::compression::Compressor::Zstd,
             _ => {
                 return Err(ChiriError::ValidationError(format!(
-                    "unknown squashfs compressor: {compressor}"
+                    "unknown squashfs compressor: {}",
+                    self.compressor,
                 )));
             }
         };
-
-        if categories.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.categories blank/missing",
-            )));
-        }
-
-        if chipset.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.chipset blank/missing",
-            )));
-        }
-
-        if executable.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.executable blank/missing",
-            )));
-        }
-
-        if icon.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.icon blank/missing",
-            )));
-        }
-
-        if runtime.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.runtime blank/missing",
-            )));
-        }
-
-        if !dest.contains_key("AppRun") {
-            eprintln!("warning: missing dest.AppRun");
-        }
-
-        let icon_pth = path::Path::new(icon);
-        let icon_basename = icon_pth
-            .file_name()
-            .ok_or(ChiriError::BasenameLookupError(icon_pth.into()))?
-            .to_str()
-            .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
-        let icon_sans_extension = icon_pth
-            .file_stem()
-            .ok_or(ChiriError::ExtensionLookupError(icon_pth.into()))?
-            .to_str()
-            .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
 
         //
         // Generate desktop
         //
 
-        let mut desktop_string = String::from("[Desktop Entry]");
-        desktop_string.push_str("\nType=Application");
-        desktop_string.push_str("\nVersion=1.0");
-        desktop_string.push_str(&format!("\nName={name}"));
-        desktop_string.push_str(&format!("\nExec={executable}"));
-        desktop_string.push_str(&format!("\nIcon={icon_sans_extension}"));
-        desktop_string.push_str(&format!("\nTerminal={term}"));
-        desktop_string.push_str(&format!("\nCategories={categories}"));
+        let icon_pth = path::Path::new(&icon);
+        let icon_basename = icon_pth
+            .file_name()
+            .ok_or(ChiriError::BasenameLookupError(icon_pth.into()))?
+            .to_str()
+            .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?;
+        let mut desktop_string = String::from("[Desktop Entry]\n");
+        desktop_string.push_str("Type=Application\n");
+        desktop_string.push_str("Version=1.0\n");
+        desktop_string.push_str(&format!("Name={}\n", name));
+        desktop_string.push_str(&format!("Exec={}\n", executable));
+        desktop_string.push_str(&format!(
+            "Icon={}\n",
+            icon_pth
+                .file_stem()
+                .ok_or(ChiriError::ExtensionLookupError(icon_pth.into()))?
+                .to_str()
+                .ok_or(ChiriError::UnrenderablePathError(icon_pth.into()))?
+        ));
+        desktop_string.push_str(&format!("Terminal={}\n", self.terminal));
+        desktop_string.push_str(&format!("Categories={}\n", self.categories.join(";")));
         let desktop_cursor = io::Cursor::new(desktop_string.as_bytes());
-        let desktop_filename = format!("/{name}.desktop");
+        let desktop_filename = format!("/{}.desktop", name);
 
         //
         // Generate squashfs
@@ -199,7 +285,7 @@ impl Petal {
         squashfs_writer.set_compressor(backhand::FilesystemCompressor::new(compressor, None)?);
         squashfs_writer.push_symlink(icon_basename, ".DirIcon", backhand::NodeHeader::default())?;
         squashfs_writer.push_file(desktop_cursor, desktop_filename, firejail_file_header(None))?;
-        squashfs_writer.push_file_from_path(icon, icon_basename, firejail_file_header(None))?;
+        squashfs_writer.push_file_from_path(&icon, icon_basename, firejail_file_header(None))?;
 
         //
         // Generate AppDir
@@ -207,14 +293,14 @@ impl Petal {
 
         let mut dirs_squashed = HashSet::<path::PathBuf>::new();
 
-        for (target, source) in &dest {
-            let target_string = target;
+        for (target, source) in dest {
+            let target_string = target.clone();
             let target = path::Path::new(&target);
-            let source = path::Path::new(source);
+            let source = path::Path::new(&source);
             let metadata = source.metadata().with_path(source)?;
             let ancestors = path::Path::new(&target_string)
                 .parent()
-                .ok_or(ChiriError::ParentLookupError(target_string.into()))?
+                .ok_or(ChiriError::ParentLookupError(target.to_path_buf()))?
                 .ancestors()
                 .into_iter()
                 .filter(|e| !e.is_empty() && *e != target)
@@ -313,36 +399,17 @@ impl Petal {
         // Generate AppImage
         //
 
-        let mut basename = format!("{name}-{version}");
-
-        if !rev.is_empty() {
-            basename.push('-');
-            basename.push_str(rev);
-        }
-
-        basename.push('-');
-        basename.push_str(chipset);
-
-        if !dist.is_empty() {
-            basename.push('.');
-            basename.push_str(dist);
-        }
-
-        basename.push_str(".AppImage");
-
-        let filename = petal.get("filename").unwrap_or(&basename);
-        let appimage_artifacts_root = chiri.artifacts.clone().unwrap().join(base_dir);
-        fs::create_dir_all(&appimage_artifacts_root).with_path(&appimage_artifacts_root)?;
-        let artifact_filename = appimage_artifacts_root.join(filename);
-        let mut f = fs::File::create(&artifact_filename).with_path(&artifact_filename)?;
+        fs::create_dir_all(&base_dir).with_path(base_dir)?;
+        let artifact_pth = self.artifact_path();
+        let mut f = fs::File::create(&artifact_pth).with_path(&artifact_pth)?;
 
         //
         // Generate .text segment
         //
 
-        let runtime_content_bytes = fs::read(runtime).with_path(runtime)?;
+        let runtime_content_bytes = fs::read(&runtime).with_path(runtime)?;
         f.write_all(&runtime_content_bytes)
-            .with_path(&artifact_filename)?;
+            .with_path(&artifact_pth)?;
 
         //
         // Generate .data segment
@@ -351,8 +418,8 @@ impl Petal {
         squashfs_writer.write_with_offset(&mut f, runtime_content_bytes.len() as u64)?;
 
         #[cfg(unix)]
-        fs::set_permissions(&artifact_filename, fs::Permissions::from_mode(0o755))
-            .with_path(artifact_filename)?;
+        fs::set_permissions(&artifact_pth, fs::Permissions::from_mode(0o755))
+            .with_path(artifact_pth)?;
 
         Ok(())
     }
