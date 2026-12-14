@@ -188,7 +188,7 @@ impl Petal for Deb {
         )?;
 
         let mut control = format!("Package: {}\n", self.name);
-        control.push_str(&format!("Version: {}\n", self.version));
+        control.push_str(&format!("Version: {}", self.version));
 
         if !self.rev.is_empty() {
             control.push_str(&format!("-{}", self.rev));
