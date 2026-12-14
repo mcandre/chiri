@@ -31,7 +31,7 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "appimage"
-terminal = "true"
+terminal = true
 categories = [
     "Science",
     "Utility",
@@ -48,7 +48,7 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "appimage"
-terminal = "true"
+terminal = true
 categories = [
     "Science",
     "Utility",
@@ -187,7 +187,7 @@ petal.os_version = "8.0"
 # petal.opsys = "SecBSD"
 # petal.os_version = "2.0"
 # petal.pkg_localbase = "/usr/local"
-# wantlib = [
+# wantlibs = [
 #     "devel/pcre2",
 # ]
 removable_dirs = [

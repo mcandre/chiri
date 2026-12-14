@@ -124,9 +124,9 @@ dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
 kind = "freebsd"
-petal.origin = "local/raygun"
-# petal.base_dir = "freebsd"
+# base_dir = "freebsd"
 chipset = "freebsd:*:amd64"
+petal.origin = "local/raygun"
 petal.license="0BSD,MIT"
 petal.license_logic = "or"
 # dependencies = [
@@ -136,9 +136,9 @@ dest."usr/local/bin" = "bin/freebsd/amd64"
 
 [[pkg]]
 kind = "freebsd"
-petal.origin = "local/raygun"
-# petal.base_dir = "freebsd"
+# base_dir = "freebsd"
 chipset = "freebsd:*:aarch64"
+petal.origin = "local/raygun"
 petal.license="0BSD,MIT"
 petal.license_logic = "or"
 # dependencies = [
