@@ -240,3 +240,18 @@ kind = "tarball"
 # chipset = "x86_64"
 chipset = "noarch"
 dest."usr/bin" = "bin"
+
+[[pkg]]
+kind = "void"
+# base_dir = "neko-void"
+# chipset = "x86_64"
+chipset = "noarch"
+petal.sourcepkg = "raygun"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
+# wantlibs = [
+#     "libm.so.6",
+# ]
+dest."usr/bin" = "bin"

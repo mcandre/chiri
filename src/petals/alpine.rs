@@ -350,8 +350,6 @@ impl Petal for Alpine {
             fs::write(&license_file_pth, copying_string).with_path(license_file_pth)?;
         }
 
-        let level = Compression::new(9);
-
         for (target, source) in dest {
             let target = appdir_pth.join(target.trim_start_matches('/'));
             let source = path::Path::new(&source);
@@ -425,6 +423,7 @@ impl Petal for Alpine {
         // Generate headerless PAX data.tgz
         //
 
+        let level = Compression::new(9);
         let data_headerless_pax_tgz_pth = t_pth.join("data.tgz");
         abuild_tar_hash(
             data_posix_tgz_pth,

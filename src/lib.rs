@@ -438,6 +438,9 @@ pub struct Attributes {
     /// nlink denotes CPIO nlink counters.
     pub nlink: Option<u32>,
 
+    /// prefix prepends custom path adjustments.
+    pub prefix: Option<String>,
+
     /// trailing_dir_slash may replicate bsdtar-style entries.
     pub trailing_dir_slash: Option<bool>,
 
@@ -474,16 +477,23 @@ pub fn add_dir_header<W: Write, T: AsRef<path::Path>>(
         target_str.to_string()
     };
 
-    let metadata = EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(t))
-        .size(Some(0))
-        .mode(Some(0o755))
-        .owner(Owner {
-            uid: attributes.uid.map(|e| e as u64),
-            gid: attributes.gid.map(|e| e as u64),
-            user: attributes.uname.as_deref().map(Vec::from),
-            group: attributes.gname.as_deref().map(Vec::from),
-        })
-        .build();
+    let metadata = EntryMetadata::builder(
+        EntryKind::Dir,
+        ArchivePath::from_utf8(format!(
+            "{}{}",
+            attributes.prefix.clone().unwrap_or_default(),
+            t
+        )),
+    )
+    .size(Some(0))
+    .mode(Some(0o755))
+    .owner(Owner {
+        uid: attributes.uid.map(|e| e as u64),
+        gid: attributes.gid.map(|e| e as u64),
+        user: attributes.uname.as_deref().map(Vec::from),
+        group: attributes.gname.as_deref().map(Vec::from),
+    })
+    .build();
     archive.start_entry(&metadata)?;
     write_all_data(archive, &[])?;
     archive.end_entry()?;
@@ -498,6 +508,8 @@ pub fn fs_metadata_to_libarchive_oxide_metadata(
     attributes: &Attributes,
     link_target: Option<&str>,
 ) -> Result<EntryMetadata, ChiriError> {
+    let entry2 = format!("{}{}", attributes.prefix.clone().unwrap_or_default(), entry);
+
     #[cfg(unix)]
     let mode = Some(metadata.mode());
     #[cfg(not(unix))]
@@ -525,7 +537,7 @@ pub fn fs_metadata_to_libarchive_oxide_metadata(
 
     if metadata.is_dir() {
         return Ok(
-            EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(entry))
+            EntryMetadata::builder(EntryKind::Dir, ArchivePath::from_utf8(entry2))
                 .mode(mode)
                 .owner(Owner {
                     uid: attributes.uid.or(uid).map(|e| e as u64),
@@ -548,7 +560,7 @@ pub fn fs_metadata_to_libarchive_oxide_metadata(
 
     if metadata.is_symlink() {
         return Ok(
-            EntryMetadata::builder(EntryKind::Symlink, ArchivePath::from_utf8(entry))
+            EntryMetadata::builder(EntryKind::Symlink, ArchivePath::from_utf8(entry2))
                 .mode(mode)
                 .link_target(Some(ArchivePath::from_utf8(link_target.ok_or(
                     ChiriError::ValidationError(String::from("missing link_target")),
@@ -579,7 +591,7 @@ pub fn fs_metadata_to_libarchive_oxide_metadata(
     }
 
     Ok(
-        EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8(entry))
+        EntryMetadata::builder(EntryKind::File, ArchivePath::from_utf8(entry2))
             .mode(mode)
             .size(Some(metadata.len()))
             .owner(Owner {

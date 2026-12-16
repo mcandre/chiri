@@ -249,3 +249,31 @@ dependencies = [
     "curl@8",
 ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
+kind = "void"
+# base_dir = "neko-void"
+chipset = "x86_64"
+petal.sourcepkg = "raygun"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
+# wantlibs = [
+#     "libm.so.6",
+# ]
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "void"
+# base_dir = "neko-void"
+chipset = "aarch64"
+petal.sourcepkg = "raygun"
+# dependencies = [
+#     "bash>=5",
+#     "curl>=8",
+# ]
+# wantlibs = [
+#     "libm.so.6",
+# ]
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"

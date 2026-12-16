@@ -107,6 +107,9 @@ petal_kinds! {
 
     /// Slackware builds Slackware packages.
     Slackware(petals::slackware::Slackware),
+
+    /// Void builds XBPS packages.
+    Void(petals::void::Void),
 }
 
 impl Default for PetalKind {

@@ -12,3 +12,4 @@ pub mod openbsd;
 pub mod rpm;
 pub mod slackware;
 pub mod tarball;
+pub mod void;
