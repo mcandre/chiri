@@ -325,11 +325,13 @@ dest."usr/bin" = "bin/linux/arm64"
 [[pkg]]
 kind = "solus"
 categories = ["security"]
+# history_xml = "history.xml"
 chipset = "x86_64"
 petal.license = """
     0BSD
     MIT
 """
+# petal.origin = "raygun"
 dest."usr/bin" = "bin/linux/amd64"
 
 [[pkg]]

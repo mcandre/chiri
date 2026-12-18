@@ -62,6 +62,7 @@ pub struct Solus {
     description_locale: String,
     dest: BTreeMap<String, String>,
     filename: String,
+    history_xml: String,
     licenses: Vec<String>,
     name: String,
     opsys: String,
@@ -91,10 +92,11 @@ impl Petal for Solus {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.description_locale (nonblank, default `"en"`)
+    /// * pkg.petal.history_xml (file path to a nonempty History XML node, nonblank, default `"history.xml"`). <https://github.com/pisilinux/pisi/blob/main/pisi-spec.dtd>
     /// * pkg.petal.license (whitespace delimited, nonempty)
     /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
-    /// * pkg.petal.origin (default `""`)
+    /// * pkg.petal.origin (nonblank, default `<pkg.name>`)
     /// * pkg.petal.os_version (nonblank, default `"1"`)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.summary_locale (nonblank, default `"en"`)
@@ -210,6 +212,27 @@ impl Petal for Solus {
 
         self.chipset = chipset;
 
+        let history_xml_pth = petal
+            .get("history_xml")
+            .cloned()
+            .unwrap_or(String::from("history.xml"));
+
+        if history_xml_pth.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.history_xml blank",
+            )));
+        }
+
+        let history_xml = fs::read_to_string(&history_xml_pth).with_path(&history_xml_pth)?;
+
+        if history_xml.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.history_xml file empty",
+            )));
+        }
+
+        self.history_xml = history_xml;
+
         let licenses: Vec<String> = petal
             .get("license")
             .cloned()
@@ -295,6 +318,16 @@ impl Petal for Solus {
         self.maintainer_name = maintainer_name;
         self.maintainer_email = maintainer_email;
 
+        let origin = petal.get("origin").cloned().unwrap_or(self.name.clone());
+
+        if origin.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.origin blank/missing",
+            )));
+        }
+
+        self.origin = origin;
+
         let build_host = petal
             .get("build_host")
             .cloned()
@@ -330,7 +363,6 @@ impl Petal for Solus {
             "{}-{}-{}-{}-{}.eopkg",
             self.name, self.version, self.rev, self.build, self.chipset,
         ));
-        self.origin = petal.get("origin").cloned().unwrap_or_default();
         self.url = petal.get("url").cloned().unwrap_or_default();
 
         Ok(())
@@ -478,6 +510,7 @@ impl Petal for Solus {
             metadata_xml.push_str("\t\t</RuntimeDependencies>\n");
         }
 
+        metadata_xml.push_str(&self.history_xml);
         metadata_xml.push_str(&format!("\t\t<BuildHost>{}</BuildHost>\n", self.build_host));
         metadata_xml.push_str(&format!(
             "\t\t<Distribution>{}</Distribution>\n",
