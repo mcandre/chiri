@@ -65,12 +65,13 @@ pub struct Solus {
     filename: String,
     history_xml: String,
     licenses: Vec<String>,
+    maintainer_email: String,
+    maintainer_name: String,
     name: String,
     opsys: String,
     origin: String,
     os_version: String,
-    maintainer_email: String,
-    maintainer_name: String,
+    replaces: Vec<String>,
     rev: String,
     summary: String,
     summary_locale: String,
@@ -103,6 +104,7 @@ impl Petal for Solus {
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.summary_locale (nonblank, default `"en"`)
     /// * pkg.petal.url (default `""`)
+    /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
@@ -366,6 +368,7 @@ impl Petal for Solus {
             "{}-{}-{}-{}-{}.eopkg",
             self.name, self.version, self.rev, self.build, self.chipset,
         ));
+        self.replaces = pkg.replaces.clone().unwrap_or_default();
         self.url = petal.get("url").cloned().unwrap_or_default();
 
         Ok(())
@@ -386,6 +389,7 @@ impl Petal for Solus {
         let dest = self.dest.clone();
         let name = self.name.clone();
         let licenses = self.licenses.clone();
+        let replaces = self.replaces.clone();
 
         //
         // Generate AppDir
@@ -522,6 +526,16 @@ impl Petal for Solus {
             }
 
             metadata_xml.push_str("\t\t</Conflicts>\n");
+        }
+
+        if !replaces.is_empty() {
+            metadata_xml.push_str("\t\t<Replaces>\n");
+
+            for replacement in replaces {
+                metadata_xml.push_str(&format!("\t\t\t<Package>{}</Package>\n", replacement));
+            }
+
+            metadata_xml.push_str("\t\t</Replaces>\n");
         }
 
         metadata_xml.push_str(&self.history_xml);

@@ -330,6 +330,9 @@ chipset = "x86_64"
 # conflicts = [
 #     "bugs-bunny",
 # ]
+# replaces = [
+#     "trident",
+# ]
 petal.license = """
     0BSD
     MIT
