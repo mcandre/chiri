@@ -236,6 +236,24 @@ chipset = "noarch"
 dest."usr/bin" = "bin"
 
 [[pkg]]
+kind = "solus"
+categories = ["security"]
+# history_xml = "history.xml"
+chipset = "x86_64"
+# conflicts = [
+#     "bugs-bunny",
+# ]
+# replaces = [
+#     "trident",
+# ]
+petal.license = """
+    0BSD
+    MIT
+"""
+# petal.origin = "raygun"
+dest."usr/bin" = "bin"
+
+[[pkg]]
 kind = "tarball"
 # chipset = "x86_64"
 chipset = "noarch"

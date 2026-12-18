@@ -251,6 +251,24 @@ dependencies = [
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
 
 [[pkg]]
+kind = "solus"
+categories = ["security"]
+# history_xml = "history.xml"
+chipset = "x86_64"
+# conflicts = [
+#     "bugs-bunny",
+# ]
+# replaces = [
+#     "trident",
+# ]
+petal.license = """
+    0BSD
+    MIT
+"""
+# petal.origin = "raygun"
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
 kind = "void"
 # base_dir = "neko-void"
 chipset = "x86_64"
