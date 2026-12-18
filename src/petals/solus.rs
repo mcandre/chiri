@@ -56,6 +56,7 @@ pub struct Solus {
     build_host: String,
     category: String,
     chipset: String,
+    conflicts: Vec<String>,
     copyright: String,
     dependencies: Vec<String>,
     description: String,
@@ -84,6 +85,7 @@ impl Petal for Solus {
     /// * pkg.build_host (nonblank, default `"solus"`)
     /// * pkg.categories (required, 1 element) <https://github.com/getsolus/packages/blob/main/repo_data/components.xml>
     /// * pkg.chipset (required, nonblank)
+    /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
@@ -350,6 +352,7 @@ impl Petal for Solus {
                     self.opsys.to_lowercase(),
                     self.os_version
                 )));
+        self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg
@@ -378,6 +381,7 @@ impl Petal for Solus {
 
     fn bloom(&self) -> Result<(), ChiriError> {
         let base_dir = self.base_dir();
+        let conflicts = self.conflicts.clone();
         let dependencies = self.dependencies.clone();
         let dest = self.dest.clone();
         let name = self.name.clone();
@@ -508,6 +512,16 @@ impl Petal for Solus {
             }
 
             metadata_xml.push_str("\t\t</RuntimeDependencies>\n");
+        }
+
+        if !conflicts.is_empty() {
+            metadata_xml.push_str("\t\t<Conflicts>\n");
+
+            for conflict in conflicts {
+                metadata_xml.push_str(&format!("\t\t\t<Package>{}</Package>\n", conflict));
+            }
+
+            metadata_xml.push_str("\t\t</Conflicts>\n");
         }
 
         metadata_xml.push_str(&self.history_xml);

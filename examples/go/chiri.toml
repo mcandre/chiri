@@ -327,6 +327,9 @@ kind = "solus"
 categories = ["security"]
 # history_xml = "history.xml"
 chipset = "x86_64"
+# conflicts = [
+#     "bugs-bunny",
+# ]
 petal.license = """
     0BSD
     MIT
