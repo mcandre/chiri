@@ -323,6 +323,16 @@ chipset = "aarch64"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
+kind = "solus"
+categories = ["security"]
+chipset = "x86_64"
+petal.license = """
+    0BSD
+    MIT
+"""
+dest."usr/bin" = "bin/linux/amd64"
+
+[[pkg]]
 kind = "void"
 # base_dir = "neko-void"
 chipset = "x86_64"

@@ -53,7 +53,7 @@ impl Petal for Msi {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, default `""`)
-    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.manufacturer (required, nonblank)
     /// * pkg.petal.product_code (required, nonblank)
     /// * pkg.petal.product_language (default `"1033"`)

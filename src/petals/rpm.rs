@@ -44,7 +44,7 @@ impl Petal for Rpm {
     /// * pkg.petal.description (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.manufacturer (default `""`)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)

@@ -45,7 +45,7 @@ impl Petal for Deb {
     /// * pkg.petal.copyright (required, nonblank)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.priority (default `"optional"`)
     /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)

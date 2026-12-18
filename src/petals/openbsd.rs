@@ -67,7 +67,7 @@ impl Petal for OpenBSD {
     /// * pkg.petal.flavors (default `""`)
     /// * pkg.petal.global_version (default `"0"`)
     /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (nonblank, default `"OpenBSD"`)
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)

@@ -57,7 +57,7 @@ impl Petal for NetBSD {
     /// * pkg.base_dir (optional)
     /// * pkg.build_date (default now)
     /// * pkg.build_dependencies (default `[]`)
-    /// * pkg.categories (default `[]`)
+    /// * pkg.categories (default `[]`) <https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/>
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
@@ -69,7 +69,7 @@ impl Petal for NetBSD {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (NetBSD format, default `""`)
-    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (required, nonblank)
     /// * pkg.petal.os_version (required, nonblank)
     /// * pkg.petal.pkg_localbase (default `"/usr/pkg"`)

@@ -108,6 +108,9 @@ petal_kinds! {
     /// Slackware builds Slackware packages.
     Slackware(petals::slackware::Slackware),
 
+    /// Solus builds Solus packages.
+    Solus(petals::solus::Solus),
+
     /// Void builds XBPS packages.
     Void(petals::void::Void),
 }

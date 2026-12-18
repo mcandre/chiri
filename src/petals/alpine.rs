@@ -203,7 +203,7 @@ impl Petal for Alpine {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)

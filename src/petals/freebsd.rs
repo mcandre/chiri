@@ -52,7 +52,7 @@ impl Petal for FreeBSD {
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
-    /// * pkg.petal.maintainer (required, nonblank)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
     /// * pkg.petal.summary (required, nonblank)

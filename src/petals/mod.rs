@@ -11,5 +11,6 @@ pub mod netbsd;
 pub mod openbsd;
 pub mod rpm;
 pub mod slackware;
+pub mod solus;
 pub mod tarball;
 pub mod void;

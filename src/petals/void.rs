@@ -65,7 +65,7 @@ impl Petal for Void {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.description (default `""`)
     /// * pkg.petal.license (SPDX, default `""`)
-    /// * pkg.petal.maintainer (default `""`)
+    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.originversion (default `""`)
     /// * pkg.petal.originrevisions (default `""`)

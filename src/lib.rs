@@ -152,6 +152,15 @@ impl Pkg {
     }
 }
 
+/// clean removes artifacts.
+pub fn clean() -> Result<(), ChiriError> {
+    if path::Path::new(DEFAULT_CACHE).exists() {
+        fs::remove_dir_all(DEFAULT_CACHE).with_path(DEFAULT_CACHE)?;
+    }
+
+    Ok(())
+}
+
 /// Chiri builds software packages.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -394,15 +403,6 @@ impl Chiri {
         }
 
         eprintln!("info: packages written to {:?}", artifact_root);
-
-        Ok(())
-    }
-
-    /// clean removes artifacts.
-    pub fn clean(self: &Chiri) -> Result<(), ChiriError> {
-        if path::Path::new(DEFAULT_CACHE).exists() {
-            fs::remove_dir_all(DEFAULT_CACHE).with_path(DEFAULT_CACHE)?;
-        }
 
         Ok(())
     }

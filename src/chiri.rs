@@ -30,6 +30,14 @@ fn main() {
         die!(0; format!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION")));
     }
 
+    if optmatches.opt_present("c") {
+        if let Err(e) = chiri::clean() {
+            die!(1; format!("error: {e}"));
+        } else {
+            die!(0);
+        }
+    }
+
     let mut c = match chiri::Chiri::load(chiri::CONFIGURATION_FILENAME) {
         Err(e) => die!(1; format!("error: {e}")),
         Ok(e) => e,
@@ -41,14 +49,6 @@ fn main() {
 
     if let Some(true) = c.debug {
         eprintln!("debug: configuration: {:?}", c);
-    }
-
-    if optmatches.opt_present("c") {
-        if let Err(e) = c.clean() {
-            die!(1; format!("error: {e}"));
-        } else {
-            die!(0);
-        }
     }
 
     if let Err(e) = c.bloom() {

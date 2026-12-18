@@ -85,7 +85,7 @@ impl Petal for AppImage {
     /// Options:
     ///
     /// * pkg.base_dir (default `"appimage"`)
-    /// * pkg.categories (required, nonempty)
+    /// * pkg.categories (required, nonempty) <https://specifications.freedesktop.org/menu/latest/category-registry.html>
     /// * pkg.chipset (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)

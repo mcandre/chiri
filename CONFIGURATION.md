@@ -148,7 +148,7 @@ Often required by package managers.
 
 Contact information for developer managing packages.
 
-Format: RFC822.
+Format: RFC 5322 Mailbox.
 
 Example:
 
