@@ -84,6 +84,7 @@ Prior art, personal plugs, and tools for developing portable applications (inclu
 * [bedrock](https://bedrocklinux.org/) - a metapackage manager
 * [cargo](https://doc.rust-lang.org/cargo/) - a crossplatform package manager for Rust projects
 * [Docker](https://www.docker.com/) - a package manager for containers
+* [ebuilds](https://wiki.gentoo.org/wiki/Basic_guide_to_write_Gentoo_Ebuilds) - source based packages for Gentoo
 * [fpm](https://github.com/jordansissel/fpm) - an older, host native package generator
 * [go mod](https://go.dev/doc/modules/gomod-ref) - a crossplatform package manager for Go applications
 * [goreleaser](https://goreleaser.com/) - a crossplatform binary & package generator
@@ -92,6 +93,7 @@ Prior art, personal plugs, and tools for developing portable applications (inclu
 * [mcandre/tuco](https://github.com/mcandre/tuco) - an automated Go multiplatform compiler
 * [msitools](https://gitlab.gnome.org/GNOME/msitools) - a Linux framework for generating Windows MSI packages
 * [pkgs.org](https://pkgs.org/) - crossplatform package repository
+* [pkgsrc](https://www.netbsd.org/docs/pkgsrc/developers-guide.html) - source based packages for NetBSD family
 * [tree](https://en.wikipedia.org/wiki/Tree_(command)) - recursive directory browser
 * [UTM](https://mac.getutm.app/) - a macOS emulator with support for NetBSD and other operating systems
 * [xgo](https://github.com/techknowlogick/xgo) - an automated cGo multiplatform compiler
