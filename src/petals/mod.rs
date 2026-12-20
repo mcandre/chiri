@@ -4,6 +4,7 @@ pub mod appimage;
 pub mod arch;
 pub mod crux;
 pub mod deb;
+pub mod dragonfly;
 pub mod freebsd;
 pub mod macos;
 pub mod msi;

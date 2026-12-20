@@ -93,6 +93,17 @@ chipset = "all"
 dest."usr/bin" = "bin"
 
 [[pkg]]
+kind = "dragonfly"
+chipset = "dragonfly:*"
+petal.origin = "local/raygun"
+petal.license="0BSD,MIT"
+petal.license_logic = "or"
+# dependencies = [
+#     "bash: { origin: \"shells/bash\" }",
+# ]
+dest."usr/local/bin" = "bin"
+
+[[pkg]]
 kind = "freebsd"
 # base_dir = "freebsd"
 # chipset = "freebsd:*:amd64"

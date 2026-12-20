@@ -123,6 +123,17 @@ chipset = "arm64"
 dest."usr/bin" = "bin/linux/arm64"
 
 [[pkg]]
+kind = "dragonfly"
+chipset = "dragonfly:*:x86:64"
+petal.origin = "local/raygun"
+petal.license="0BSD,MIT"
+petal.license_logic = "or"
+# dependencies = [
+#     "bash: { origin: \"shells/bash\" }",
+# ]
+dest."usr/local/bin" = "bin/dragonfly/amd64"
+
+[[pkg]]
 kind = "freebsd"
 # base_dir = "freebsd"
 chipset = "freebsd:*:amd64"

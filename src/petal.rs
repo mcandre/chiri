@@ -87,6 +87,9 @@ petal_kinds! {
     /// Deb builds Debian family packages.
     Deb(petals::deb::Deb),
 
+    /// Dragonfly builds Dragonfly BSD packages.
+    Dragonfly(petals::dragonfly::Dragonfly),
+
     /// FreeBSD builds FreeBSD family packages.
     FreeBSD(petals::freebsd::FreeBSD),
 
