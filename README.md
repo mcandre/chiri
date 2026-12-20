@@ -59,12 +59,14 @@ For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 * Arch Linux
 * CRUX
 * Debian
+* Dragonfly BSD
 * FreeBSD
 * macOS
 * NetBSD
 * OpenBSD
 * RHEL
 * Slackware
+* Solus
 * TAR
 * Void Linux
 * Windows
