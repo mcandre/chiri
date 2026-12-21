@@ -1,0 +1,88 @@
+.Dd December 21, 2026
+.Dt CHIRI 1
+.Os
+.Sh NAME
+.Nm chiri
+.Nd crossplatform package generator
+.Sh SYNOPSIS
+.Nm
+[OPTIONS]
+.Sh DESCRIPTION
+.Nm
+builds installers for various and sundry platforms.
+.Pp
+Output writes to
+.Ql .chiri/artifacts
+\&.
+.Pp
+.Lk https://mcandre.github.io/chiri/ "Homepage"
+.Sh OPTIONS
+.Fl c -clean
+.Pp
+Remove artifacts.
+.Pp
+.Fl d -debug
+.Pp
+Enable additional logging.
+.Pp
+.Fl h -help
+.Pp
+Show usage menu.
+.Pp
+.Fl v -version
+.Pp
+Show version banner.
+.Sh CONFIGURATION
+.Nm
+uses TOML configuration syntax.
+.Pp
+.Nm
+reads
+.Ql ./chiri.toml
+on launch.
+.Ss chiri.toml
+.Bd -literal
+name = "raygun"
+version = "0.0.1"
+
+[petal]
+maintainer = "Marvin the Martian <marvin@mars.test>"
+summary = "Space modulator"
+description = "Illudium Q-36 explosive space modulator"
+copyright = "Copyright (C) 1948 Marvin the Martian"
+license = "0BSD"
+
+[[pkg]]
+kind = "deb"
+chipset = "amd64"
+dest."usr/bin" = "bin/amd64"
+
+[[pkg]]
+kind = "deb"
+chipset = "arm64"
+dest."usr/bin" = "bin/arm64"
+.Ed
+.Ss Debrief
+In the example configuration above,
+we declare an application named raygun with a 0.0.1 release version.
+.Pp
+We supply related metadata in a
+.Li petal
+section for maintainer, summary, description, copyright, license.
+.Pp
+We declare two Debian packages, supporting AMD and ARM environments.
+.Pp
+.Em Warning: chipset syntax varies by platform.
+.Pp
+Finally, we map destination file paths to source media paths. Such as executables, directory trees, icons, or other assets.
+.Pp
+.Nm
+supports a diverse array of package managers. Go exploring!
+.Pp
+.Lk https://docs.rs/chiri/latest/chiri/petal/trait.Petal.html "Petals"
+.Sh SEE ALSO
+.Xr alien 1p ,
+.Xr docker 1 ,
+.Xr emerge 1 ,
+.Xr pkgsrc 7 ,
+.Xr tree 1
