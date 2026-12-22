@@ -19,6 +19,7 @@
 	itest-rust \
 	itest-shell \
 	lint \
+	mandoc \
 	publish \
 	rustfmt \
 	test \
@@ -89,6 +90,9 @@ lint: \
 	clippy \
 	doc \
 	rustfmt
+
+mandoc: docs/man/man1/chiri.1
+	mandoc -T html -O style=mandoc.css docs/man/man1/chiri.1 >docs/mandoc/chiri.html
 
 publish:
 	cargo publish

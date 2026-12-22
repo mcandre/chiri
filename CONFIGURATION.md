@@ -423,7 +423,7 @@ kind = "deb"
 chipset = "amd64"
 ```
 
-For more detail on architecture notation, see [ISA Index](https://mcandre.github.io/platforms/).
+For more detail on architecture notation, see [ISA Index](https://mcandre.github.io/isa-index/).
 
 
 ### `petal`

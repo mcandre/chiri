@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>chiri: Guide</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,200..800;1,200..800&family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="layout.css">
+    <link rel="stylesheet" href="pastel.css">
+    <link rel="stylesheet" href="icons.css">
+</head>
+<body>
+    <div class="page-shell">
+        <aside id="toc-sidebar" class="toc-sidebar collapse">
+            <button class="sidebar-close" type="button" data-bs-toggle="collapse" data-bs-target="#toc-sidebar" aria-expanded="true" aria-controls="toc-sidebar" aria-label="Close Table of Contents">
+                <i class="bi bi-x"></i>
+            </button>
+            <div class="toc-sidebar-scrollbox">
+                <ul class="m-0" data-toc></ul>
+            </div>
+        </aside>
+        <div class="page-main">
+            <button class="sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#toc-sidebar" aria-expanded="false" aria-controls="toc-sidebar" aria-label="Toggle Table of Contents">
+                <i class="bi bi-list"></i>
+            </button>
+            <div>
+                <div>
+                    <div class="px-4 pt-4">
+                        <div class="text-center">
+                            <h1 id="logo"><a class="btn btn-lg border-0 btn-outline-danger btn-no-hover" href="./">chiri</a></h1>
+                            <p>
+                                <a href="install.html" class="me-2 text-nowrap"><i class="bi bi-lightning-charge me-1"></i>Install</a>
+                                <a href="guide.html" class="me-2 text-nowrap"><i class="bi bi-map-fill me-1"></i>Guide</a>
+                                <a href="https://github.com/mcandre/chiri" class="me-2 text-nowrap"><i class="bi bi-github me-1"></i>GitHub</a>
+                                <a href="https://github.com/sponsors/mcandre" class="me-2 text-nowrap"><i class="bi bi-balloon-heart me-1"></i>Sponsor</a>
+                            </p>
+                            <p><em>crossplatform package generator</em></p>
+                        </div>
+                        <div class="mx-auto w-75">
+                            <h1 id="guide"><a class="header-anchor" href="#guide">Guide</a></h1>
+                            <p>How to use chiri.</p>
+                            <p><a href="mandoc/chiri.html"><i class="bi bi-journal-text me-1"></i>man page</a></p>
+                            <h2 id="about"><a class="header-anchor" href="#about">About</a></h2>
+                            <p>chiri builds installers for various and sundry platforms.</p>
+                            <h1 id="example"><a class="header-anchor" href="#example">Example</a></h1>
+                            <p>You are Han Solo, from the timeline where you lost the Kessel Run due to needing to pee really, really badly.</p>
+                            <figure>
+                                <blockquote class="blockquote">
+                                    <p>Don't worry, we'll make it all back with these dice.</p>
+                                </blockquote>
+                                <figcaption class="blockquote-footer">Lando</figcaption>
+                            </figure>
+                            <h2 id="fortune.sh"><a class="header-anchor" href="#fortune.sh">fortune.sh</a></h2>
+                            <pre>#!/bin/bash
+faces=(1 2 3 4 6 7)
+
+roll() {
+    echo "${faces[RANDOM % ${#faces[@]}]}"
+}
+
+echo "$(roll), $(roll)"
+</pre>
+                            <p>Run:</p>
+                            <pre>% chmod +x fortune.sh
+% ./fortune.sh
+1, 1
+% ./fortune.sh
+4, 5
+% ./fortune.sh
+6, 7</pre>
+                            <p>What a legend.</p>
+                            <p>Our story continuous deep under the sands of Tatooine, where the Hutts offer a deal: Let them redistribute the warped dice to imperial casinos, so you earn a modest fee for each pair sold (and protect your neck besides).</p>
+                            <figure>
+                                <blockquote class="blockquote">
+                                    <p>But sir, may I remind you that the imperium runs on Fedora!</p>
+                                </blockquote>
+                                <figcaption class="blockquote-footer">C-3PO</figcaption>
+                            </figure>
+                            <p>Cackles erupt from all around. It's not enough to simply upload the executable; You have to package it as RPM, or else. Do you accept the challenge?</p>
+                            <h2 id="fortune-chiri.toml"><a class="header-anchor" href="#fortune-chiri.toml">chiri.toml</a></h2>
+                            <pre>name = "fortune"
+version = "0.0.7"
+
+[petal]
+copyright = "Copyright (C) 10 BBY Lando Calrissian"
+license = "0BSD"
+maintainer = "Han Solo &lt;han.solo@corellia.local&gt;"
+summary = "You might want to buckle up, baby"
+
+[[pkg]]
+kind = "rpm"
+chipset = "noarch"
+dependencies = ["bash"]
+dest."usr/bin/fortune" = "fortune.sh"</pre>
+                            <div class="alert alert-success" role="alert-info">
+                                <i class="bi bi-info-circle me-1"></i>Syntax varies by <a href="https://docs.rs/chiri/latest/chiri/petal/enum.PetalKind.html">package manager</a> and <a href="https://mcandre.github.io/isa-index/">context</a>.
+                            </div>
+                            <p>Package:</p>
+                            <pre>% chiri
+% ls .chiri/artifacts/rpm
+fortune-0.0.7.noarch.rpm</pre>
+                            <div class="alert alert-success" role="alert-info">
+                                <span><i class="bi bi-info-circle me-1"></i>Test packages with <a href="https://www.docker.com/">containers</a>, VM's, emulators, or dedicated hardware.</span>
+                            </div>
+                            <p>Package in hand, you confidently drop it off at the next starport and jet. With 0.00000583 pc to spare.</p>
+                            <h1 id="debrief"><a class="header-anchor" href="#debrief">Debrief</a></h1>
+                            <p>What have we accomplished so far?</p>
+                            <ul>
+                                <li>Write an app.</li>
+                                <li>Configure chiri.</li>
+                                <li>Build packages.</li>
+                            </ul>
+                            <p>There's plenty more space to explore!</p>
+                            <p>chiri is programming language agnostic, operating system agnostic, and ISA agnostic, with support for a diverse array of <a href="https://docs.rs/chiri/latest/chiri/petal/trait.Petal.html">package managers</a>.</p>
+                            <p>Try your hand at building Debian packages. <em>Double or nothin'.</em></p>
+                        </div>
+                        <footer id="footer" class="p-4 text-center">
+                            <p>
+                                <a href="https://bsky.app/profile/n4j33m.bsky.social"  data-bs-toggle="tooltip" data-bs-placement="top" title="Bluesky"><i class="bi bi-bluesky fs-4 me-1"></i></a>
+                                <a href="https://www.qrzcq.com/call/N4JMA" data-bs-toggle="tooltip" data-bs-placement="top" title="Ham"><i class="bi bi-broadcast fs-4"></i></a>
+                            </p>
+                            <p class="fst-italic">
+                                Copyright (c) Andrew Pennebaker. All rights reserved.
+                            </p>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery.toc@0.4.0/jquery.toc.min.js"></script>
+    <script src="toc.js"></script>
+    <script src="clipboard.js"></script>
+</body>
+</html>

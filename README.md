@@ -1,6 +1,6 @@
 # chiri: crossplatform package generator
 
-[![GitHub Pages](https://badgen.net/static/gh/Homepage?icon=github&color=purple)](https://mcandre.github.io/chiri/) [![Crate Downloads](https://badgen.net/crates/d/chiri?label=crate+downloads&icon=rust)](https://crates.io/crates/chiri) [![API Docs](https://badgen.net/static/docs/API/3eca2a?icon=docs.rs)](https://docs.rs/chiri/latest/chiri/) [![CI/CD](https://badgen.net/github/checks/mcandre/chiri?icon=github)](https://github.com/mcandre/chiri/actions) [![License](https://badgen.net/static/license/BSD/ab2b29?icon=freebsd)](LICENSE.md) [![AI](https://badgen.net/static/ai/Gemini|hint?color=886fbf&icon=google-gemini)](AI-DECLARATION.md) [![Donate](https://badgen.net/static/sponsor/%E2%99%A5?color=bf3988&icon=github)](https://github.com/sponsors/mcandre)
+[![man page](https://badgen.net/static/man/page/yellow?icon=readthedocs)](https://mcandre.github.io/chiri/mandoc/chiri.html) [![Crate Downloads](https://badgen.net/crates/d/chiri?label=crate+downloads&icon=rust)](https://crates.io/crates/chiri) [![API Docs](https://badgen.net/static/docs/API/3eca2a?icon=docs.rs)](https://docs.rs/chiri/latest/chiri/) [![License](https://badgen.net/static/license/BSD/ab2b29?icon=freebsd)](LICENSE.md) [![AI](https://badgen.net/static/ai/Gemini|hint?color=886fbf&icon=google-gemini)](AI-DECLARATION.md) [![Donate](https://badgen.net/static/sponsor/%E2%99%A5?color=bf3988&icon=github)](https://github.com/sponsors/mcandre)
 
 ![sakura bloom](https://raw.githubusercontent.com/mcandre/chiri/main/chiri.webp)
 
@@ -11,26 +11,6 @@ chiri builds installers for a wide variety of platforms.
 Through chiri, we encourage more developers to publish crossplatform applications.
 
 Scatter packages like so many leaves on the wind.
-
-# EXAMPLES
-
-```console
-% cd examples/go
-
-% chiri
-
-% tree .chiri/artifacts
-.chiri/artifacts
-├── appimage
-│   ├── raygun-aarch64.AppImage
-│   └── raygun-x86_64.AppImage
-├── arch
-│   ├── raygun-0.0.1-1-aarch64.tar.zst
-│   ├── raygun-0.0.1-1-loong64.tar.zst
-...
-```
-
-chiri is programming language agnostic. For more programming language samples, see [examples](examples).
 
 # DOWNLOAD
 
@@ -49,27 +29,6 @@ Register `~/.cargo/bin` to `PATH` environment variable.
 For details on tuning chiri, see [CONFIGURATION](CONFIGURATION.md).
 
 For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
-
-# Package Managers
-
-[Petals](https://docs.rs/chiri/latest/chiri/petal/trait.Petal.html)
-
-* Alpine Linux
-* AppImage
-* Arch Linux
-* CRUX
-* Debian
-* Dragonfly BSD
-* FreeBSD
-* macOS
-* NetBSD
-* OpenBSD
-* RHEL
-* Slackware
-* Solus
-* TAR
-* Void Linux
-* Windows
 
 # TIPS
 

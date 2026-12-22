@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>CHIRI(1)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">CHIRI(1)</td>
+    <td class="head-vol">General Commands Manual</td>
+    <td class="head-rtitle">CHIRI(1)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp"><code class="Nm">chiri</code> &#x2014;
+    <span class="Nd">crossplatform package generator</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">chiri</code></td>
+    <td>[OPTIONS]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp"><code class="Nm">chiri</code> builds installers for various and
+    sundry platforms.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OUTPUT"><a class="permalink" href="#OUTPUT">OUTPUT</a></h1>
+<p class="Pp"><var class="Ar">./.chiri/artifacts/</var></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="OPTIONS"><a class="permalink" href="#OPTIONS">OPTIONS</a></h1>
+<p class="Pp"><code class="Fl">-c</code> <code class="Fl">--clean</code></p>
+<p class="Pp">Remove artifacts.</p>
+<p class="Pp"><code class="Fl">-d</code> <code class="Fl">--debug</code></p>
+<p class="Pp">Enable additional logging.</p>
+<p class="Pp"><code class="Fl">-h</code> <code class="Fl">--help</code></p>
+<p class="Pp">Show usage menu.</p>
+<p class="Pp"><code class="Fl">-v</code> <code class="Fl">--version</code></p>
+<p class="Pp">Show version banner.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
+<p class="Pp"><var class="Ar">./chiri.toml</var></p>
+<p class="Pp">Default config file.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<p class="Pp"><code class="Nm">chiri</code> uses
+    <a class="Lk" href="https://toml.io/en/">TOML</a> configuration syntax.</p>
+<div class="Bd Pp Li">
+<pre>name = &quot;raygun&quot;
+version = &quot;0.0.1&quot;
+
+[petal]
+maintainer = &quot;Marvin the Martian &lt;marvin@mars.test&gt;&quot;
+summary = &quot;Space modulator&quot;
+description = &quot;Illudium Q-36 explosive space modulator&quot;
+copyright = &quot;Copyright (C) 1948 Marvin the Martian&quot;
+license = &quot;0BSD&quot;
+
+[[pkg]]
+kind = &quot;deb&quot;
+chipset = &quot;amd64&quot;
+dest.&quot;usr/bin&quot; = &quot;bin/amd64&quot;
+
+[[pkg]]
+kind = &quot;deb&quot;
+chipset = &quot;arm64&quot;
+dest.&quot;usr/bin&quot; = &quot;bin/arm64&quot;</pre>
+</div>
+<section class="Ss">
+<h2 class="Ss" id="Debrief"><a class="permalink" href="#Debrief">Debrief</a></h2>
+<ul class="Bl-bullet">
+  <li>We declare an application named <var class="Ar">raygun</var> with a
+      <var class="Ar">0.0.1</var> release version.</li>
+  <li>We supply metadata in a <var class="Ar">petal</var> section for
+      <var class="Ar">maintainer</var> , <var class="Ar">summary</var> ,
+      <var class="Ar">description</var> , <var class="Ar">copyright</var> , and
+      <var class="Ar">license</var> for Debian packages.</li>
+  <li>We declare two packages of <var class="Ar">deb</var> kind. Using Debian
+      notation <var class="Ar">amd64</var> (x86_64) and
+      <var class="Ar">arm64</var> (aarch64) here for
+      <var class="Ar">chipset</var> ISA.</li>
+  <li>We map <var class="Ar">dest</var> ination file paths to source media
+      paths. Using Go notation <var class="Ar">amd64</var> (x86_64) and
+      <var class="Ar">arm64</var> (aarch64) there for binary executable
+    assets.</li>
+</ul>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="EXIT_STATUS"><a class="permalink" href="#EXIT_STATUS">EXIT
+  STATUS</a></h1>
+<p class="Pp"><a class="Xr">style(9)</a></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="BUGS"><a class="permalink" href="#BUGS">BUGS</a></h1>
+<p class="Pp"><a class="Lk" href="https://github.com/mcandre/chiri/issues">GitHub
+    Issues</a></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<p class="Pp">Andrew Pennebaker &lt;n4jm4@pm.me&gt;</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="WWW"><a class="permalink" href="#WWW">WWW</a></h1>
+<p class="Pp"><a class="Lk" href="https://mcandre.github.io/chiri/">Homepage</a></p>
+<p class="Pp"><a class="Lk" href="https://crates.io/crates/chiri">Crate</a></p>
+<p class="Pp"><a class="Lk" href="https://docs.rs/chiri/latest/chiri/">API
+    Docs</a></p>
+<p class="Pp"><a class="Lk" href="https://mcandre.github.io/isa-index/">ISA
+    Index</a></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><a class="Xr">alien(1p)</a></p>
+</section>
+</div>
+<table class="foot">
+  <tr>
+    <td class="foot-date">December 21, 2026</td>
+    <td class="foot-os">macOS 26</td>
+  </tr>
+</table>
+</body>
+</html>

@@ -177,13 +177,14 @@ impl Petal for Rpm {
             for dependency_at_delimited in dependencies {
                 let parts: Vec<&str> = dependency_at_delimited.split('@').collect();
 
-                if parts.len() != 2 {
+                if parts.len() > 2 {
                     return Err(ChiriError::ValidationError(format!(
                         "invalid rpm dependency: {dependency_at_delimited}"
                     )));
                 }
 
-                let (name, version) = (parts[0], parts[1]);
+                let name = parts[0];
+                let version = if parts.len() > 1 { parts[1] } else { "" };
 
                 if name.is_empty() {
                     return Err(ChiriError::ValidationError(format!(

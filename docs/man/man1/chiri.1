@@ -1,0 +1,119 @@
+.Dd December 21, 2026
+.Dt CHIRI 1
+.Os
+.Sh NAME
+.Nm chiri
+.Nd crossplatform package generator
+.Sh SYNOPSIS
+.Nm
+[OPTIONS]
+.Sh DESCRIPTION
+.Nm
+builds installers for various and sundry platforms.
+.Sh OUTPUT
+.Ar ./.chiri/artifacts/
+.Sh OPTIONS
+.Fl c -clean
+.Pp
+Remove artifacts.
+.Pp
+.Fl d -debug
+.Pp
+Enable additional logging.
+.Pp
+.Fl h -help
+.Pp
+Show usage menu.
+.Pp
+.Fl v -version
+.Pp
+Show version banner.
+.Sh FILES
+.Ar ./chiri.toml
+.Pp
+Default config file.
+.Sh EXAMPLES
+.Nm
+uses
+.Lk https://toml.io/en/ "TOML"
+configuration syntax.
+.Bd -literal
+name = "raygun"
+version = "0.0.1"
+
+[petal]
+maintainer = "Marvin the Martian <marvin@mars.test>"
+summary = "Space modulator"
+description = "Illudium Q-36 explosive space modulator"
+copyright = "Copyright (C) 1948 Marvin the Martian"
+license = "0BSD"
+
+[[pkg]]
+kind = "deb"
+chipset = "amd64"
+dest."usr/bin" = "bin/amd64"
+
+[[pkg]]
+kind = "deb"
+chipset = "arm64"
+dest."usr/bin" = "bin/arm64"
+.Ed
+.Ss Debrief
+.Bl -bullet
+.It
+We declare an application named
+.Ar raygun
+with a
+.Ar 0.0.1
+release version.
+.It
+We supply metadata in a
+.Ar petal
+section for
+.Ar maintainer
+,
+.Ar summary
+,
+.Ar description
+,
+.Ar copyright
+, and
+.Ar license
+for Debian packages.
+.It
+We declare two packages of
+.Ar deb
+kind.
+Using Debian notation
+.Ar amd64
+(x86_64) and
+.Ar arm64
+(aarch64) here for
+.Ar chipset
+ISA.
+.It
+We map
+.Ar dest
+ination file paths to source media paths.
+Using Go notation
+.Ar amd64
+(x86_64) and
+.Ar arm64
+(aarch64) there for binary executable assets.
+.El
+.Sh EXIT STATUS
+.Xr style(9)
+.Sh BUGS
+.Lk https://github.com/mcandre/chiri/issues "GitHub Issues"
+.Sh AUTHORS
+Andrew Pennebaker <n4jm4@pm.me>
+.Sh WWW
+.Lk https://mcandre.github.io/chiri/ "Homepage"
+.Pp
+.Lk https://crates.io/crates/chiri "Crate"
+.Pp
+.Lk https://docs.rs/chiri/latest/chiri/ "API Docs"
+.Pp
+.Lk https://mcandre.github.io/isa-index/ "ISA Index"
+.Sh SEE ALSO
+.Xr alien 1p
