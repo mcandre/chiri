@@ -51,11 +51,11 @@
                             <p>You are Han Solo, from the timeline where you lost the Kessel Run due to needing to pee really, really badly.</p>
                             <figure>
                                 <blockquote class="blockquote">
-                                    <p>Don't worry, we'll make it all back with these dice.</p>
+                                    <p>Don't worry, baby. We'll make it all back with these dice.</p>
                                 </blockquote>
                                 <figcaption class="blockquote-footer">Lando</figcaption>
                             </figure>
-                            <h2 id="fortune.sh"><a class="header-anchor" href="#fortune.sh">fortune.sh</a></h2>
+                            <h2 id="luck.sh"><a class="header-anchor" href="#luck.sh">luck.sh</a></h2>
                             <pre>#!/bin/bash
 faces=(1 2 3 4 6 7)
 
@@ -66,12 +66,12 @@ roll() {
 echo "$(roll), $(roll)"
 </pre>
                             <p>Run:</p>
-                            <pre>% chmod +x fortune.sh
-% ./fortune.sh
+                            <pre>% chmod +x luck.sh
+% ./luck.sh
 1, 1
-% ./fortune.sh
+% ./luck.sh
 4, 5
-% ./fortune.sh
+% ./luck.sh
 6, 7</pre>
                             <p>What a legend.</p>
                             <p>Our story continuous deep under the sands of Tatooine, where the Hutts offer a deal: Let them redistribute the warped dice to imperial casinos, so you earn a modest fee for each pair sold (and protect your neck besides).</p>
@@ -82,8 +82,8 @@ echo "$(roll), $(roll)"
                                 <figcaption class="blockquote-footer">C-3PO</figcaption>
                             </figure>
                             <p>Cackles erupt from all around. It's not enough to simply upload the executable; You have to package it as RPM, or else. Do you accept the challenge?</p>
-                            <h2 id="fortune-chiri.toml"><a class="header-anchor" href="#fortune-chiri.toml">chiri.toml</a></h2>
-                            <pre>name = "fortune"
+                            <h2 id="chiri.toml"><a class="header-anchor" href="#chiri.toml">chiri.toml</a></h2>
+                            <pre>name = "luck"
 version = "0.0.7"
 
 [petal]
@@ -96,14 +96,14 @@ summary = "You might want to buckle up, baby"
 kind = "rpm"
 chipset = "noarch"
 dependencies = ["bash"]
-dest."usr/bin/fortune" = "fortune.sh"</pre>
+dest."usr/bin/luck" = "luck.sh"</pre>
                             <div class="alert alert-success" role="alert-info">
                                 <i class="bi bi-info-circle me-1"></i>Syntax varies by <a href="https://docs.rs/chiri/latest/chiri/petal/enum.PetalKind.html">package manager</a> and <a href="https://mcandre.github.io/isa-index/">context</a>.
                             </div>
                             <p>Package:</p>
                             <pre>% chiri
 % ls .chiri/artifacts/rpm
-fortune-0.0.7.noarch.rpm</pre>
+luck-0.0.7.noarch.rpm</pre>
                             <div class="alert alert-success" role="alert-info">
                                 <span><i class="bi bi-info-circle me-1"></i>Test packages with <a href="https://www.docker.com/">containers</a>, VM's, emulators, or dedicated hardware.</span>
                             </div>
