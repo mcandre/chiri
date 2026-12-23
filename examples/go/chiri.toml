@@ -299,6 +299,9 @@ dest."share/raygun/raygun.png" = "raygun.png"
 kind = "rpm"
 chipset = "x86_64"
 # petal.dist = "fc40"
+# conflicts = [
+#     "bugs-bunny",
+# ]
 # dependencies = [
 #     "bash@5",
 #     "curl@8",
@@ -309,6 +312,9 @@ dest."usr/bin" = "bin/linux/amd64"
 kind = "rpm"
 chipset = "aarch64"
 # petal.dist = "fc40"
+# conflicts = [
+#     "bugs-bunny",
+# ]
 # dependencies = [
 #     "bash@5",
 #     "curl@8",

@@ -15,6 +15,7 @@ use crate::{
 pub struct Rpm {
     base_dir: path::PathBuf,
     chipset: String,
+    conflicts: Vec<String>,
     copyright: String,
     dependencies: Vec<String>,
     description: String,
@@ -31,11 +32,34 @@ pub struct Rpm {
     version: String,
 }
 
+/// at_split parses RPM package ID's.
+fn at_split(package: &str) -> Result<(String, String), ChiriError> {
+    let parts: Vec<&str> = package.split('@').collect();
+
+    if parts.len() > 2 {
+        return Err(ChiriError::ValidationError(format!(
+            "invalid rpm dependency: {package}"
+        )));
+    }
+
+    let name = parts[0];
+    let version = if parts.len() > 1 { parts[1] } else { "" };
+
+    if name.is_empty() {
+        return Err(ChiriError::ValidationError(format!(
+            "blank package name in rpm dependency: {package}"
+        )));
+    }
+
+    Ok((name.to_string(), version.to_string()))
+}
+
 impl Petal for Rpm {
     /// Options:
     ///
     /// * pkg.base_dir (default `"rpm"`)
     /// * pkg.chipset (required, nonblank)
+    /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
@@ -106,6 +130,7 @@ impl Petal for Rpm {
             .clone()
             .unwrap()
             .join(pkg.base_dir.clone().unwrap_or(String::from("rpm")));
+        self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.description = petal.get("description").cloned().unwrap_or_default();
@@ -145,6 +170,7 @@ impl Petal for Rpm {
 
     fn bloom(&self) -> Result<(), ChiriError> {
         let base_dir = self.base_dir();
+        let conflicts = self.conflicts.clone();
         let dependencies = self.dependencies.clone();
         let description = self.description.clone();
         let dest = self.dest.clone();
@@ -174,31 +200,30 @@ impl Petal for Rpm {
         }
 
         if !dependencies.is_empty() {
-            for dependency_at_delimited in dependencies {
-                let parts: Vec<&str> = dependency_at_delimited.split('@').collect();
+            for dependency in dependencies {
+                let (package_name, package_version) = at_split(&dependency)?;
 
-                if parts.len() > 2 {
-                    return Err(ChiriError::ValidationError(format!(
-                        "invalid rpm dependency: {dependency_at_delimited}"
-                    )));
-                }
-
-                let name = parts[0];
-                let version = if parts.len() > 1 { parts[1] } else { "" };
-
-                if name.is_empty() {
-                    return Err(ChiriError::ValidationError(format!(
-                        "blank package name in rpm dependencies: {dependency_at_delimited}"
-                    )));
-                }
-
-                let dependency_rpm = if version.is_empty() {
-                    rpm::Dependency::any(name)
+                let dependency_rpm = if package_version.is_empty() {
+                    rpm::Dependency::any(package_name)
                 } else {
-                    rpm::Dependency::greater_eq(name, version)
+                    rpm::Dependency::greater_eq(package_name, package_version)
                 };
 
                 rpm_pkg.requires(dependency_rpm);
+            }
+        }
+
+        if !conflicts.is_empty() {
+            for conflict in conflicts {
+                let (package_name, package_version) = at_split(&conflict)?;
+
+                let conflict_rpm = if package_version.is_empty() {
+                    rpm::Dependency::any(package_name)
+                } else {
+                    rpm::Dependency::greater_eq(package_name, package_version)
+                };
+
+                rpm_pkg.conflicts(conflict_rpm);
             }
         }
 
