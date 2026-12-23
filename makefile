@@ -91,8 +91,8 @@ lint: \
 	doc \
 	rustfmt
 
-mandoc: docs/man/man1/chiri.1
-	mandoc -T html -O style=mandoc.css docs/man/man1/chiri.1 >docs/mandoc/chiri.html
+mandoc: man/man1/chiri.1
+	mandoc -T html -O style=mandoc.css man/man1/chiri.1 >docs/mandoc/chiri.html
 
 publish:
 	cargo publish
