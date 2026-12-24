@@ -63,13 +63,13 @@ impl Petal for NetBSD {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build_date (POSIX strftime, default `""`)
     /// * pkg.petal.compressor (default `"gzip"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (NetBSD format, default `""`)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (required, nonblank)
     /// * pkg.petal.os_version (required, nonblank)
     /// * pkg.petal.pkg_localbase (default `"/usr/pkg"`)
@@ -204,7 +204,7 @@ impl Petal for NetBSD {
 
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
-        self.maintainer = petal.get("maintainer").cloned().unwrap_or_default();
+        self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.pkg_localbase = petal
             .get("pkg_localbase")
             .cloned()

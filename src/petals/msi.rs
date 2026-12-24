@@ -48,12 +48,12 @@ impl Petal for Msi {
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.languages (nonempty, default `["en-US"]`)
+    /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.codepage (default `"1252"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, default `""`)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.manufacturer (required, nonblank)
     /// * pkg.petal.product_code (required, nonblank)
     /// * pkg.petal.product_language (default `"1033"`)
@@ -74,6 +74,16 @@ impl Petal for Msi {
         }
 
         self.name = name;
+
+        let maintainer = pkg.maintainer.clone().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer blank/missing",
+            )));
+        }
+
+        self.maintainer = maintainer;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -113,16 +123,6 @@ impl Petal for Msi {
         }
 
         self.languages = languages;
-
-        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
-
-        if maintainer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank/missing",
-            )));
-        }
-
-        self.maintainer = maintainer;
 
         let manufacturer = petal.get("manufacturer").cloned().unwrap_or_default();
 

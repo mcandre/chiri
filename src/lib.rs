@@ -42,6 +42,34 @@ pub fn artifacts_dir() -> path::PathBuf {
     path::Path::new(DEFAULT_CACHE).join("artifacts")
 }
 
+/// merge_opt inherits global scalar configuration fields.
+fn merge_opt<T: Clone>(dst: &mut Option<T>, src: &Option<T>) {
+    if dst.is_none() {
+        *dst = src.clone();
+    }
+}
+
+/// merge_vec_opt inherits global vector configuration fields.
+fn merge_vec_opt<T: Clone>(dst: &mut Option<Vec<T>>, src: &Option<Vec<T>>) {
+    if let Some(src_items) = src {
+        let dst_items = dst.get_or_insert_with(Vec::new);
+        dst_items.extend(src_items.iter().cloned());
+    }
+}
+
+/// merge_map_opt inherits global hashmap configuration fields.
+fn merge_map_opt<K: Ord + Clone, V: Clone>(
+    dst: &mut Option<BTreeMap<K, V>>,
+    src: &Option<BTreeMap<K, V>>,
+) {
+    if let Some(src_map) = src {
+        let dst_map = dst.get_or_insert_with(BTreeMap::new);
+        for (k, v) in src_map {
+            dst_map.entry(k.clone()).or_insert_with(|| v.clone());
+        }
+    }
+}
+
 /// Pkg builds software packages.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -57,6 +85,9 @@ pub struct Pkg {
 
     /// name overrides global name entries.
     pub name: Option<String>,
+
+    /// maintainer overrides global maintainer entries.
+    pub maintainer: Option<String>,
 
     /// identifier overrides global identifier entries.
     pub identifier: Option<String>,
@@ -130,6 +161,35 @@ impl fmt::Display for Pkg {
 }
 
 impl Pkg {
+    /// merge inherits package parameter defaults from a chiri global configuration block.
+    pub fn merge(&mut self, chiri: &Chiri) {
+        merge_map_opt(&mut self.dest, &chiri.dest);
+        merge_map_opt(&mut self.petal, &chiri.petal);
+        merge_opt(&mut self.base_dir, &chiri.base_dir);
+        merge_opt(&mut self.chipset, &chiri.chipset);
+        merge_opt(&mut self.filename, &chiri.filename);
+        merge_opt(&mut self.identifier, &chiri.identifier);
+        merge_opt(&mut self.maintainer, &chiri.maintainer);
+        merge_opt(&mut self.name, &chiri.name);
+        merge_opt(&mut self.permit_package, &chiri.permit_package);
+        merge_opt(&mut self.rev, &chiri.rev);
+        merge_opt(&mut self.terminal, &chiri.terminal);
+        merge_opt(&mut self.version, &chiri.version);
+        merge_vec_opt(&mut self.build_dependencies, &chiri.build_dependencies);
+        merge_vec_opt(&mut self.categories, &chiri.categories);
+        merge_vec_opt(&mut self.conflicts, &chiri.conflicts);
+        merge_vec_opt(&mut self.dependencies, &chiri.dependencies);
+        merge_vec_opt(&mut self.languages, &chiri.languages);
+        merge_vec_opt(&mut self.libs, &chiri.libs);
+        merge_vec_opt(&mut self.pkg_options, &chiri.pkg_options);
+        merge_vec_opt(&mut self.pkgpaths, &chiri.pkgpaths);
+        merge_vec_opt(&mut self.provides, &chiri.provides);
+        merge_vec_opt(&mut self.removable_dirs, &chiri.removable_dirs);
+        merge_vec_opt(&mut self.replaces, &chiri.replaces);
+        merge_vec_opt(&mut self.requires, &chiri.requires);
+        merge_vec_opt(&mut self.supersedes, &chiri.supersedes);
+    }
+
     /// validate performs a basic data integrity check.
     ///
     /// Checks:
@@ -179,6 +239,9 @@ pub struct Chiri {
 
     /// name labels packages.
     pub name: Option<String>,
+
+    /// maintainer updates packages.
+    pub maintainer: Option<String>,
 
     /// identifier uniquely labels packages.
     pub identifier: Option<String>,
@@ -327,65 +390,8 @@ impl Chiri {
         let mut artifacts = HashSet::<path::PathBuf>::new();
 
         for pkg in pkgs {
-            let mut petal2 = self.petal.clone().unwrap_or_default();
-            let pkg_petal = pkg.petal.clone().unwrap_or_default();
-            petal2.extend(pkg_petal);
-
-            let mut dest2 = self.dest.clone().unwrap_or_default();
-            let pkg_dest = pkg.dest.clone().unwrap_or_default();
-            dest2.extend(pkg_dest);
-
-            let base_dir2 = pkg.base_dir.clone().or(self.base_dir.clone());
-            let build_dependencies2 = pkg
-                .build_dependencies
-                .clone()
-                .or(self.build_dependencies.clone());
-            let categories2 = pkg.categories.clone().or(self.categories.clone());
-            let chipset2 = pkg.chipset.clone().or(self.chipset.clone());
-            let conflicts2 = pkg.conflicts.clone().or(self.conflicts.clone());
-            let dependencies2 = pkg.dependencies.clone().or(self.dependencies.clone());
-            let filename2 = pkg.filename.clone().or(self.filename.clone());
-            let identifier2 = pkg.identifier.clone().or(self.identifier.clone());
-            let languages2 = pkg.languages.clone().or(self.languages.clone());
-            let libs2 = pkg.libs.clone().or(self.libs.clone());
-            let name2 = pkg.name.clone().or(self.name.clone());
-            let permit_package2 = pkg.permit_package.or(self.permit_package);
-            let pkg_options2 = pkg.pkg_options.clone().or(self.pkg_options.clone());
-            let pkgpaths2 = pkg.pkgpaths.clone().or(self.pkgpaths.clone());
-            let provides2 = pkg.provides.clone().or(self.provides.clone());
-            let removable_dirs2 = pkg.removable_dirs.clone().or(self.removable_dirs.clone());
-            let replaces2 = pkg.replaces.clone().or(self.replaces.clone());
-            let requires2 = pkg.requires.clone().or(self.requires.clone());
-            let rev2 = pkg.rev.clone().or(self.rev.clone());
-            let supersedes2 = pkg.supersedes.clone().or(self.supersedes.clone());
-            let terminal2 = pkg.terminal.or(self.terminal);
-            let version2 = pkg.version.clone().or(self.version.clone());
-
             let mut pkg2 = pkg.clone();
-            pkg2.base_dir = base_dir2;
-            pkg2.build_dependencies = build_dependencies2;
-            pkg2.categories = categories2;
-            pkg2.chipset = chipset2;
-            pkg2.conflicts = conflicts2;
-            pkg2.dependencies = dependencies2;
-            pkg2.dest = Some(dest2);
-            pkg2.filename = filename2;
-            pkg2.identifier = identifier2;
-            pkg2.languages = languages2;
-            pkg2.libs = libs2;
-            pkg2.name = name2;
-            pkg2.permit_package = permit_package2;
-            pkg2.petal = Some(petal2);
-            pkg2.pkg_options = pkg_options2;
-            pkg2.pkgpaths = pkgpaths2;
-            pkg2.provides = provides2;
-            pkg2.removable_dirs = removable_dirs2;
-            pkg2.replaces = replaces2;
-            pkg2.requires = requires2;
-            pkg2.rev = rev2;
-            pkg2.supersedes = supersedes2;
-            pkg2.terminal = terminal2;
-            pkg2.version = version2;
+            pkg2.merge(self);
 
             if let Some(true) = self.debug {
                 eprintln!("pkg: {:?}", pkg2);

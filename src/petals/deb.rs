@@ -41,11 +41,11 @@ impl Petal for Deb {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (required, nonblank)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.priority (default `"optional"`)
     /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
@@ -61,6 +61,16 @@ impl Petal for Deb {
         }
 
         self.name = name;
+
+        let maintainer = pkg.maintainer.clone().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer blank/missing",
+            )));
+        }
+
+        self.maintainer = maintainer;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -111,16 +121,6 @@ impl Petal for Deb {
         }
 
         self.license = license;
-
-        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
-
-        if maintainer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank/missing",
-            )));
-        }
-
-        self.maintainer = maintainer;
 
         let priority = petal
             .get("priority")

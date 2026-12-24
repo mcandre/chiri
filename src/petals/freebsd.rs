@@ -48,11 +48,11 @@ impl Petal for FreeBSD {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
     /// * pkg.petal.summary (required, nonblank)
@@ -70,6 +70,16 @@ impl Petal for FreeBSD {
         }
 
         self.name = name;
+
+        let maintainer = pkg.maintainer.clone().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer blank/missing",
+            )));
+        }
+
+        self.maintainer = maintainer;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -125,16 +135,6 @@ impl Petal for FreeBSD {
             String::from("")
         };
         self.chipset = chipset;
-
-        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
-
-        if maintainer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank/missing",
-            )));
-        }
-
-        self.maintainer = maintainer;
 
         let origin = petal.get("origin").cloned().unwrap_or_default();
 

@@ -60,14 +60,14 @@
     <a class="Lk" href="https://toml.io/en/">TOML</a> configuration syntax.</p>
 <div class="Bd Pp Li">
 <pre>name = &quot;raygun&quot;
+maintainer = &quot;Marvin the Martian &lt;marvin@mars.test&gt;&quot;
 version = &quot;0.0.1&quot;
 
 [petal]
-maintainer = &quot;Marvin the Martian &lt;marvin@mars.test&gt;&quot;
-summary = &quot;Space modulator&quot;
-description = &quot;Illudium Q-36 explosive space modulator&quot;
 copyright = &quot;Copyright (C) 1948 Marvin the Martian&quot;
+description = &quot;Illudium Q-36 explosive space modulator&quot;
 license = &quot;0BSD&quot;
+summary = &quot;Space modulator&quot;
 
 [[pkg]]
 kind = &quot;deb&quot;
@@ -83,11 +83,12 @@ dest.&quot;usr/bin&quot; = &quot;bin/arm64&quot;</pre>
 <h2 class="Ss" id="Debrief"><a class="permalink" href="#Debrief">Debrief</a></h2>
 <ul class="Bl-bullet">
   <li>We declare an application named <var class="Ar">raygun</var> with a
-      <var class="Ar">0.0.1</var> release version.</li>
+      <var class="Ar">maintainer</var> and <var class="Ar">0.0.1</var> release
+      version.</li>
   <li>We supply metadata in a <var class="Ar">petal</var> section for
-      <var class="Ar">maintainer</var> , <var class="Ar">summary</var> ,
-      <var class="Ar">description</var> , <var class="Ar">copyright</var> , and
-      <var class="Ar">license</var> for Debian packages.</li>
+      <var class="Ar">copyright</var> , <var class="Ar">description</var> ,
+      <var class="Ar">license</var> , and <var class="Ar">summary</var> for
+      Debian packages.</li>
   <li>We declare two packages of <var class="Ar">deb</var> kind. Using Debian
       notation <var class="Ar">amd64</var> (x86_64) and
       <var class="Ar">arm64</var> (aarch64) here for

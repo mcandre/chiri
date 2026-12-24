@@ -198,12 +198,12 @@ impl Petal for Alpine {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.commit (default `""`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)
@@ -288,11 +288,7 @@ impl Petal for Alpine {
             .filename
             .clone()
             .unwrap_or(format!("{}-{}-r{}.apk", self.name, self.version, self.rev));
-        self.maintainer = petal
-            .get("maintainer")
-            .cloned()
-            .unwrap_or_default()
-            .to_string();
+        self.maintainer = pkg.maintainer.clone().unwrap_or_default().to_string();
         self.origin = petal.get("origin").cloned().unwrap_or_default().to_string();
         self.packager = petal
             .get("packager")

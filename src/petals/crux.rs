@@ -35,11 +35,8 @@ impl Petal for Crux {
     /// * pkg.filename (optional)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"gzip"`)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (default `"crux"`)
     /// * pkg.petal.os_version (default `""`)
-    /// * pkg.petal.summary (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {

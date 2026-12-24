@@ -58,6 +58,8 @@ impl Petal for OpenBSD {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.libs (default `[]`)
+    /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.permit_package (default `false`)
     /// * pkg.petal.binary_url (default `""`)
@@ -67,7 +69,6 @@ impl Petal for OpenBSD {
     /// * pkg.petal.flavors (default `""`)
     /// * pkg.petal.global_version (default `"0"`)
     /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.opsys (nonblank, default `"OpenBSD"`)
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
@@ -77,7 +78,6 @@ impl Petal for OpenBSD {
     /// * pkg.removable_dirs (default `[]`)
     /// * pkg.rev (default `""`)
     /// * pkg.version (required, nonblank)
-    /// * pkg.libs (default `[]`)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = pkg.name.clone().unwrap_or_default();
@@ -192,7 +192,7 @@ impl Petal for OpenBSD {
         self.epoch = petal.get("epoch").cloned().unwrap_or_default();
         self.flavors = petal.get("flavors").cloned().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
-        self.maintainer = petal.get("maintainer").cloned().unwrap_or_default();
+        self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.os_version = petal.get("os_version").cloned().unwrap_or_default();
         self.permit_package = pkg.permit_package.unwrap_or_default();
         self.removable_dirs = pkg

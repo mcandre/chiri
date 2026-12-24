@@ -39,14 +39,14 @@ uses
 configuration syntax.
 .Bd -literal
 name = "raygun"
+maintainer = "Marvin the Martian <marvin@mars.test>"
 version = "0.0.1"
 
 [petal]
-maintainer = "Marvin the Martian <marvin@mars.test>"
-summary = "Space modulator"
-description = "Illudium Q-36 explosive space modulator"
 copyright = "Copyright (C) 1948 Marvin the Martian"
+description = "Illudium Q-36 explosive space modulator"
 license = "0BSD"
+summary = "Space modulator"
 
 [[pkg]]
 kind = "deb"
@@ -64,21 +64,21 @@ dest."usr/bin" = "bin/arm64"
 We declare an application named
 .Ar raygun
 with a
+.Ar maintainer
+and
 .Ar 0.0.1
 release version.
 .It
 We supply metadata in a
 .Ar petal
 section for
-.Ar maintainer
-,
-.Ar summary
+.Ar copyright
 ,
 .Ar description
 ,
-.Ar copyright
-, and
 .Ar license
+, and
+.Ar summary
 for Debian packages.
 .It
 We declare two packages of

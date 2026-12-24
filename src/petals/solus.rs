@@ -90,6 +90,7 @@ impl Petal for Solus {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build (nonblank, default `"1"`)
     /// * pkg.petal.copyright (default `""`)
@@ -97,7 +98,6 @@ impl Petal for Solus {
     /// * pkg.petal.description_locale (nonblank, default `"en"`)
     /// * pkg.petal.history_xml (file path to a nonempty History XML node, nonblank, default `"history.xml"`). <https://github.com/pisilinux/pisi/blob/main/pisi-spec.dtd>
     /// * pkg.petal.license (whitespace delimited, nonempty)
-    /// * pkg.petal.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
     /// * pkg.petal.origin (nonblank, default `<pkg.name>`)
     /// * pkg.petal.os_version (nonblank, default `"1"`)
@@ -118,6 +118,52 @@ impl Petal for Solus {
         }
 
         self.name = name;
+
+        let maintainer = pkg.maintainer.clone().unwrap_or_default();
+
+        if maintainer.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer blank",
+            )));
+        }
+
+        let mailboxes_parsed = mail_parser::HeaderForm::Addresses.parse(maintainer.as_bytes());
+        let mailboxes: Vec<mail_parser::Mailbox> = mailboxes_parsed
+            .value()
+            .as_address()
+            .ok_or_else(|| {
+                ChiriError::ValidationError(format!(
+                    "maintainer: invalid RFC 5322 Mailbox: {maintainer}"
+                ))
+            })?
+            .mailboxes()
+            .collect();
+
+        if mailboxes.len() != 1 {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer list should contain exactly 1 mailbox: {maintainer}",
+            )));
+        }
+
+        let mailbox = mailboxes.first().unwrap();
+        let maintainer_name = mailbox.name().unwrap_or_default().to_string();
+
+        if maintainer_name.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer mailbox name blank: {maintainer}",
+            )));
+        }
+
+        let maintainer_email = mailbox.address().unwrap_or_default().to_string();
+
+        if maintainer_email.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "maintainer mailbox email blank: {maintainer}",
+            )));
+        }
+
+        self.maintainer_name = maintainer_name;
+        self.maintainer_email = maintainer_email;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -275,52 +321,6 @@ impl Petal for Solus {
         }
 
         self.os_version = os_version;
-
-        let maintainer = petal.get("maintainer").cloned().unwrap_or_default();
-
-        if maintainer.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer blank",
-            )));
-        }
-
-        let mailboxes_parsed = mail_parser::HeaderForm::Addresses.parse(maintainer.as_bytes());
-        let mailboxes: Vec<mail_parser::Mailbox> = mailboxes_parsed
-            .value()
-            .as_address()
-            .ok_or_else(|| {
-                ChiriError::ValidationError(format!(
-                    "petal.maintainer: invalid RFC 5322 Mailbox: {maintainer}"
-                ))
-            })?
-            .mailboxes()
-            .collect();
-
-        if mailboxes.len() != 1 {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer list should contain exactly 1 mailbox: {maintainer}",
-            )));
-        }
-
-        let mailbox = mailboxes.first().unwrap();
-        let maintainer_name = mailbox.name().unwrap_or_default().to_string();
-
-        if maintainer_name.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer mailbox name blank: {maintainer}",
-            )));
-        }
-
-        let maintainer_email = mailbox.address().unwrap_or_default().to_string();
-
-        if maintainer_email.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.maintainer mailbox email blank: {maintainer}",
-            )));
-        }
-
-        self.maintainer_name = maintainer_name;
-        self.maintainer_email = maintainer_email;
 
         let origin = petal.get("origin").cloned().unwrap_or(self.name.clone());
 
