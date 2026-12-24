@@ -44,9 +44,9 @@ impl Petal for Slackware {
     /// * pkg.homepage (default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"xz"`)
-    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.license (default `""`)
+    /// * pkg.license (default `""`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
@@ -129,12 +129,12 @@ impl Petal for Slackware {
             .clone()
             .unwrap()
             .join(pkg.base_dir.clone().unwrap_or(String::from("slackware")));
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
         self.homepage = pkg.homepage.clone().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.ts = chiri.now;
 
         let mut basename = format!(

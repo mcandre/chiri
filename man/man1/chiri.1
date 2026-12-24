@@ -39,24 +39,35 @@ uses
 configuration syntax.
 .Bd -literal
 name = "raygun"
+copyright = "Copyright (C) 1948 Marvin the Martian"
+license = "0BSD"
 maintainer = "Marvin the Martian <marvin@mars.test>"
 summary = "Space modulator"
 description = "Illudium Q-36 explosive space modulator"
 version = "0.0.1"
 
-[petal]
-copyright = "Copyright (C) 1948 Marvin the Martian"
-license = "0BSD"
+# additional global options
+# [petal]
+# <key> = <value>
+# ...
 
 [[pkg]]
 kind = "deb"
 chipset = "amd64"
 dest."usr/bin" = "bin/amd64"
 
+# additional per-package options
+# petal.<key> = <value>
+# ...
+
 [[pkg]]
 kind = "deb"
 chipset = "arm64"
 dest."usr/bin" = "bin/arm64"
+
+# additional per-package options
+# petal.<key> = <value>
+# ...
 .Ed
 .Ss Debrief
 .Bl -bullet

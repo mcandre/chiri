@@ -57,17 +57,17 @@ impl Petal for Void {
     /// * pkg.base_dir (optional)
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.description (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
     /// * pkg.libs (default `[]`)
+    /// * pkg.license (SPDX, default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.changelog (default `""`)
-    /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.license (SPDX, default `""`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.originrevisions (default `""`)
     /// * pkg.petal.originversion (default `""`)
@@ -133,7 +133,7 @@ impl Petal for Void {
             .join(pkg.base_dir.clone().unwrap_or(String::from("void")));
         self.changelog = petal.get("changelog").cloned().unwrap_or_default();
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.description = pkg.description.clone().unwrap_or_default();
         self.dest = pkg
@@ -149,7 +149,7 @@ impl Petal for Void {
         ));
         self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.libs = pkg.libs.clone().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.origin = petal.get("origin").cloned().unwrap_or_default();
         self.originrevisions = petal.get("originrevisions").cloned().unwrap_or_default();

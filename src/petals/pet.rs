@@ -48,13 +48,13 @@ impl Petal for Pet {
     /// * pkg.categories (default `[]`) <https://github.com/puppylinux-woof-CE/woof-CE/blob/testing/woof-code/rootfs-skeleton/usr/bin/dir2pet>
     /// * pkg.chipset (default `""`)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`) <https://bkhome.org/archive/puppylinux/woof/pkg-db-format.htm>
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.license (default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"xz"`)
-    /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.license (default `""`)
     /// * pkg.petal.opsys (default `"puppy"`)
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.path (default `""`)
@@ -209,9 +209,9 @@ impl Petal for Pet {
         }
 
         self.repo = repo;
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.ts = chiri.now;
 
         let mut base_dir = self.opsys.clone();

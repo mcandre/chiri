@@ -60,24 +60,35 @@
     <a class="Lk" href="https://toml.io/en/">TOML</a> configuration syntax.</p>
 <div class="Bd Pp Li">
 <pre>name = &quot;raygun&quot;
+copyright = &quot;Copyright (C) 1948 Marvin the Martian&quot;
+license = &quot;0BSD&quot;
 maintainer = &quot;Marvin the Martian &lt;marvin@mars.test&gt;&quot;
 summary = &quot;Space modulator&quot;
 description = &quot;Illudium Q-36 explosive space modulator&quot;
 version = &quot;0.0.1&quot;
 
-[petal]
-copyright = &quot;Copyright (C) 1948 Marvin the Martian&quot;
-license = &quot;0BSD&quot;
+# additional global options
+# [petal]
+# &lt;key&gt; = &lt;value&gt;
+# ...
 
 [[pkg]]
 kind = &quot;deb&quot;
 chipset = &quot;amd64&quot;
 dest.&quot;usr/bin&quot; = &quot;bin/amd64&quot;
 
+# additional per-package options
+# petal.&lt;key&gt; = &lt;value&gt;
+# ...
+
 [[pkg]]
 kind = &quot;deb&quot;
 chipset = &quot;arm64&quot;
-dest.&quot;usr/bin&quot; = &quot;bin/arm64&quot;</pre>
+dest.&quot;usr/bin&quot; = &quot;bin/arm64&quot;
+
+# additional per-package options
+# petal.&lt;key&gt; = &lt;value&gt;
+# ...</pre>
 </div>
 <section class="Ss">
 <h2 class="Ss" id="Debrief"><a class="permalink" href="#Debrief">Debrief</a></h2>

@@ -87,18 +87,18 @@ impl Petal for Solus {
     /// * pkg.categories (required, 1 element) <https://github.com/getsolus/packages/blob/main/repo_data/components.xml>
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.description (required, nonblank)
     /// * pkg.description_locale (nonblank, default `"en"`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
+    /// * pkg.license (whitespace delimited, nonempty)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build (nonblank, default `"1"`)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.history_xml (file path to a nonempty History XML node, nonblank, default `"history.xml"`). <https://github.com/pisilinux/pisi/blob/main/pisi-spec.dtd>
-    /// * pkg.petal.license (whitespace delimited, nonempty)
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
     /// * pkg.petal.origin (nonblank, default `<pkg.name>`)
     /// * pkg.petal.os_version (nonblank, default `"1"`)
@@ -277,18 +277,16 @@ impl Petal for Solus {
 
         self.history_xml = history_xml;
 
-        let licenses: Vec<String> = petal
-            .get("license")
-            .cloned()
+        let licenses: Vec<String> = pkg
+            .license
+            .clone()
             .unwrap_or_default()
             .split_whitespace()
             .map(|e| e.to_string())
             .collect();
 
         if licenses.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.license empty",
-            )));
+            return Err(ChiriError::ValidationError(String::from("license empty")));
         }
 
         self.licenses = licenses;
@@ -349,7 +347,7 @@ impl Petal for Solus {
                     self.os_version
                 )));
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg
             .dest

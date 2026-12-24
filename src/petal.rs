@@ -22,11 +22,11 @@ pub trait Petal {
     ///
     /// Common Options:
     ///
+    /// * copyright (requirements vary)
+    /// * dependencies (default `[]`)
     /// * dest (hashmap of target path -> source path, default `{}`)
     /// * petal (`PetalKind`, required)
     /// * petal.base_dir (optional)
-    /// * petal.copyright (requirements vary)
-    /// * petal.dependencies (default `[]`)
     /// * petal.filename (optional)
     /// * petal.license (syntax and requirements vary)
     /// * petal.name (required, nonblank)

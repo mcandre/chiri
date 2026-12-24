@@ -60,17 +60,17 @@ impl Petal for NetBSD {
     /// * pkg.categories (default `[]`) <https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/>
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
+    /// * pkg.license (NetBSD format, default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build_date (POSIX strftime, default `""`)
     /// * pkg.petal.compressor (default `"gzip"`)
-    /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.license (NetBSD format, default `""`)
     /// * pkg.petal.opsys (required, nonblank)
     /// * pkg.petal.os_version (required, nonblank)
     /// * pkg.petal.pkg_localbase (default `"/usr/pkg"`)
@@ -201,9 +201,9 @@ impl Petal for NetBSD {
         }
 
         self.compressor = compressor;
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.homepage = pkg.homepage.clone().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.pkg_localbase = petal
             .get("pkg_localbase")

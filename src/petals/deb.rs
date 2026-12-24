@@ -45,8 +45,8 @@ impl Petal for Deb {
     /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
-    /// * pkg.petal.copyright (required, nonblank)
-    /// * pkg.petal.license (SPDX license expression, required, nonblank)
+    /// * pkg.copyright (required, nonblank)
+    /// * pkg.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.priority (default `"optional"`)
     /// * pkg.rev (default `""`)
     /// * pkg.version (required, nonblank)
@@ -102,21 +102,21 @@ impl Petal for Deb {
 
         self.chipset = chipset;
 
-        let copyright = petal.get("copyright").cloned().unwrap_or_default();
+        let copyright = pkg.copyright.clone().unwrap_or_default();
 
         if copyright.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.copyright blank/missing",
+                "copyright blank/missing",
             )));
         }
 
         self.copyright = copyright;
 
-        let license = petal.get("license").cloned().unwrap_or_default();
+        let license = pkg.license.clone().unwrap_or_default();
 
         if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.license blank/missing",
+                "license blank/missing",
             )));
         }
 

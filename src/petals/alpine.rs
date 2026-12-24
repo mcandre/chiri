@@ -195,16 +195,16 @@ impl Petal for Alpine {
     /// * pkg.base_dir (optional)
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
+    /// * pkg.license (SPDX license expression, required, nonblank)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.commit (default `""`)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.epoch (default `""`)
-    /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)
@@ -255,11 +255,11 @@ impl Petal for Alpine {
 
         self.chipset = chipset;
 
-        let license = petal.get("license").cloned().unwrap_or_default();
+        let license = pkg.license.clone().unwrap_or_default();
 
         if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.license blank/missing",
+                "license blank/missing",
             )));
         }
 
@@ -276,11 +276,7 @@ impl Petal for Alpine {
             .join(pkg.base_dir.clone().unwrap_or(opsys_chipset));
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.commit = petal.get("commit").cloned().unwrap_or_default().to_string();
-        self.copyright = petal
-            .get("copyright")
-            .cloned()
-            .unwrap_or_default()
-            .to_string();
+        self.copyright = pkg.copyright.clone().unwrap_or_default().to_string();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.epoch = petal.get("epoch").cloned().unwrap_or_default().to_string();

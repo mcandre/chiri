@@ -55,21 +55,21 @@ impl Petal for OpenBSD {
     /// * pkg.base_dir (optional)
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
     /// * pkg.libs (default `[]`)
+    /// * pkg.license (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.permit_package (default `false`)
     /// * pkg.petal.binary_url (default `""`)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.flavors (default `""`)
     /// * pkg.petal.global_version (default `"0"`)
-    /// * pkg.petal.license (default `""`)
     /// * pkg.petal.opsys (nonblank, default `"OpenBSD"`)
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
@@ -180,7 +180,7 @@ impl Petal for OpenBSD {
         self.chipset = chipset;
         self.binary_url = petal.get("binary_url").cloned().unwrap_or_default();
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg
             .dest
@@ -192,7 +192,7 @@ impl Petal for OpenBSD {
         self.epoch = petal.get("epoch").cloned().unwrap_or_default();
         self.flavors = petal.get("flavors").cloned().unwrap_or_default();
         self.homepage = pkg.homepage.clone().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.os_version = petal.get("os_version").cloned().unwrap_or_default();
         self.permit_package = pkg.permit_package.unwrap_or_default();

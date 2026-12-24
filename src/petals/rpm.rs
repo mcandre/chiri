@@ -60,17 +60,17 @@ impl Petal for Rpm {
     /// * pkg.base_dir (default `"rpm"`)
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dependencies (default `[]`)
     /// * pkg.description (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
+    /// * pkg.license (SPDX license expression, required, nonblank)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.manufacturer (default `""`)
     /// * pkg.name (required, nonblank)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.rev (default `""`)
     /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
@@ -116,11 +116,11 @@ impl Petal for Rpm {
 
         self.chipset = chipset;
 
-        let license = petal.get("license").cloned().unwrap_or_default();
+        let license = pkg.license.clone().unwrap_or_default();
 
         if license.is_empty() {
             return Err(ChiriError::ValidationError(String::from(
-                "petal.license blank/missing",
+                "license blank/missing",
             )));
         }
 
@@ -131,7 +131,7 @@ impl Petal for Rpm {
             .unwrap()
             .join(pkg.base_dir.clone().unwrap_or(String::from("rpm")));
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.description = pkg.description.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();

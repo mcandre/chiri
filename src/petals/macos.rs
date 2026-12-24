@@ -169,15 +169,15 @@ impl Petal for MacOS {
     ///
     /// * pkg.base_dir (default `"macos"`)
     /// * pkg.chipset (required, nonblank)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.identifier (required, nonblank)
+    /// * pkg.license (SPDX license expression, default `""`)
     /// * pkg.name (required, nonblank)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.gid (optional)
     /// * pkg.petal.gname (optional)
-    /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.uid (optional)
     /// * pkg.petal.uname (optional)
     /// * pkg.rev (default `""`)
@@ -228,11 +228,11 @@ impl Petal for MacOS {
             .unwrap()
             .join(pkg.base_dir.clone().unwrap_or(String::from("macos")));
         self.chipset = pkg.chipset.clone().unwrap_or_default();
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
         self.gname = petal.get("gname").cloned();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
         self.ts = chiri.now;
         self.uname = petal.get("uname").cloned();

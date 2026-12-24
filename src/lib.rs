@@ -89,6 +89,12 @@ pub struct Pkg {
     /// identifier overrides global identifier entries.
     pub identifier: Option<String>,
 
+    /// copyright overrides global copyright entries.
+    pub copyright: Option<String>,
+
+    /// license overrides global license entries.
+    pub license: Option<String>,
+
     /// maintainer overrides global maintainer entries.
     pub maintainer: Option<String>,
 
@@ -191,11 +197,13 @@ impl Pkg {
         merge_map_opt(&mut self.petal, &chiri.petal);
         merge_opt(&mut self.base_dir, &chiri.base_dir);
         merge_opt(&mut self.chipset, &chiri.chipset);
+        merge_opt(&mut self.copyright, &chiri.copyright);
         merge_opt(&mut self.description, &chiri.description);
         merge_opt(&mut self.description_locale, &chiri.description_locale);
         merge_opt(&mut self.filename, &chiri.filename);
         merge_opt(&mut self.homepage, &chiri.homepage);
         merge_opt(&mut self.identifier, &chiri.identifier);
+        merge_opt(&mut self.license, &chiri.license);
         merge_opt(&mut self.maintainer, &chiri.maintainer);
         merge_opt(&mut self.manufacturer, &chiri.manufacturer);
         merge_opt(&mut self.name, &chiri.name);
@@ -274,6 +282,12 @@ pub struct Chiri {
 
     /// identifier uniquely labels packages.
     pub identifier: Option<String>,
+
+    /// copyright indicates legal ownership.
+    pub copyright: Option<String>,
+
+    /// license indicates EULA(s).
+    pub license: Option<String>,
 
     /// maintainer updates applications.
     pub maintainer: Option<String>,
@@ -403,23 +417,15 @@ impl Chiri {
     /// Common Options:
     ///
     /// * base_dir (optional)
+    /// * copyright (requirements vary)
     /// * dest (hashmap of target path -> source path , default `{}`)
     /// * filename (optional)
+    /// * license (syntax and requirements vary)
     /// * name (required, nonblank)
-    /// * petal (`Petal`, required)
-    /// * petal.copyright (requirements vary)
-    /// * petal.license (syntax and requirements vary)
+    /// * petal (`Petal`, default `{}`)
     /// * rev (syntax and requirements vary)
     /// * version (required, nonblank)
     pub fn validate(self: &Chiri) -> Result<(), ChiriError> {
-        let petal = self.petal.clone().unwrap_or_default();
-
-        if petal.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal table missing",
-            )));
-        }
-
         if self.now.is_none() {
             return Err(ChiriError::ValidationError(String::from(
                 "now packaging timestamp missing",

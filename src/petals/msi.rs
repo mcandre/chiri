@@ -45,16 +45,16 @@ impl Petal for Msi {
     ///
     /// * pkg.base_dir (default `"windows"`)
     /// * pkg.chipset (required, nonblank)
+    /// * pkg.copyright (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.languages (nonempty, default `["en-US"]`)
+    /// * pkg.license (SPDX license expression, default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.manufacturer (required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.codepage (default `"1252"`)
-    /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.product_language (default `"1033"`)
     /// * pkg.petal.targetdir (default `"SourceDir"`)
     /// * pkg.petal.title (optional)
@@ -189,10 +189,10 @@ impl Petal for Msi {
             .cloned()
             .unwrap_or(String::from("1252"))
             .parse::<i32>()?;
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
         self.summary = pkg.summary.clone().unwrap_or_default();
 

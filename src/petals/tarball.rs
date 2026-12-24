@@ -38,9 +38,9 @@ impl Petal for Tarball {
     /// * pkg.filename (optional)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"xz"`)
-    /// * pkg.petal.copyright (default `""`)
+    /// * pkg.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
-    /// * pkg.petal.license (SPDX license expression, default `""`)
+    /// * pkg.license (SPDX license expression, default `""`)
     /// * pkg.rev (default `""`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
@@ -89,7 +89,7 @@ impl Petal for Tarball {
         };
 
         self.compressor = compressor;
-        self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.copyright = pkg.copyright.clone().unwrap_or_default();
         self.base_dir = chiri
             .artifacts
             .clone()
@@ -98,7 +98,7 @@ impl Petal for Tarball {
         self.chipset = pkg.chipset.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
-        self.license = petal.get("license").cloned().unwrap_or_default();
+        self.license = pkg.license.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
         let mut basename = format!("{}-{}", self.name, self.version);
 
