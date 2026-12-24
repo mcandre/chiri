@@ -55,13 +55,13 @@ impl Petal for Msi {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, default `""`)
-    /// * pkg.petal.product_code (required, nonblank)
     /// * pkg.petal.product_language (default `"1033"`)
     /// * pkg.petal.targetdir (default `"SourceDir"`)
     /// * pkg.petal.title (optional)
-    /// * pkg.petal.upgrade_code (required, nonblank)
+    /// * pkg.product_code (required, nonblank)
     /// * pkg.rev (default `""`)
     /// * pkg.summary ( default `""`)
+    /// * pkg.upgrade_code (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -94,6 +94,26 @@ impl Petal for Msi {
         }
 
         self.manufacturer = manufacturer;
+
+        let upgrade_code = pkg.upgrade_code.clone().unwrap_or_default();
+
+        if upgrade_code.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "upgrade_code blank/missing",
+            )));
+        }
+
+        self.upgrade_code = upgrade_code;
+
+        let product_code = pkg.product_code.clone().unwrap_or_default();
+
+        if product_code.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "product_code blank/missing",
+            )));
+        }
+
+        self.product_code = product_code;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -146,26 +166,6 @@ impl Petal for Msi {
         }
 
         self.targetdir = targetdir;
-
-        let product_code = petal.get("product_code").cloned().unwrap_or_default();
-
-        if product_code.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.product_code blank/missing",
-            )));
-        }
-
-        self.product_code = product_code;
-
-        let upgrade_code = petal.get("upgrade_code").cloned().unwrap_or_default();
-
-        if upgrade_code.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.upgrade_code blank/missing",
-            )));
-        }
-
-        self.upgrade_code = upgrade_code;
 
         let product_language = petal
             .get("product_language")

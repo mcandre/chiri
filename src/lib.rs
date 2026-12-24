@@ -107,6 +107,12 @@ pub struct Pkg {
     /// description_locale overrides global description_locale entries.
     pub description_locale: Option<String>,
 
+    /// upgrade_code overrides global upgrade_code entries.
+    pub upgrade_code: Option<String>,
+
+    /// product_code overrides global product_code entries.
+    pub product_code: Option<String>,
+
     /// version overrides global version entries.
     pub version: Option<String>,
 
@@ -190,10 +196,12 @@ impl Pkg {
         merge_opt(&mut self.manufacturer, &chiri.manufacturer);
         merge_opt(&mut self.name, &chiri.name);
         merge_opt(&mut self.permit_package, &chiri.permit_package);
+        merge_opt(&mut self.product_code, &chiri.product_code);
         merge_opt(&mut self.rev, &chiri.rev);
         merge_opt(&mut self.summary, &chiri.summary);
         merge_opt(&mut self.summary_locale, &chiri.summary_locale);
         merge_opt(&mut self.terminal, &chiri.terminal);
+        merge_opt(&mut self.upgrade_code, &chiri.upgrade_code);
         merge_opt(&mut self.version, &chiri.version);
         merge_vec_opt(&mut self.build_dependencies, &chiri.build_dependencies);
         merge_vec_opt(&mut self.categories, &chiri.categories);
@@ -280,6 +288,12 @@ pub struct Chiri {
 
     /// description_locale identifies description language for Solus.
     pub description_locale: Option<String>,
+
+    /// upgrade_code labels Windows product series.
+    pub upgrade_code: Option<String>,
+
+    /// product_code labels Windows product versions.
+    pub product_code: Option<String>,
 
     /// version labels upstream release editions.
     pub version: Option<String>,
