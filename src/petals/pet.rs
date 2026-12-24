@@ -73,6 +73,12 @@ impl Petal for Pet {
             )));
         }
 
+        if name.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "name: invalid content: pipe (|)",
+            )));
+        }
+
         self.name = name;
 
         let version = pkg.version.clone().unwrap_or_default();
@@ -83,7 +89,23 @@ impl Petal for Pet {
             )));
         }
 
+        if version.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "version: invalid content: pipe (|)",
+            )));
+        }
+
         self.version = version;
+
+        let rev = pkg.rev.clone().unwrap_or_default();
+
+        if rev.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "rev: invalid content: pipe (|)",
+            )));
+        }
+
+        self.rev = rev;
 
         let compressor = petal
             .get("compressor")
@@ -97,19 +119,99 @@ impl Petal for Pet {
         }
 
         self.compressor = compressor;
-        self.categories = pkg.categories.clone().unwrap_or_default();
-        self.chipset = pkg.chipset.clone().unwrap_or_default();
-        self.conflicts = pkg.conflicts.clone().unwrap_or_default();
+
+        let categories = pkg.categories.clone().unwrap_or_default();
+
+        if categories.iter().any(|e| e.contains('|')) {
+            return Err(ChiriError::ValidationError(String::from(
+                "categories: invalid content: pipe (|)",
+            )));
+        }
+
+        self.categories = categories;
+
+        let chipset = pkg.chipset.clone().unwrap_or_default();
+
+        if chipset.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "chipset: invalid content: pipe (|)",
+            )));
+        }
+
+        self.chipset = chipset;
+
+        let conflicts = pkg.conflicts.clone().unwrap_or_default();
+
+        if conflicts.iter().any(|e| e.contains('|')) {
+            return Err(ChiriError::ValidationError(String::from(
+                "conflicts: invalid content: pipe (|)",
+            )));
+        }
+
+        self.conflicts = conflicts;
+
+        let dependencies = pkg.dependencies.clone().unwrap_or_default();
+
+        if dependencies.iter().any(|e| e.contains('|')) {
+            return Err(ChiriError::ValidationError(String::from(
+                "dependencies: invalid content: pipe (|)",
+            )));
+        }
+
+        self.dependencies = dependencies;
+
+        let opsys = petal.get("opsys").cloned().unwrap_or(String::from("puppy"));
+
+        if opsys.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.opsys: invalid content: pipe (|)",
+            )));
+        }
+
+        self.opsys = opsys;
+
+        let os_version = petal.get("os_version").cloned().unwrap_or_default();
+
+        if os_version.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.os_version: invalid content: pipe (|)",
+            )));
+        }
+
+        self.os_version = os_version;
+
+        let path = petal.get("path").cloned().unwrap_or_default();
+
+        if path.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.path: invalid content: pipe (|)",
+            )));
+        }
+
+        self.path = path;
+
+        let repo = petal.get("repo").cloned().unwrap_or_default();
+
+        if repo.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.repo: invalid content: pipe (|)",
+            )));
+        }
+
+        self.repo = repo;
+
+        let summary = petal.get("summary").cloned().unwrap_or_default();
+
+        if summary.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.summary: invalid content: pipe (|)",
+            )));
+        }
+
+        self.summary = summary;
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
-        self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
-        self.opsys = petal.get("opsys").cloned().unwrap_or(String::from("puppy"));
-        self.os_version = petal.get("os_version").cloned().unwrap_or_default();
-        self.path = petal.get("path").cloned().unwrap_or_default();
-        self.repo = petal.get("repo").cloned().unwrap_or_default();
-        self.rev = pkg.rev.clone().unwrap_or_default();
-        self.summary = petal.get("summary").cloned().unwrap_or_default();
         self.ts = chiri.now;
 
         let mut base_dir = self.opsys.clone();
