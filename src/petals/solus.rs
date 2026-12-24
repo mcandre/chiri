@@ -88,14 +88,14 @@ impl Petal for Solus {
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
+    /// * pkg.description (required, nonblank)
+    /// * pkg.description_locale (nonblank, default `"en"`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build (nonblank, default `"1"`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.description (required, nonblank)
-    /// * pkg.petal.description_locale (nonblank, default `"en"`)
     /// * pkg.petal.history_xml (file path to a nonempty History XML node, nonblank, default `"history.xml"`). <https://github.com/pisilinux/pisi/blob/main/pisi-spec.dtd>
     /// * pkg.petal.license (whitespace delimited, nonempty)
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
@@ -185,6 +185,26 @@ impl Petal for Solus {
 
         self.summary_locale = summary_locale;
 
+        let description = pkg.description.clone().unwrap_or_default();
+
+        if description.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "description blank/missing",
+            )));
+        }
+
+        self.description = description;
+
+        let description_locale = pkg.description_locale.clone().unwrap_or(String::from("en"));
+
+        if description_locale.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "description_locale blank",
+            )));
+        }
+
+        self.description_locale = description_locale;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -214,29 +234,6 @@ impl Petal for Solus {
         }
 
         self.build = build;
-
-        let description = petal.get("description").cloned().unwrap_or_default();
-
-        if description.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.description blank/missing",
-            )));
-        }
-
-        self.description = description;
-
-        let description_locale = petal
-            .get("description_locale")
-            .cloned()
-            .unwrap_or(String::from("en"));
-
-        if description_locale.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.description_locale blank",
-            )));
-        }
-
-        self.description_locale = description_locale;
 
         let categories = pkg.categories.clone().unwrap_or_default();
 

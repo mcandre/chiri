@@ -47,18 +47,18 @@ impl Petal for Dragonfly {
     /// * pkg.base_dir (optional)
     /// * pkg.chipset (required, nonblank)
     /// * pkg.dependencies (default `[]`)
+    /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
-    /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
-    /// * pkg.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -92,6 +92,16 @@ impl Petal for Dragonfly {
 
         self.summary = summary;
 
+        let description = pkg.description.clone().unwrap_or_default();
+
+        if description.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "description blank/missing",
+            )));
+        }
+
+        self.description = description;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -101,16 +111,6 @@ impl Petal for Dragonfly {
         }
 
         self.version = version;
-
-        let description = petal.get("description").cloned().unwrap_or_default();
-
-        if description.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.description blank/missing",
-            )));
-        }
-
-        self.description = description;
 
         let chipset = pkg.chipset.clone().unwrap_or_default();
 

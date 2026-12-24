@@ -65,7 +65,7 @@ impl Petal for Void {
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.changelog (default `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.description (default `""`)
+    /// * pkg.description (default `""`)
     /// * pkg.petal.license (SPDX, default `""`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.originrevisions (default `""`)
@@ -135,7 +135,7 @@ impl Petal for Void {
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
-        self.description = petal.get("description").cloned().unwrap_or_default();
+        self.description = pkg.description.clone().unwrap_or_default();
         self.dest = pkg
             .dest
             .clone()

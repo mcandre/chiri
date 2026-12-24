@@ -61,6 +61,7 @@ impl Petal for NetBSD {
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
+    /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
@@ -68,7 +69,6 @@ impl Petal for NetBSD {
     /// * pkg.petal.build_date (POSIX strftime, default `""`)
     /// * pkg.petal.compressor (default `"gzip"`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.description (required, nonblank)
     /// * pkg.petal.license (NetBSD format, default `""`)
     /// * pkg.petal.opsys (required, nonblank)
     /// * pkg.petal.os_version (required, nonblank)
@@ -106,6 +106,16 @@ impl Petal for NetBSD {
 
         self.summary = summary;
 
+        let description = pkg.description.clone().unwrap_or_default();
+
+        if description.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "description blank/missing",
+            )));
+        }
+
+        self.description = description;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -125,16 +135,6 @@ impl Petal for NetBSD {
         }
 
         self.categories = categories;
-
-        let description = petal.get("description").cloned().unwrap_or_default();
-
-        if description.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.description blank/missing",
-            )));
-        }
-
-        self.description = description;
 
         let opsys = petal.get("opsys").cloned().unwrap_or_default();
 

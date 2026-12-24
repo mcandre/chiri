@@ -98,6 +98,12 @@ pub struct Pkg {
     /// summary_locale overrides global summary_locale entries.
     pub summary_locale: Option<String>,
 
+    /// description overrides global description entries.
+    pub description: Option<String>,
+
+    /// description_locale overrides global description_locale entries.
+    pub description_locale: Option<String>,
+
     /// version overrides global version entries.
     pub version: Option<String>,
 
@@ -173,6 +179,8 @@ impl Pkg {
         merge_map_opt(&mut self.petal, &chiri.petal);
         merge_opt(&mut self.base_dir, &chiri.base_dir);
         merge_opt(&mut self.chipset, &chiri.chipset);
+        merge_opt(&mut self.description, &chiri.description);
+        merge_opt(&mut self.description_locale, &chiri.description_locale);
         merge_opt(&mut self.filename, &chiri.filename);
         merge_opt(&mut self.identifier, &chiri.identifier);
         merge_opt(&mut self.maintainer, &chiri.maintainer);
@@ -254,11 +262,17 @@ pub struct Chiri {
     /// maintainer updates packages.
     pub maintainer: Option<String>,
 
-    /// summary provides a brief product description.
+    /// summary provides a very brief product tag line.
     pub summary: Option<String>,
 
-    /// summary_locale identifies summary language.
+    /// summary_locale identifies summary language for Solus.
     pub summary_locale: Option<String>,
+
+    /// description provides a concise product synopsis.
+    pub description: Option<String>,
+
+    /// description_locale identifies description language for Solus.
+    pub description_locale: Option<String>,
 
     /// version labels upstream release editions.
     pub version: Option<String>,

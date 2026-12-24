@@ -4,12 +4,12 @@ name = "raygun"
 identifier = "test.mars.raygun"
 maintainer = "Marvin the Martian <marvin@mars.test>"
 summary = "Space modulator"
+description = "Illudium Q-36 explosive space modulator"
 version = "0.0.1"
 rev = "1"
 
 [petal]
 manufacturer = "Mars Corp"
-description = "Illudium Q-36 explosive space modulator"
 product_code = "42079DFF-30BD-4F2A-9A76-BBA25B10E17A"
 upgrade_code = "69F159AD-CE9C-4EE8-A25D-BB4E8A226D73"
 copyright = "Copyright (C) 1948 Marvin the Martian"

@@ -61,12 +61,12 @@ impl Petal for Rpm {
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
+    /// * pkg.description (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.petal.description (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.manufacturer (default `""`)
@@ -133,7 +133,7 @@ impl Petal for Rpm {
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
-        self.description = petal.get("description").cloned().unwrap_or_default();
+        self.description = pkg.description.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
