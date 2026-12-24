@@ -26,8 +26,6 @@ cargo install chiri
 
 Register `~/.cargo/bin` to `PATH` environment variable.
 
-For details on tuning chiri, see [CONFIGURATION](CONFIGURATION.md).
-
 For details on building from source, see [DEVELOPMENT](DEVELOPMENT.md).
 
 # TIPS

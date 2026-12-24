@@ -10,6 +10,7 @@ pub mod macos;
 pub mod msi;
 pub mod netbsd;
 pub mod openbsd;
+pub mod pet;
 pub mod rpm;
 pub mod slackware;
 pub mod solus;

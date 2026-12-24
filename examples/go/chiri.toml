@@ -296,6 +296,32 @@ dest."bin" = "bin/openbsd/arm64"
 dest."share/raygun/raygun.png" = "raygun.png"
 
 [[pkg]]
+kind = "pet"
+categories = [
+    "Science",
+    "Utility",
+]
+chipset = "x86_64"
+# dependencies = [
+#     "bash&ge5",
+#     "curl&ge8",
+# ]
+dest."usr/bin" = "bin/linux/amd64"
+
+[[pkg]]
+kind = "pet"
+categories = [
+    "Science",
+    "Utility",
+]
+chipset = "aarch64"
+# dependencies = [
+#     "bash&ge5",
+#     "curl&ge8",
+# ]
+dest."usr/bin" = "bin/linux/arm64"
+
+[[pkg]]
 kind = "rpm"
 chipset = "x86_64"
 # petal.dist = "fc40"

@@ -213,6 +213,32 @@ petal.license="0bsd OR mit"
 dest."bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-netbsd"
 
 [[pkg]]
+kind = "pet"
+categories = [
+    "Science",
+    "Utility",
+]
+chipset = "x86_64"
+# dependencies = [
+#     "bash&ge5",
+#     "curl&ge8",
+# ]
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
+
+[[pkg]]
+kind = "pet"
+categories = [
+    "Science",
+    "Utility",
+]
+chipset = "aarch64"
+# dependencies = [
+#     "bash&ge5",
+#     "curl&ge8",
+# ]
+dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"
+
+[[pkg]]
 kind = "rpm"
 chipset = "x86_64"
 # petal.dist = "fc40"

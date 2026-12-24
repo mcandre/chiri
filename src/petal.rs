@@ -105,6 +105,9 @@ petal_kinds! {
     /// OpenBSD builds OpenBSD family packages.
     OpenBSD(petals::openbsd::OpenBSD),
 
+    /// Pet builds Puppy Linux family packages.
+    Pet(petals::pet::Pet),
+
     /// Rpm builds RHEL family packages.
     Rpm(petals::rpm::Rpm),
 

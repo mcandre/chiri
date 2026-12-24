@@ -213,6 +213,20 @@ dest."bin" = "bin"
 dest."share/raygun/raygun.png" = "raygun.png"
 
 [[pkg]]
+kind = "pet"
+categories = [
+    "Science",
+    "Utility",
+]
+# chipset = "x86_64"
+chipset = "noarch"
+# dependencies = [
+#     "bash&ge5",
+#     "curl&ge8",
+# ]
+dest."usr/bin" = "bin"
+
+[[pkg]]
 kind = "rpm"
 # chipset = "x86_64"
 chipset = "noarch"

@@ -114,9 +114,7 @@ impl Petal for Slackware {
         }
 
         let suffix = match compressor.as_str() {
-            "bzip2" => "tbz",
             "gzip" => "tgz",
-            "lzma" => "tlz",
             "xz" => "txz",
             _ => {
                 return Err(ChiriError::ValidationError(format!(
