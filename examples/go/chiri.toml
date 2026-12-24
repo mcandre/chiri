@@ -1,11 +1,11 @@
 # debug = true
 
 name = "raygun"
+identifier = "test.mars.raygun"
 version = "0.0.1"
 rev = "1"
 
 [petal]
-identifier = "test.mars.raygun"
 maintainer = "Marvin the Martian <marvin@mars.test>"
 manufacturer = "Mars Corp"
 summary = "Space modulator"

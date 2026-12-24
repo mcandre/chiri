@@ -58,6 +58,9 @@ pub struct Pkg {
     /// name overrides global name entries.
     pub name: Option<String>,
 
+    /// identifier overrides global identifier entries.
+    pub identifier: Option<String>,
+
     /// version overrides global version entries.
     pub version: Option<String>,
 
@@ -176,6 +179,9 @@ pub struct Chiri {
 
     /// name labels packages.
     pub name: Option<String>,
+
+    /// identifier uniquely labels packages.
+    pub identifier: Option<String>,
 
     /// version labels upstream release editions.
     pub version: Option<String>,
@@ -339,6 +345,7 @@ impl Chiri {
             let conflicts2 = pkg.conflicts.clone().or(self.conflicts.clone());
             let dependencies2 = pkg.dependencies.clone().or(self.dependencies.clone());
             let filename2 = pkg.filename.clone().or(self.filename.clone());
+            let identifier2 = pkg.identifier.clone().or(self.identifier.clone());
             let languages2 = pkg.languages.clone().or(self.languages.clone());
             let libs2 = pkg.libs.clone().or(self.libs.clone());
             let name2 = pkg.name.clone().or(self.name.clone());
@@ -363,6 +370,7 @@ impl Chiri {
             pkg2.dependencies = dependencies2;
             pkg2.dest = Some(dest2);
             pkg2.filename = filename2;
+            pkg2.identifier = identifier2;
             pkg2.languages = languages2;
             pkg2.libs = libs2;
             pkg2.name = name2;

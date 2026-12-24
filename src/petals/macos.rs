@@ -171,12 +171,12 @@ impl Petal for MacOS {
     /// * pkg.chipset (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.identifier (required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.gid (optional)
     /// * pkg.petal.gname (optional)
-    /// * pkg.petal.identifier (required, nonblank)
     /// * pkg.petal.license (SPDX license expression, default `""`)
     /// * pkg.petal.uid (optional)
     /// * pkg.petal.uname (optional)
@@ -194,6 +194,16 @@ impl Petal for MacOS {
 
         self.name = name;
 
+        let identifier = pkg.identifier.clone().unwrap_or_default();
+
+        if identifier.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "petal.identifier blank/missing",
+            )));
+        }
+
+        self.identifier = identifier;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -203,16 +213,6 @@ impl Petal for MacOS {
         }
 
         self.version = version;
-
-        let identifier = petal.get("identifier").cloned().unwrap_or_default();
-
-        if identifier.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.identifier blank/missing",
-            )));
-        }
-
-        self.identifier = identifier;
 
         if let Some(e) = petal.get("uid") {
             self.uid = Some(e.parse()?);
