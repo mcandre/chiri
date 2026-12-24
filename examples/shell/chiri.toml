@@ -45,13 +45,13 @@ categories = [
 ]
 filename = "raygun-x86_64.AppImage"
 chipset = "x86_64"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
+dest."usr/bin" = "bin"
 petal.runtime = ".runtimes/runtime-x86_64"
 # petal.dist = "bash4"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
-dest."AppRun" = "AppDir/AppRun"
-dest."usr" = "AppDir/usr"
-dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "appimage"
@@ -62,13 +62,13 @@ categories = [
 ]
 filename = "raygun-aarch64.AppImage"
 chipset = "aarch64"
+dest."AppRun" = "AppDir/AppRun"
+dest."usr" = "AppDir/usr"
+dest."usr/bin" = "bin"
 petal.runtime = ".runtimes/runtime-aarch64"
 # petal.dist = "bash4"
 petal.executable = "usr/bin/raygun"
 petal.icon = "raygun.png"
-dest."AppRun" = "AppDir/AppRun"
-dest."usr" = "AppDir/usr"
-dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "arch"
@@ -84,9 +84,9 @@ dest."usr/bin" = "bin"
 kind = "crux"
 # chipset = "x86_64"
 chipset = "noarch"
+dest."usr/bin" = "bin"
 # petal.opsys = "toybox"
 # petal.os_version = "0.8"
-dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "deb"
@@ -101,96 +101,91 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "dragonfly"
+license="0BSD,MIT"
+license_logic = "or"
 chipset = "dragonfly:*"
-petal.origin = "local/raygun"
-petal.license="0BSD,MIT"
-petal.license_logic = "or"
 # dependencies = [
 #     "bash: { origin: \"shells/bash\" }",
 # ]
 dest."usr/local/bin" = "bin"
+petal.origin = "local/raygun"
 
 [[pkg]]
 kind = "freebsd"
+license = "0BSD,MIT"
+license_logic = "or"
 # base_dir = "freebsd"
 # chipset = "freebsd:*:amd64"
 chipset = "freebsd:*"
-petal.origin = "local/raygun"
-petal.license = "0BSD,MIT"
-petal.license_logic = "or"
-# petal.prefix = "/usr/local"
 # dependencies = [
 #     "bash@: { origin: \"shells/bash\" }",
 # ]
 dest."usr/local/bin" = "bin"
+petal.origin = "local/raygun"
+# petal.prefix = "/usr/local"
 
 [[pkg]]
 kind = "macos"
 chipset = "universal"
+dest."usr/local/bin" = "bin"
+# dest."Applications/raygun.app" = "raygun.app"
 # petal.dist = "macos26"
 #
 # petal.uid = "501"
 # petal.gid = "20"
 # petal.gname = "staff"
-# dest."Applications/raygun.app" = "raygun.app"
-#
-# petal.uid = "0"
-# petal.gid = "0"
-# petal.uname = "root"
-# petal.gname = "wheel"
-dest."usr/local/bin" = "bin"
 
 [[pkg]]
 kind = "msi"
 chipset = "x64"
-# petal.dist = "win11"
 dest."bin" = "bin-win"
+# petal.dist = "win11"
 
 [[pkg]]
 kind = "msi"
 chipset = "Arm64"
-# petal.dist = "win11"
 dest."bin" = "bin-win"
+# petal.dist = "win11"
 
 [[pkg]]
 kind = "netbsd"
+license="0bsd OR mit"
 pkgpaths = ["science/raygun"]
 categories = [
     "misc",
     "science",
 ]
 chipset = "x86_64"
-petal.opsys = "NetBSD"
-petal.os_version = "11.0"
-# petal.opsys = "Minix"
-# petal.os_version = "3.0.0"
-petal.license="0bsd OR mit"
-# petal.pkg_localbase = "/usr/pkg"
 # dependencies = [
 #     "bash>=5",
 #     "curl>=8",
 # ]
 dest."bin" = "bin"
+petal.opsys = "NetBSD"
+petal.os_version = "11.0"
+# petal.opsys = "Minix"
+# petal.os_version = "3.0.0"
+# petal.pkg_localbase = "/usr/pkg"
 
 [[pkg]]
 kind = "netbsd"
+license="0bsd OR mit"
 pkgpaths = ["science/raygun"]
 categories = [
     "misc",
     "science",
 ]
 chipset = "aarch64"
-petal.opsys = "NetBSD"
-petal.os_version = "11.0"
-# petal.opsys = "Minix"
-# petal.os_version = "3.0.0"
-petal.license="0bsd OR mit"
-# petal.pkg_localbase = "/usr/pkg"
 # dependencies = [
 #     "bash>=5",
 #     "curl>=8",
 # ]
 dest."bin" = "bin"
+petal.opsys = "NetBSD"
+petal.os_version = "11.0"
+# petal.opsys = "Minix"
+# petal.os_version = "3.0.0"
+# petal.pkg_localbase = "/usr/pkg"
 
 [[pkg]]
 kind = "openbsd"
@@ -200,11 +195,6 @@ pkgpaths = [
     "misc/raygun",
 ]
 chipset = "*"
-petal.opsys = "OpenBSD"
-petal.os_version = "8.0"
-# petal.opsys = "SecBSD"
-# petal.os_version = "2.0"
-# petal.pkg_localbase = "/usr/local"
 # libs = [
 #     "devel/pcre2",
 # ]
@@ -218,6 +208,11 @@ removable_dirs = [
 # ]
 dest."bin" = "bin"
 dest."share/raygun/raygun.png" = "raygun.png"
+petal.opsys = "OpenBSD"
+petal.os_version = "8.0"
+# petal.opsys = "SecBSD"
+# petal.os_version = "2.0"
+# petal.pkg_localbase = "/usr/local"
 
 [[pkg]]
 kind = "pet"
@@ -237,25 +232,25 @@ dest."usr/bin" = "bin"
 kind = "rpm"
 # chipset = "x86_64"
 chipset = "noarch"
-# Fedora
-petal.dist = "fc"
 # dependencies = [
 #     "bash@5",
 #     "curl@8",
 # ]
 dest."usr/bin" = "bin"
+# Fedora
+petal.dist = "fc"
 
 [[pkg]]
 kind = "rpm"
 # chipset = "i686"
 chipset = "noarch"
-# OS/2 Warp
-petal.dist = "oc00"
 # dependencies = [
 #     "bash@5",
 #     "curl@8",
 # ]
 dest."usr/bin" = "bin-win"
+# OS/2 Warp
+petal.dist = "oc00"
 
 [[pkg]]
 kind = "slackware"
@@ -269,6 +264,10 @@ dest."usr/bin" = "bin"
 
 [[pkg]]
 kind = "solus"
+license = """
+    0BSD
+    MIT
+"""
 categories = ["security"]
 # history_xml = "history.xml"
 chipset = "x86_64"
@@ -278,12 +277,8 @@ chipset = "x86_64"
 # replaces = [
 #     "trident",
 # ]
-petal.license = """
-    0BSD
-    MIT
-"""
-# petal.origin = "raygun"
 dest."usr/bin" = "bin"
+# petal.origin = "raygun"
 
 [[pkg]]
 kind = "tarball"
@@ -296,7 +291,6 @@ kind = "void"
 # base_dir = "neko-void"
 # chipset = "x86_64"
 chipset = "noarch"
-petal.sourcepkg = "raygun"
 # dependencies = [
 #     "bash>=5",
 #     "curl>=8",
@@ -305,3 +299,4 @@ petal.sourcepkg = "raygun"
 #     "libm.so.6",
 # ]
 dest."usr/bin" = "bin"
+petal.sourcepkg = "raygun"

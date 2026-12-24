@@ -95,6 +95,9 @@ pub struct Pkg {
     /// license overrides global license entries.
     pub license: Option<String>,
 
+    /// license_logic overrides global license_logic entries.
+    pub license_logic: Option<String>,
+
     /// maintainer overrides global maintainer entries.
     pub maintainer: Option<String>,
 
@@ -204,6 +207,7 @@ impl Pkg {
         merge_opt(&mut self.homepage, &chiri.homepage);
         merge_opt(&mut self.identifier, &chiri.identifier);
         merge_opt(&mut self.license, &chiri.license);
+        merge_opt(&mut self.license_logic, &chiri.license_logic);
         merge_opt(&mut self.maintainer, &chiri.maintainer);
         merge_opt(&mut self.manufacturer, &chiri.manufacturer);
         merge_opt(&mut self.name, &chiri.name);
@@ -288,6 +292,9 @@ pub struct Chiri {
 
     /// license indicates EULA(s).
     pub license: Option<String>,
+
+    /// license_logic indicates a FreeBSD style grammatical conjunction for multiple EULAs.
+    pub license_logic: Option<String>,
 
     /// maintainer updates applications.
     pub maintainer: Option<String>,

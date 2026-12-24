@@ -50,10 +50,10 @@ impl Petal for FreeBSD {
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
     /// * pkg.homepage (default `""`)
+    /// * pkg.license (comma delimited, default `""`)
+    /// * pkg.license_logic ("single", "and", "or", default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
-    /// * pkg.petal.license (comma delimited, default `""`)
-    /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
     /// * pkg.rev (default `""`)
@@ -159,19 +159,19 @@ impl Petal for FreeBSD {
 
         self.prefix = prefix;
 
-        let licenses: Vec<String> = petal
-            .get("license")
-            .cloned()
+        let licenses: Vec<String> = pkg
+            .license
+            .clone()
             .unwrap_or_default()
             .split(',')
             .filter(|e| !e.is_empty())
             .map(|e| e.to_string())
             .collect();
-        let license_logic = petal.get("license_logic").cloned().unwrap_or_default();
+        let license_logic = pkg.license_logic.clone().unwrap_or_default();
 
         if licenses.len() > 1 && (license_logic.is_empty() || license_logic == "single") {
             return Err(ChiriError::ValidationError(String::from(
-                "clarify petal.license_logic (e.g. \"and\", \"or\"), when using multiple licenses",
+                "clarify license_logic (e.g. \"and\", \"or\"), when using multiple licenses",
             )));
         }
 
