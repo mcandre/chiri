@@ -29,6 +29,7 @@ pub struct Dragonfly {
     description: String,
     dest: BTreeMap<String, String>,
     filename: String,
+    homepage: String,
     license_logic: String,
     licenses: Vec<String>,
     maintainer: String,
@@ -37,7 +38,6 @@ pub struct Dragonfly {
     prefix: String,
     rev: String,
     summary: String,
-    url: String,
     version: String,
 }
 
@@ -50,13 +50,13 @@ impl Petal for Dragonfly {
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.license (comma delimited, default `""`)
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
     /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
@@ -191,8 +191,8 @@ impl Petal for Dragonfly {
             .into_iter()
             .map(|(target, source)| (format!("/{}", target.trim_start_matches('/')), source))
             .collect::<BTreeMap<String, String>>();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
         let mut artifacts_root = self.chipset_distro.clone();
 
         if self.chipset_version != "*" {
@@ -391,8 +391,8 @@ impl Petal for Dragonfly {
         manifest.push_str(&format!("{}\n", checksums_multiline));
         manifest.push_str("}\n");
 
-        if !self.url.is_empty() {
-            manifest.push_str(&format!("www: {}\n", self.url));
+        if !self.homepage.is_empty() {
+            manifest.push_str(&format!("www: {}\n", self.homepage));
         }
 
         let manifest_bytes = manifest.as_bytes();

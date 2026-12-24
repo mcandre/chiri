@@ -24,12 +24,12 @@ pub struct Slackware {
     dest: BTreeMap<String, String>,
     dist: String,
     filename: String,
+    homepage: String,
     license: String,
     name: String,
     rev: String,
     summary: String,
     ts: Option<time::SystemTime>,
-    url: String,
     version: String,
 }
 
@@ -41,12 +41,12 @@ impl Petal for Slackware {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"xz"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
@@ -133,9 +133,9 @@ impl Petal for Slackware {
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.ts = chiri.now;
-        self.url = petal.get("url").cloned().unwrap_or_default();
 
         let mut basename = format!(
             "{}-{}-{}-{}",
@@ -197,7 +197,7 @@ impl Petal for Slackware {
 
         let mut slack_desc = format!("{}: {}\n", self.name, self.name);
         slack_desc.push_str(&format!("{}: {}\n", self.name, self.summary));
-        slack_desc.push_str(&format!("{}: {}\n", self.name, self.url));
+        slack_desc.push_str(&format!("{}: {}\n", self.name, self.homepage));
         slack_desc.push_str(&format!("{}:\n", self.name));
         slack_desc.push_str(&format!(
             "{}: Dependencies {}\n",

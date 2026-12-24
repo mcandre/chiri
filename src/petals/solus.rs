@@ -64,6 +64,7 @@ pub struct Solus {
     dest: BTreeMap<String, String>,
     filename: String,
     history_xml: String,
+    homepage: String,
     licenses: Vec<String>,
     maintainer_email: String,
     maintainer_name: String,
@@ -75,7 +76,6 @@ pub struct Solus {
     rev: String,
     summary: String,
     summary_locale: String,
-    url: String,
     version: String,
 }
 
@@ -92,6 +92,7 @@ impl Petal for Solus {
     /// * pkg.description_locale (nonblank, default `"en"`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build (nonblank, default `"1"`)
@@ -101,7 +102,6 @@ impl Petal for Solus {
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
     /// * pkg.petal.origin (nonblank, default `<pkg.name>`)
     /// * pkg.petal.os_version (nonblank, default `"1"`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.summary (required, nonblank)
@@ -362,8 +362,8 @@ impl Petal for Solus {
             "{}-{}-{}-{}-{}.eopkg",
             self.name, self.version, self.rev, self.build, self.chipset,
         ));
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.replaces = pkg.replaces.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
 
         Ok(())
     }
@@ -475,8 +475,8 @@ impl Petal for Solus {
         metadata_xml.push_str("\t<Source>\n");
         metadata_xml.push_str(&format!("\t\t<Name>{}</Name>\n", self.origin));
 
-        if !self.url.is_empty() {
-            metadata_xml.push_str(&format!("\t\t<Homepage>{}</Homepage>\n", self.url));
+        if !self.homepage.is_empty() {
+            metadata_xml.push_str(&format!("\t\t<Homepage>{}</Homepage>\n", self.homepage));
         }
 
         metadata_xml.push_str("\t\t<Packager>\n");
@@ -551,8 +551,8 @@ impl Petal for Solus {
         metadata_xml.push_str("\t\t<Source>\n");
         metadata_xml.push_str(&format!("\t\t\t<Name>{}</Name>\n", self.origin));
 
-        if !self.url.is_empty() {
-            metadata_xml.push_str(&format!("\t\t\t<Homepage>{}</Homepage>\n", self.url));
+        if !self.homepage.is_empty() {
+            metadata_xml.push_str(&format!("\t\t\t<Homepage>{}</Homepage>\n", self.homepage));
         }
 
         metadata_xml.push_str("\t\t\t<Packager>\n");

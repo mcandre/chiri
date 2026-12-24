@@ -22,13 +22,13 @@ pub struct Rpm {
     dest: BTreeMap<String, String>,
     dist: String,
     filename: String,
+    homepage: String,
     license: String,
     maintainer: String,
     manufacturer: String,
     name: String,
     rev: String,
     summary: String,
-    url: String,
     version: String,
 }
 
@@ -64,13 +64,13 @@ impl Petal for Rpm {
     /// * pkg.description (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.manufacturer (default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
     /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
@@ -136,10 +136,10 @@ impl Petal for Rpm {
         self.description = pkg.description.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.dist = petal.get("dist").cloned().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.manufacturer = pkg.manufacturer.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
         let mut basename = format!("{}-{}", self.name, self.version);
 
         if !self.rev.is_empty() {
@@ -177,7 +177,7 @@ impl Petal for Rpm {
         let maintainer = self.maintainer.clone();
         let manufacturer = self.manufacturer.clone();
         let rev = self.rev.clone();
-        let url = self.url.clone();
+        let homepage = self.homepage.clone();
 
         //
         // Generate RPM
@@ -231,8 +231,8 @@ impl Petal for Rpm {
             rpm_pkg.packager(maintainer);
         }
 
-        if !url.is_empty() {
-            rpm_pkg.url(url);
+        if !homepage.is_empty() {
+            rpm_pkg.url(homepage);
         }
 
         if !manufacturer.is_empty() {

@@ -24,12 +24,12 @@ pub struct Deb {
     description: String,
     dest: BTreeMap<String, String>,
     filename: String,
+    homepage: String,
     license: String,
     maintainer: String,
     name: String,
     priority: String,
     rev: String,
-    url: String,
     version: String,
 }
 
@@ -42,12 +42,12 @@ impl Petal for Deb {
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, required, nonblank)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.copyright (required, nonblank)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.priority (default `"optional"`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
@@ -141,8 +141,8 @@ impl Petal for Deb {
             .join(pkg.base_dir.clone().unwrap_or(String::from("deb")));
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
         let mut basename = format!("{}_{}", self.name, self.version);
 
         if !self.rev.is_empty() {
@@ -204,8 +204,8 @@ impl Petal for Deb {
             control.push_str(&format!("Depends: {}\n", self.dependencies.join(",")));
         }
 
-        if !self.url.is_empty() {
-            control.push_str(&format!("Homepage: {}\n", self.url));
+        if !self.homepage.is_empty() {
+            control.push_str(&format!("Homepage: {}\n", self.homepage));
         }
 
         let control_bytes = control.as_bytes();

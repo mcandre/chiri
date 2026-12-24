@@ -47,7 +47,7 @@ pub struct Void {
     pkg_options: Vec<String>,
     rev: String,
     summary: String,
-    url: String,
+    homepage: String,
     version: String,
 }
 
@@ -58,19 +58,19 @@ impl Petal for Void {
     /// * pkg.chipset (required, nonblank)
     /// * pkg.conflicts (default `[]`)
     /// * pkg.dependencies (default `[]`)
+    /// * pkg.description (default `""`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.libs (default `[]`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.changelog (default `""`)
     /// * pkg.petal.copyright (default `""`)
-    /// * pkg.description (default `""`)
     /// * pkg.petal.license (SPDX, default `""`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.originrevisions (default `""`)
     /// * pkg.petal.originversion (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.pkg_options (default `[]`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.summary (required, nonblank)
@@ -147,6 +147,7 @@ impl Petal for Void {
             "{}-{}_{}.{}.xbps",
             self.name, self.version, self.rev, self.chipset
         ));
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.libs = pkg.libs.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
@@ -154,7 +155,6 @@ impl Petal for Void {
         self.originrevisions = petal.get("originrevisions").cloned().unwrap_or_default();
         self.originversion = petal.get("originversion").cloned().unwrap_or_default();
         self.pkg_options = pkg.pkg_options.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
 
         Ok(())
     }
@@ -296,11 +296,11 @@ impl Petal for Void {
             props_plist.push_str("\t</array>\n");
         }
 
-        if !self.url.is_empty() {
+        if !self.homepage.is_empty() {
             props_plist.push_str("\t<key>homepage</key>\n");
             props_plist.push_str(&format!(
                 "\t<string>{}</string>\n",
-                html_escape::encode_text(&self.url)
+                html_escape::encode_text(&self.homepage)
             ));
         }
 

@@ -47,7 +47,7 @@ pub struct NetBSD {
     summary: String,
     supersedes: Vec<String>,
     ts: Option<time::SystemTime>,
-    url: String,
+    homepage: String,
     version: String,
 }
 
@@ -64,6 +64,7 @@ impl Petal for NetBSD {
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.build_date (POSIX strftime, default `""`)
@@ -76,7 +77,6 @@ impl Petal for NetBSD {
     /// * pkg.petal.pkgpath (required, nonblank)
     /// * pkg.petal.pkgtools_version (Basic ISO Date, nonblank, default `"20250417"`)
     /// * pkg.petal.prev_pkgpath (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.pkg_options (default `[]`)
     /// * pkg.provides (default `[]`)
     /// * pkg.requires (default `[]`)
@@ -201,8 +201,8 @@ impl Petal for NetBSD {
         }
 
         self.compressor = compressor;
-
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.pkg_localbase = petal
@@ -210,7 +210,6 @@ impl Petal for NetBSD {
             .cloned()
             .unwrap_or(String::from("/usr/pkg"));
         self.rev = pkg.rev.clone().unwrap_or_default();
-        self.url = petal.get("url").cloned().unwrap_or_default();
         self.conflicts = pkg.conflicts.clone().unwrap_or_default();
         self.pkg_options = pkg.pkg_options.clone().unwrap_or_default();
         self.prev_pkgpath = petal.get("prev_pkgpath").cloned().unwrap_or_default();
@@ -441,8 +440,8 @@ impl Petal for NetBSD {
             build_info.push_str(&format!("@pkgcfl {conflict}\n"));
         }
 
-        if !self.url.is_empty() {
-            build_info.push_str(&format!("HOMEPAGE={}\n", self.url));
+        if !self.homepage.is_empty() {
+            build_info.push_str(&format!("HOMEPAGE={}\n", self.homepage));
         }
 
         build_info.push_str(&format!("LICENSE={}\n", self.license));

@@ -31,6 +31,7 @@ pub struct OpenBSD {
     filename: String,
     flavors: String,
     global_version: String,
+    homepage: String,
     libs: Vec<String>,
     license: String,
     maintainer: String,
@@ -45,7 +46,6 @@ pub struct OpenBSD {
     stem: String,
     summary: String,
     ts: Option<time::SystemTime>,
-    url: String,
     version: String,
 }
 
@@ -59,6 +59,7 @@ impl Petal for OpenBSD {
     /// * pkg.description (required, nonblank)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.libs (default `[]`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
@@ -73,7 +74,6 @@ impl Petal for OpenBSD {
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
     /// * pkg.petal.pkgpath (required, nonempty)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.removable_dirs (default `[]`)
     /// * pkg.rev (default `""`)
     /// * pkg.summary (required, nonblank)
@@ -191,6 +191,7 @@ impl Petal for OpenBSD {
             .collect::<BTreeMap<String, String>>();
         self.epoch = petal.get("epoch").cloned().unwrap_or_default();
         self.flavors = petal.get("flavors").cloned().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default();
         self.os_version = petal.get("os_version").cloned().unwrap_or_default();
@@ -210,7 +211,6 @@ impl Petal for OpenBSD {
             .collect();
         self.rev = pkg.rev.clone().unwrap_or_default();
         self.ts = chiri.now;
-        self.url = petal.get("url").cloned().unwrap_or_default();
         self.libs = pkg.libs.clone().unwrap_or_default();
         let opsys_lower = self.opsys.to_lowercase();
         let mut artifacts_root = opsys_lower;
@@ -338,8 +338,8 @@ impl Petal for OpenBSD {
             desc.push_str(&format!("Maintainer: {}\n", self.maintainer));
         }
 
-        if !self.url.is_empty() {
-            desc.push_str(&format!("WWW: {}\n", self.url));
+        if !self.homepage.is_empty() {
+            desc.push_str(&format!("WWW: {}\n", self.homepage));
         }
 
         if !self.copyright.is_empty() {

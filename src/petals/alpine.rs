@@ -175,6 +175,7 @@ pub struct Alpine {
     dest: BTreeMap<String, String>,
     epoch: String,
     filename: String,
+    homepage: String,
     license: String,
     maintainer: String,
     name: String,
@@ -185,7 +186,6 @@ pub struct Alpine {
     rev: String,
     summary: String,
     ts: Option<time::SystemTime>,
-    url: String,
     version: String,
 }
 
@@ -198,6 +198,7 @@ impl Petal for Alpine {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.commit (default `""`)
@@ -207,7 +208,6 @@ impl Petal for Alpine {
     /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.provides (default `[]`)
     /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
@@ -288,6 +288,7 @@ impl Petal for Alpine {
             .filename
             .clone()
             .unwrap_or(format!("{}-{}-r{}.apk", self.name, self.version, self.rev));
+        self.homepage = pkg.homepage.clone().unwrap_or_default().to_string();
         self.maintainer = pkg.maintainer.clone().unwrap_or_default().to_string();
         self.origin = petal.get("origin").cloned().unwrap_or_default().to_string();
         self.packager = petal
@@ -299,7 +300,6 @@ impl Petal for Alpine {
         self.replaces = pkg.replaces.clone().unwrap_or_default();
         self.summary = pkg.summary.clone().unwrap_or_default().to_string();
         self.ts = chiri.now;
-        self.url = petal.get("url").cloned().unwrap_or_default().to_string();
 
         Ok(())
     }
@@ -441,8 +441,8 @@ impl Petal for Alpine {
             pkginfo.push_str(&format!("pkgdesc = {}\n", self.summary));
         }
 
-        if !self.url.is_empty() {
-            pkginfo.push_str(&format!("url = {}\n", self.url));
+        if !self.homepage.is_empty() {
+            pkginfo.push_str(&format!("url = {}\n", self.homepage));
         }
 
         pkginfo.push_str(&format!(

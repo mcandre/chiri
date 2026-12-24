@@ -35,6 +35,7 @@ pub struct Arch {
     dest: BTreeMap<String, String>,
     epoch: String,
     filename: String,
+    homepage: String,
     license: String,
     name: String,
     packager: String,
@@ -43,7 +44,6 @@ pub struct Arch {
     rev: String,
     summary: String,
     ts: Option<time::SystemTime>,
-    url: String,
     version: String,
 }
 
@@ -56,13 +56,13 @@ impl Petal for Arch {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.homepage (default `""`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.compressor (default `"zstd"`)
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.epoch (default `""`)
     /// * pkg.petal.license (SPDX license expression, required, nonblank)
     /// * pkg.petal.packager (default `""`)
-    /// * pkg.petal.url (default `""`)
     /// * pkg.provides (default `[]`)
     /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
@@ -154,12 +154,12 @@ impl Petal for Arch {
         self.dependencies = pkg.dependencies.clone().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.epoch = petal.get("epoch").cloned().unwrap_or_default();
+        self.homepage = pkg.homepage.clone().unwrap_or_default();
         self.packager = petal.get("packager").cloned().unwrap_or_default();
         self.provides = pkg.provides.clone().unwrap_or_default();
         self.replaces = pkg.replaces.clone().unwrap_or_default();
         self.summary = pkg.summary.clone().unwrap_or_default();
         self.ts = chiri.now;
-        self.url = petal.get("url").cloned().unwrap_or_default();
         let basename = format!(
             "{}-{}-{}-{}.pkg.tar{}",
             self.name, self.version, self.rev, self.chipset, suffix
@@ -287,8 +287,8 @@ impl Petal for Arch {
             pkginfo.push_str(&format!("pkgdesc = {}\n", self.summary));
         }
 
-        if !self.url.is_empty() {
-            pkginfo.push_str(&format!("url = {}\n", self.url));
+        if !self.homepage.is_empty() {
+            pkginfo.push_str(&format!("url = {}\n", self.homepage));
         }
 
         let ts_epoch = ts.duration_since(time::UNIX_EPOCH)?.as_secs();
