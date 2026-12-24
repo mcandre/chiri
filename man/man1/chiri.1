@@ -40,13 +40,13 @@ configuration syntax.
 .Bd -literal
 name = "raygun"
 maintainer = "Marvin the Martian <marvin@mars.test>"
+summary = "Space modulator"
 version = "0.0.1"
 
 [petal]
 copyright = "Copyright (C) 1948 Marvin the Martian"
 description = "Illudium Q-36 explosive space modulator"
 license = "0BSD"
-summary = "Space modulator"
 
 [[pkg]]
 kind = "deb"
@@ -65,20 +65,20 @@ We declare an application named
 .Ar raygun
 with a
 .Ar maintainer
-and
-.Ar 0.0.1
-release version.
+,
+.Ar summary
+, and release
+.Ar version
+\&.
 .It
-We supply metadata in a
+We supply additional metadata in a
 .Ar petal
 section for
 .Ar copyright
 ,
 .Ar description
-,
-.Ar license
 , and
-.Ar summary
+.Ar license
 for Debian packages.
 .It
 We declare two packages of

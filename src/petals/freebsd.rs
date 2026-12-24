@@ -55,9 +55,9 @@ impl Petal for FreeBSD {
     /// * pkg.petal.license_logic ("single", "and", "or", default `""`)
     /// * pkg.petal.origin (required, nonblank)
     /// * pkg.petal.prefix (default `"/usr/local"`)
-    /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.rev (default `""`)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -81,6 +81,16 @@ impl Petal for FreeBSD {
 
         self.maintainer = maintainer;
 
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -90,16 +100,6 @@ impl Petal for FreeBSD {
         }
 
         self.version = version;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
 
         let description = petal.get("description").cloned().unwrap_or_default();
 

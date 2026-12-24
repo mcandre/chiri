@@ -46,9 +46,9 @@ impl Petal for Slackware {
     /// * pkg.petal.copyright (default `""`)
     /// * pkg.petal.dist (default `""`)
     /// * pkg.petal.license (default `""`)
-    /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.rev (required, nonblank)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -61,6 +61,16 @@ impl Petal for Slackware {
         }
 
         self.name = name;
+
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -91,16 +101,6 @@ impl Petal for Slackware {
         }
 
         self.chipset = chipset;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
 
         let compressor = petal
             .get("compressor")

@@ -76,12 +76,12 @@ impl Petal for NetBSD {
     /// * pkg.petal.pkgpath (required, nonblank)
     /// * pkg.petal.pkgtools_version (Basic ISO Date, nonblank, default `"20250417"`)
     /// * pkg.petal.prev_pkgpath (default `""`)
-    /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.pkg_options (default `[]`)
     /// * pkg.provides (default `[]`)
     /// * pkg.requires (default `[]`)
     /// * pkg.rev (default `""`)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.supersedes (default `[]`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
@@ -95,6 +95,16 @@ impl Petal for NetBSD {
         }
 
         self.name = name;
+
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -115,16 +125,6 @@ impl Petal for NetBSD {
         }
 
         self.categories = categories;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
 
         let description = petal.get("description").cloned().unwrap_or_default();
 

@@ -207,11 +207,11 @@ impl Petal for Alpine {
     /// * pkg.petal.opsys (default `"alpine"`)
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.packager (default `""`)
-    /// * pkg.petal.summary (default `""`)
     /// * pkg.petal.url (default `""`)
     /// * pkg.provides (default `[]`)
     /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
+    /// * pkg.summary (default `""`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -297,11 +297,7 @@ impl Petal for Alpine {
             .to_string();
         self.provides = pkg.provides.clone().unwrap_or_default();
         self.replaces = pkg.replaces.clone().unwrap_or_default();
-        self.summary = petal
-            .get("summary")
-            .cloned()
-            .unwrap_or_default()
-            .to_string();
+        self.summary = pkg.summary.clone().unwrap_or_default().to_string();
         self.ts = chiri.now;
         self.url = petal.get("url").cloned().unwrap_or_default().to_string();
 

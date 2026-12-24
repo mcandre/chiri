@@ -70,10 +70,10 @@ impl Petal for Void {
     /// * pkg.petal.origin (default `""`)
     /// * pkg.petal.originrevisions (default `""`)
     /// * pkg.petal.originversion (default `""`)
-    /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.pkg_options (default `[]`)
     /// * pkg.rev (required, nonblank)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -86,6 +86,16 @@ impl Petal for Void {
         }
 
         self.name = name;
+
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
 
         let version = pkg.version.clone().unwrap_or_default();
 
@@ -106,16 +116,6 @@ impl Petal for Void {
         }
 
         self.rev = rev;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
 
         let chipset = pkg.chipset.clone().unwrap_or_default();
 

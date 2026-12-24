@@ -73,10 +73,10 @@ impl Petal for OpenBSD {
     /// * pkg.petal.os_version (default `""`)
     /// * pkg.petal.pkg_localbase (nonblank, default `"/usr/local"`)
     /// * pkg.petal.pkgpath (required, nonempty)
-    /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.removable_dirs (default `[]`)
     /// * pkg.rev (default `""`)
+    /// * pkg.summary (required, nonblank)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -89,6 +89,16 @@ impl Petal for OpenBSD {
         }
 
         self.name = name;
+
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
 
         let global_version = petal
             .get("global_version")
@@ -112,16 +122,6 @@ impl Petal for OpenBSD {
         }
 
         self.version = version;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
 
         let description = petal.get("description").cloned().unwrap_or_default();
 

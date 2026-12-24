@@ -101,11 +101,11 @@ impl Petal for Solus {
     /// * pkg.petal.opsys (nonblank, default `"Solus"`)
     /// * pkg.petal.origin (nonblank, default `<pkg.name>`)
     /// * pkg.petal.os_version (nonblank, default `"1"`)
-    /// * pkg.petal.summary (required, nonblank)
-    /// * pkg.petal.summary_locale (nonblank, default `"en"`)
     /// * pkg.petal.url (default `""`)
     /// * pkg.replaces (default `[]`)
     /// * pkg.rev (required, nonblank)
+    /// * pkg.summary (required, nonblank)
+    /// * pkg.summary_locale (nonblank, default `"en"`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -165,6 +165,26 @@ impl Petal for Solus {
         self.maintainer_name = maintainer_name;
         self.maintainer_email = maintainer_email;
 
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary blank/missing",
+            )));
+        }
+
+        self.summary = summary;
+
+        let summary_locale = pkg.summary_locale.clone().unwrap_or(String::from("en"));
+
+        if summary_locale.is_empty() {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary_locale blank",
+            )));
+        }
+
+        self.summary_locale = summary_locale;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -194,29 +214,6 @@ impl Petal for Solus {
         }
 
         self.build = build;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary blank/missing",
-            )));
-        }
-
-        self.summary = summary;
-
-        let summary_locale = petal
-            .get("summary_locale")
-            .cloned()
-            .unwrap_or(String::from("en"));
-
-        if summary_locale.is_empty() {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary_locale blank",
-            )));
-        }
-
-        self.summary_locale = summary_locale;
 
         let description = petal.get("description").cloned().unwrap_or_default();
 

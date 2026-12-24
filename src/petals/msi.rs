@@ -57,11 +57,11 @@ impl Petal for Msi {
     /// * pkg.petal.manufacturer (required, nonblank)
     /// * pkg.petal.product_code (required, nonblank)
     /// * pkg.petal.product_language (default `"1033"`)
-    /// * pkg.petal.summary ( default `""`)
     /// * pkg.petal.targetdir (default `"SourceDir"`)
     /// * pkg.petal.title (optional)
     /// * pkg.petal.upgrade_code (required, nonblank)
     /// * pkg.rev (default `""`)
+    /// * pkg.summary ( default `""`)
     /// * pkg.version (required, nonblank)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
@@ -194,7 +194,7 @@ impl Petal for Msi {
         self.dist = petal.get("dist").cloned().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.rev = pkg.rev.clone().unwrap_or_default();
-        self.summary = petal.get("summary").cloned().unwrap_or_default();
+        self.summary = pkg.summary.clone().unwrap_or_default();
 
         let mut basename = format!("{}-{}", self.name, self.version);
 

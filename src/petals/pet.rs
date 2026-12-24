@@ -81,6 +81,16 @@ impl Petal for Pet {
 
         self.name = name;
 
+        let summary = pkg.summary.clone().unwrap_or_default();
+
+        if summary.contains('|') {
+            return Err(ChiriError::ValidationError(String::from(
+                "summary: invalid content: pipe (|)",
+            )));
+        }
+
+        self.summary = summary;
+
         let version = pkg.version.clone().unwrap_or_default();
 
         if version.is_empty() {
@@ -199,16 +209,6 @@ impl Petal for Pet {
         }
 
         self.repo = repo;
-
-        let summary = petal.get("summary").cloned().unwrap_or_default();
-
-        if summary.contains('|') {
-            return Err(ChiriError::ValidationError(String::from(
-                "petal.summary: invalid content: pipe (|)",
-            )));
-        }
-
-        self.summary = summary;
         self.copyright = petal.get("copyright").cloned().unwrap_or_default();
         self.dest = pkg.dest.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();

@@ -86,11 +86,17 @@ pub struct Pkg {
     /// name overrides global name entries.
     pub name: Option<String>,
 
+    /// identifier overrides global identifier entries.
+    pub identifier: Option<String>,
+
     /// maintainer overrides global maintainer entries.
     pub maintainer: Option<String>,
 
-    /// identifier overrides global identifier entries.
-    pub identifier: Option<String>,
+    /// summary overrides global summary entries.
+    pub summary: Option<String>,
+
+    /// summary_locale overrides global summary_locale entries.
+    pub summary_locale: Option<String>,
 
     /// version overrides global version entries.
     pub version: Option<String>,
@@ -173,6 +179,8 @@ impl Pkg {
         merge_opt(&mut self.name, &chiri.name);
         merge_opt(&mut self.permit_package, &chiri.permit_package);
         merge_opt(&mut self.rev, &chiri.rev);
+        merge_opt(&mut self.summary, &chiri.summary);
+        merge_opt(&mut self.summary_locale, &chiri.summary_locale);
         merge_opt(&mut self.terminal, &chiri.terminal);
         merge_opt(&mut self.version, &chiri.version);
         merge_vec_opt(&mut self.build_dependencies, &chiri.build_dependencies);
@@ -240,11 +248,17 @@ pub struct Chiri {
     /// name labels packages.
     pub name: Option<String>,
 
+    /// identifier uniquely labels packages.
+    pub identifier: Option<String>,
+
     /// maintainer updates packages.
     pub maintainer: Option<String>,
 
-    /// identifier uniquely labels packages.
-    pub identifier: Option<String>,
+    /// summary provides a brief product description.
+    pub summary: Option<String>,
+
+    /// summary_locale identifies summary language.
+    pub summary_locale: Option<String>,
 
     /// version labels upstream release editions.
     pub version: Option<String>,
