@@ -92,6 +92,9 @@ pub struct Pkg {
     /// maintainer overrides global maintainer entries.
     pub maintainer: Option<String>,
 
+    /// manufacturer overrides global manufacturer entries.
+    pub manufacturer: Option<String>,
+
     /// summary overrides global summary entries.
     pub summary: Option<String>,
 
@@ -184,6 +187,7 @@ impl Pkg {
         merge_opt(&mut self.filename, &chiri.filename);
         merge_opt(&mut self.identifier, &chiri.identifier);
         merge_opt(&mut self.maintainer, &chiri.maintainer);
+        merge_opt(&mut self.manufacturer, &chiri.manufacturer);
         merge_opt(&mut self.name, &chiri.name);
         merge_opt(&mut self.permit_package, &chiri.permit_package);
         merge_opt(&mut self.rev, &chiri.rev);
@@ -259,8 +263,11 @@ pub struct Chiri {
     /// identifier uniquely labels packages.
     pub identifier: Option<String>,
 
-    /// maintainer updates packages.
+    /// maintainer updates applications.
     pub maintainer: Option<String>,
+
+    /// manufacturer develops applications.
+    pub manufacturer: Option<String>,
 
     /// summary provides a very brief product tag line.
     pub summary: Option<String>,
