@@ -109,8 +109,8 @@ pub struct Pkg {
     /// supersedes overrides global supersedes entries.
     pub supersedes: Option<Vec<String>>,
 
-    /// wantlibs overrides global wantlibs entries.
-    pub wantlibs: Option<Vec<String>>,
+    /// libs overrides global libs entries.
+    pub libs: Option<Vec<String>>,
 
     /// removable_dirs overrides global removable_dirs entries.
     pub removable_dirs: Option<Vec<String>>,
@@ -216,6 +216,9 @@ pub struct Chiri {
     /// conflicts collects conflicts.
     pub conflicts: Option<Vec<String>>,
 
+    /// libs collects link libraries.
+    pub libs: Option<Vec<String>>,
+
     /// provides collects provides.
     pub provides: Option<Vec<String>>,
 
@@ -227,9 +230,6 @@ pub struct Chiri {
 
     /// supersedes collects supersedes.
     pub supersedes: Option<Vec<String>>,
-
-    /// wantlibs collects wantlibs.
-    pub wantlibs: Option<Vec<String>>,
 
     /// removable_dirs collects OpenBSD directories to remove on uninstall.
     pub removable_dirs: Option<Vec<String>>,
@@ -340,6 +340,7 @@ impl Chiri {
             let dependencies2 = pkg.dependencies.clone().or(self.dependencies.clone());
             let filename2 = pkg.filename.clone().or(self.filename.clone());
             let languages2 = pkg.languages.clone().or(self.languages.clone());
+            let libs2 = pkg.libs.clone().or(self.libs.clone());
             let name2 = pkg.name.clone().or(self.name.clone());
             let permit_package2 = pkg.permit_package.or(self.permit_package);
             let pkg_options2 = pkg.pkg_options.clone().or(self.pkg_options.clone());
@@ -352,7 +353,6 @@ impl Chiri {
             let supersedes2 = pkg.supersedes.clone().or(self.supersedes.clone());
             let terminal2 = pkg.terminal.or(self.terminal);
             let version2 = pkg.version.clone().or(self.version.clone());
-            let wantlibs2 = pkg.wantlibs.clone().or(self.wantlibs.clone());
 
             let mut pkg2 = pkg.clone();
             pkg2.base_dir = base_dir2;
@@ -364,6 +364,7 @@ impl Chiri {
             pkg2.dest = Some(dest2);
             pkg2.filename = filename2;
             pkg2.languages = languages2;
+            pkg2.libs = libs2;
             pkg2.name = name2;
             pkg2.permit_package = permit_package2;
             pkg2.petal = Some(petal2);
@@ -377,7 +378,6 @@ impl Chiri {
             pkg2.supersedes = supersedes2;
             pkg2.terminal = terminal2;
             pkg2.version = version2;
-            pkg2.wantlibs = wantlibs2;
 
             if let Some(true) = self.debug {
                 eprintln!("pkg: {:?}", pkg2);

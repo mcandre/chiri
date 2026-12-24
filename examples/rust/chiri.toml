@@ -303,7 +303,7 @@ petal.sourcepkg = "raygun"
 #     "bash>=5",
 #     "curl>=8",
 # ]
-# wantlibs = [
+# libs = [
 #     "libm.so.6",
 # ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/x86_64-unknown-linux-musl"
@@ -317,7 +317,7 @@ petal.sourcepkg = "raygun"
 #     "bash>=5",
 #     "curl>=8",
 # ]
-# wantlibs = [
+# libs = [
 #     "libm.so.6",
 # ]
 dest."usr/bin" = ".crit/bin/raygun-0.0.1/aarch64-unknown-linux-musl"

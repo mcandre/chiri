@@ -37,6 +37,7 @@ pub struct Void {
     description: String,
     dest: BTreeMap<String, String>,
     filename: String,
+    libs: Vec<String>,
     license: String,
     maintainer: String,
     name: String,
@@ -48,7 +49,6 @@ pub struct Void {
     summary: String,
     url: String,
     version: String,
-    wantlibs: Vec<String>,
 }
 
 impl Petal for Void {
@@ -60,6 +60,7 @@ impl Petal for Void {
     /// * pkg.dependencies (default `[]`)
     /// * pkg.dest (hashmap of target path -> source path, , default `{}`)
     /// * pkg.filename (optional)
+    /// * pkg.libs (default `[]`)
     /// * pkg.name (required, nonblank)
     /// * pkg.petal.changelog (default `""`)
     /// * pkg.petal.copyright (default `""`)
@@ -67,14 +68,13 @@ impl Petal for Void {
     /// * pkg.petal.license (SPDX, default `""`)
     /// * pkg.petal.maintainer (RFC 5322 Mailbox, default `""`)
     /// * pkg.petal.origin (default `""`)
-    /// * pkg.petal.originversion (default `""`)
     /// * pkg.petal.originrevisions (default `""`)
+    /// * pkg.petal.originversion (default `""`)
     /// * pkg.petal.summary (required, nonblank)
     /// * pkg.petal.url (default `""`)
     /// * pkg.pkg_options (default `[]`)
     /// * pkg.rev (required, nonblank)
     /// * pkg.version (required, nonblank)
-    /// * pkg.wantlibs (default `[]`)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = pkg.name.clone().unwrap_or_default();
@@ -147,6 +147,7 @@ impl Petal for Void {
             "{}-{}_{}.{}.xbps",
             self.name, self.version, self.rev, self.chipset
         ));
+        self.libs = pkg.libs.clone().unwrap_or_default();
         self.license = petal.get("license").cloned().unwrap_or_default();
         self.maintainer = petal.get("maintainer").cloned().unwrap_or_default();
         self.origin = petal.get("origin").cloned().unwrap_or_default();
@@ -154,7 +155,6 @@ impl Petal for Void {
         self.originversion = petal.get("originversion").cloned().unwrap_or_default();
         self.pkg_options = pkg.pkg_options.clone().unwrap_or_default();
         self.url = petal.get("url").cloned().unwrap_or_default();
-        self.wantlibs = pkg.wantlibs.clone().unwrap_or_default();
 
         Ok(())
     }
@@ -174,7 +174,7 @@ impl Petal for Void {
         let dest = self.dest.clone();
         let name = self.name.clone();
         let pkg_options = self.pkg_options.clone();
-        let wantlibs = self.wantlibs.clone();
+        let libs = self.libs.clone();
 
         //
         // Generate AppDir
@@ -342,12 +342,12 @@ impl Petal for Void {
             props_plist.push_str("\t</array>\n");
         }
 
-        if !wantlibs.is_empty() {
+        if !libs.is_empty() {
             props_plist.push_str("\t<key>shlib-requires</key>\n");
             props_plist.push_str("\t<array>\n");
 
-            for wantlib in wantlibs {
-                props_plist.push_str(&format!("\t\t<string>{}</string>\n", wantlib));
+            for lib in libs {
+                props_plist.push_str(&format!("\t\t<string>{lib}</string>\n"));
             }
 
             props_plist.push_str("\t</array>\n");

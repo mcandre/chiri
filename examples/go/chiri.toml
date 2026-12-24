@@ -259,7 +259,7 @@ petal.os_version = "8.0"
 #     "shells/bash:bash->=5:bash-5.3.20",
 #     "net/curl:curl->=8:curl-8.22.0",
 # ]
-# wantlibs = [
+# libs = [
 #     "devel/pcre2",
 # ]
 removable_dirs = [
@@ -286,7 +286,7 @@ petal.os_version = "8.0"
 #     "shells/bash:bash->=5:bash-5.3.20",
 #     "net/curl:curl->=8:curl-8.22.0",
 # ]
-# wantlibs = [
+# libs = [
 #     "devel/pcre2",
 # ]
 removable_dirs = [
@@ -392,7 +392,7 @@ petal.sourcepkg = "raygun"
 #     "bash>=5",
 #     "curl>=8",
 # ]
-# wantlibs = [
+# libs = [
 #     "libm.so.6",
 # ]
 dest."usr/bin" = "bin/linux/amd64"
@@ -406,7 +406,7 @@ petal.sourcepkg = "raygun"
 #     "bash>=5",
 #     "curl>=8",
 # ]
-# wantlibs = [
+# libs = [
 #     "libm.so.6",
 # ]
 dest."usr/bin" = "bin/linux/arm64"

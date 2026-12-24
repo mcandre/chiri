@@ -198,7 +198,7 @@ petal.os_version = "8.0"
 # petal.opsys = "SecBSD"
 # petal.os_version = "2.0"
 # petal.pkg_localbase = "/usr/local"
-# wantlibs = [
+# libs = [
 #     "devel/pcre2",
 # ]
 removable_dirs = [
@@ -294,7 +294,7 @@ petal.sourcepkg = "raygun"
 #     "bash>=5",
 #     "curl>=8",
 # ]
-# wantlibs = [
+# libs = [
 #     "libm.so.6",
 # ]
 dest."usr/bin" = "bin"

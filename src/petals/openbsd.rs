@@ -31,6 +31,7 @@ pub struct OpenBSD {
     filename: String,
     flavors: String,
     global_version: String,
+    libs: Vec<String>,
     license: String,
     maintainer: String,
     name: String,
@@ -46,7 +47,6 @@ pub struct OpenBSD {
     ts: Option<time::SystemTime>,
     url: String,
     version: String,
-    wantlibs: Vec<String>,
 }
 
 impl Petal for OpenBSD {
@@ -77,7 +77,7 @@ impl Petal for OpenBSD {
     /// * pkg.removable_dirs (default `[]`)
     /// * pkg.rev (default `""`)
     /// * pkg.version (required, nonblank)
-    /// * pkg.wantlibs (default `[]`)
+    /// * pkg.libs (default `[]`)
     fn build(&mut self, pkg: &Pkg, chiri: &Chiri) -> Result<(), ChiriError> {
         let petal = pkg.petal.clone().unwrap_or_default();
         let name = pkg.name.clone().unwrap_or_default();
@@ -211,7 +211,7 @@ impl Petal for OpenBSD {
         self.rev = pkg.rev.clone().unwrap_or_default();
         self.ts = chiri.now;
         self.url = petal.get("url").cloned().unwrap_or_default();
-        self.wantlibs = pkg.wantlibs.clone().unwrap_or_default();
+        self.libs = pkg.libs.clone().unwrap_or_default();
         let opsys_lower = self.opsys.to_lowercase();
         let mut artifacts_root = opsys_lower;
 
@@ -271,7 +271,7 @@ impl Petal for OpenBSD {
         let dest = self.dest.clone();
         let removable_dirs = self.removable_dirs.clone();
         let ts = self.ts.unwrap();
-        let wantlibs = self.wantlibs.clone();
+        let libs = self.libs.clone();
 
         //
         // Generate AppDir
@@ -385,8 +385,8 @@ impl Petal for OpenBSD {
             contents.push_str(&format!("@depend {dependency}\n"));
         }
 
-        for wantlib in wantlibs {
-            contents.push_str(&format!("@wantlib {wantlib}\n"));
+        for lib in libs {
+            contents.push_str(&format!("@wantlib {lib}\n"));
         }
 
         let desc_hash_bytes = sha2::Sha256::digest(desc_bytes);
