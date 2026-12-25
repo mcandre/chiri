@@ -90,22 +90,13 @@ maintainer = "Han Solo &lt;han.solo@corellia.local&gt;"
 summary = "You might want to buckle up, baby"
 version = "0.0.7"
 
-# additional global options
-# [petal]
-# &lt;key&gt; = &lt;value&gt;
-# ...
-
 [[pkg]]
 kind = "rpm"
 chipset = "noarch"
 dependencies = ["bash"]
-dest."usr/bin/luck" = "luck.sh"
-
-# additional per-package options
-# petal.&lt;key&gt; = &lt;value&gt;
-# ...</pre>
+dest."usr/bin/luck" = "luck.sh"</pre>
                     <div class="alert alert-success" role="alert-info">
-                        <i class="bi bi-info-circle me-1"></i>Syntax varies by <a href="https://docs.rs/chiri/latest/chiri/petal/enum.PetalKind.html">package manager</a> and <a href="https://mcandre.github.io/isa-index/">context</a>. More specialized options for specific package managers, go in a <code>petal</code> section.
+                        <i class="bi bi-info-circle me-1"></i>Syntax varies by <a href="https://docs.rs/chiri/latest/chiri/petal/enum.PetalKind.html">package manager</a> and <a href="https://mcandre.github.io/isa-index/">context</a>. More specialized options for specific package managers, go in <code>petal</code> sections.
                     </div>
                     <p>Package:</p>
                     <pre>% chiri
