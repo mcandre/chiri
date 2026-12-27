@@ -48,6 +48,7 @@ Prior art, personal plugs, and tools for developing portable applications (inclu
 * [fpm](https://github.com/jordansissel/fpm) - an older, host native package generator
 * [go mod](https://go.dev/doc/modules/gomod-ref) - a crossplatform package manager for Go applications
 * [goreleaser](https://goreleaser.com/) - a crossplatform binary & package generator
+* [Homebrew](https://brew.sh/) - a package manager for Linux and macOS
 * [mcandre/crit](https://github.com/mcandre/crit) - an automated Rust multiplatform compiler
 * [mcandre/curlgen](https://mcandre.github.io/curlgen/) - a curl install command generator
 * [mcandre/tuco](https://github.com/mcandre/tuco) - an automated Go multiplatform compiler
