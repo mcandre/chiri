@@ -31,6 +31,12 @@ We automate engineering tasks.
 make
 ```
 
+## Mandoc
+
+```sh
+make mandoc
+```
+
 ## Install
 
 ```sh
